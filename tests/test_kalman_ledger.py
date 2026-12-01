@@ -86,16 +86,19 @@ def test_future_data_cannot_change_past():
     assert np.array_equal(np.nan_to_num(z_a[:T]), np.nan_to_num(z_b[:T]))
     assert np.array_equal(b_a[:T], b_b[:T])
 
-    scfg = StrategyConfig(warmup=50)
+    # entry_z=1.0: at the default 2.0 this signal never takes a position, so
+    # the comparison below would be zeros against zeros
+    scfg = StrategyConfig(entry_z=1.0, exit_z=0.2, warmup=50)
     lcfg = LedgerConfig()
     led_a = backtest(pair, z_a, b_a, scfg, lcfg, None, 0, len(c1))
-    pair_mut = pair
-    pair_mut.p1["Close"].to_numpy()  # (prices used are passed via backtest slices)
     led_b = backtest(pair, z_b, b_b, scfg, lcfg, None, 0, len(c1))
+    assert (led_a["s1"].to_numpy()[:T] != 0).sum() >= 10   # real holdings before T
     # positions and equity strictly before T depend only on pre-T signals
     assert np.array_equal(led_a["s1"].to_numpy()[:T], led_b["s1"].to_numpy()[:T])
     assert np.array_equal(led_a["equity"].to_numpy()[:T - 1],
                           led_b["equity"].to_numpy()[:T - 1])
+    # ...and the rewritten future did reach the ledger at or after T
+    assert not np.array_equal(led_a["s1"].to_numpy()[T:], led_b["s1"].to_numpy()[T:])
 
 
 # 9 — increasing nonnegative costs cannot improve net P&L on a fixed path
