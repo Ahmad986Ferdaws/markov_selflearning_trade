@@ -15,6 +15,7 @@ import uuid
 from dataclasses import asdict
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from app.services.regime import fetch_daily_history
@@ -36,6 +37,31 @@ def snapshot_path(symbol: str, years: int = 3, cache_dir: Path | str = CACHE_DIR
     return Path(cache_dir) / f"{symbol.replace('/', '_')}_{years}y.pkl"
 
 
+def _require_pinnable(history: pd.DataFrame, symbol: str) -> None:
+    """Refuse a pull that must not replace a pinned snapshot.
+
+    evaluate() refuses a missing or non-positive close too, but only after the
+    pull has been written over the pin. Checked here, on its own (evaluation
+    imports this module, so its validator cannot be imported back).
+    """
+    if not isinstance(history, pd.DataFrame) or history.empty:
+        problem = "the frame is empty"
+    elif "Close" not in history.columns:
+        problem = "there is no Close column"
+    elif not isinstance(history.index, pd.DatetimeIndex) or history.index.hasnans:
+        problem = "the index is not a DatetimeIndex without missing dates"
+    elif not history.index.is_unique or not history.index.is_monotonic_increasing:
+        problem = "the dates are not unique and increasing"
+    elif not isinstance(history["Close"], pd.Series) or history["Close"].dtype.kind not in "iuf":
+        problem = "Close is not one numeric column"
+    else:
+        closes = history["Close"].to_numpy(dtype=float)
+        if np.isfinite(closes).all() and (closes > 0).all():
+            return
+        problem = "every Close must be finite and positive"
+    raise ValueError(f"refusing to pin the pull for {symbol}: {problem}")
+
+
 def load_or_fetch(
     symbol: str,
     years: int = 3,
@@ -52,8 +78,16 @@ def load_or_fetch(
     if path.exists() and not refresh:
         return pd.read_pickle(path), f"cache:{path}"
     history = fetch_daily_history(symbol, years=years)
+    _require_pinnable(history, symbol)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    history.to_pickle(path)
+    # Same shape as atomic_write_text below: write next to the pin, rename onto
+    # it. An interrupted write leaves the old pin, never a truncated pickle.
+    temporary = path.parent / f".{path.name}.{uuid.uuid4().hex}.tmp"
+    try:
+        history.to_pickle(temporary)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
     return history, f"fetched:{symbol} ({years}y) -> {path}"
 
 
