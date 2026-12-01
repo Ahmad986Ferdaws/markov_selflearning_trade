@@ -59,6 +59,17 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.symbol is not None and not args.symbol.strip():
         parser.error("--symbol must not be blank")
     s = get_settings()
+    # The same range checks for a value that comes from .env instead of a flag
+    # (pydantic only checks its type, so REGIME_K=nan and FEE_PCT=-5 load fine).
+    # The message names the variable, since there is no flag to point at.
+    if args.window is None and s.regime_window < 2:
+        parser.error("REGIME_WINDOW must be at least 2 (a rolling mean needs two bars)")
+    if args.k is None and not (math.isfinite(s.regime_k) and s.regime_k >= 0):
+        parser.error("REGIME_K must be a finite, non-negative number (it multiplies a standard deviation)")
+    for name in ("fee_pct", "slippage_pct"):
+        value = getattr(s, name)
+        if getattr(args, name) is None and not (math.isfinite(value) and 0 <= value < 100):
+            parser.error(f"{name.upper()} must be a finite percentage in [0, 100)")
     # Only forwarded when given, so the report keeps its own default (3 years).
     years = {} if args.years is None else {"years": args.years}
     print(
