@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from app.services import data_cache
 from app.services.data_cache import history_hash, load_or_fetch
@@ -52,6 +53,22 @@ def test_a_single_column_frame_without_close_hashes_like_the_close_series():
     a = _frame()
     b = a.rename(columns={"Close": "Price"})
     assert history_hash(a) == history_hash(b)
+
+
+def test_a_frame_with_several_columns_and_no_close_is_refused_not_hashed_by_its_labels():
+    """squeeze() returns a multi-column frame unchanged, and iterating a frame
+    yields its COLUMN NAMES: the old "hash of the data" covered the first two
+    dates and the labels 'a' and 'b' and no price at all, so
+    history_hash(df) == history_hash(df * 7) held for this frame."""
+    idx = pd.date_range("2024-01-01", periods=5, freq="D")
+    df = pd.DataFrame({"a": [1.0, 2.0, 3.0, 4.0, 5.0], "b": [5.0, 4.0, 3.0, 2.0, 1.0]}, index=idx)
+    with pytest.raises(ValueError, match="needs a Close column or a single-column frame"):
+        history_hash(df)
+    with pytest.raises(ValueError, match="needs a Close column or a single-column frame"):
+        history_hash(df * 7)
+    # adding a Close column makes it hashable again, and the prices now count
+    with_close = df.assign(Close=df["a"])
+    assert history_hash(with_close) != history_hash(with_close * 7)
 
 
 # --- load_or_fetch: the pinned path ---------------------------------------------
