@@ -324,6 +324,19 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
             f"Agent call budget ({budget.limit}) exhausted after {budget.calls} snapshots; "
             f"the remaining {budget.holds} agent decisions were HOLD."
         )
+    # HONESTY: say so when the agent leg never ran. Without the opt-in the
+    # replay fail-closes every agent decision to HOLD, and without a key the
+    # legacy agent returns HOLD too; the table would otherwise read as a result.
+    agent_leg_off = None
+    if not getattr(settings, "allow_legacy_agent_api", False):
+        agent_leg_off = "the legacy agent API is disabled (fail-closed)"
+    elif not settings.anthropic_api_key:
+        agent_leg_off = "no ANTHROPIC_API_KEY is set"
+    if agent_leg_off:
+        report.warnings.append(
+            f"Agent leg did not run: {agent_leg_off}, so the agent column is a constant HOLD "
+            "and the headline is minus the baseline return, not a comparison."
+        )
     return report
 
 
