@@ -104,17 +104,21 @@ def test_cost_monotonicity():
     c1 = pair.p1["Close"].to_numpy(float)
     c2 = pair.p2["Close"].to_numpy(float)
     z, b, _ = signals_kalman(c1, c2, 1e-5, 1e-6, 0.05, train_end=100)
-    scfg = StrategyConfig(warmup=50)
+    # entry_z=1.0: at the default 2.0 this signal never trades, so both
+    # ledgers stay at the starting capital and the inequality cannot fail
+    scfg = StrategyConfig(entry_z=1.0, exit_z=0.2, warmup=50)
     cheap = LedgerConfig(costs=CostConfig(commission_bps=0, half_spread_bps=0,
                                           slippage_bps=0, borrow_bps_pa=0))
     dear = LedgerConfig(costs=CostConfig(commission_bps=20, half_spread_bps=10,
                                          slippage_bps=10, borrow_bps_pa=100))
     led_cheap = backtest(pair, z, b, scfg, cheap)
     led_dear = backtest(pair, z, b, scfg, dear)
+    assert (led_cheap["turnover"] > 0).sum() >= 10    # the path really trades
     # identical decision path (costs don't feed signals) -> same fills
     assert np.array_equal((led_cheap["turnover"] > 0).to_numpy(),
                           (led_dear["turnover"] > 0).to_numpy())
-    assert led_dear["equity"].iloc[-1] <= led_cheap["equity"].iloc[-1] + 1e-9
+    assert led_dear["costs"].sum() > 0 == led_cheap["costs"].sum()
+    assert led_dear["equity"].iloc[-1] < led_cheap["equity"].iloc[-1]
 
 
 # 10 — malformed data is rejected loudly
