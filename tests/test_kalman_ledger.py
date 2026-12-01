@@ -93,8 +93,10 @@ def test_future_data_cannot_change_past():
     led_a = backtest(pair, z_a, b_a, scfg, lcfg, None, 0, len(c1))
     led_b = backtest(pair, z_b, b_b, scfg, lcfg, None, 0, len(c1))
     assert (led_a["s1"].to_numpy()[:T] != 0).sum() >= 10   # real holdings before T
-    # positions and equity strictly before T depend only on pre-T signals
-    assert np.array_equal(led_a["s1"].to_numpy()[:T], led_b["s1"].to_numpy()[:T])
+    # holdings through bar T depend only on pre-T signals: the fill at T's open
+    # executes the decision made at T-1, so bar T itself must match as well
+    # (stopping at T-1 would let a same-bar execution slip through)
+    assert np.array_equal(led_a["s1"].to_numpy()[:T + 1], led_b["s1"].to_numpy()[:T + 1])
     assert np.array_equal(led_a["equity"].to_numpy()[:T - 1],
                           led_b["equity"].to_numpy()[:T - 1])
     # ...and the rewritten future did reach the ledger at or after T
