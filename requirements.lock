@@ -1,8 +1,14 @@
-# Produced with Python 3.12 in a fresh venv: pip install -e '.[dev]' pip-audit && pip check && pip freeze --exclude-editable
+# Resolved for Python 3.11.5, the oldest Python these pins can serve, so every pin installs on 3.11 (3.11.5 or newer) and on 3.12:
+#   pip install --dry-run --ignore-installed --python-version 3.11.5 --only-binary=:all: --target <tmp> --report <json> '.[dev]' pip-audit
+# run with pip 26.3 under Python 3.12 on macOS arm64. The pins are that report's set minus this project and pip itself.
+# Why 3.11.5 and not 3.11.0: every soupsieve release without an open advisory requires Python >=3.11.5. The newest one that
+# installs on 3.11.0-3.11.4 is 2.10, for which pip-audit lists CVE-2026-126190, CVE-2026-126191 and CVE-2026-126193.
+# Checked in a fresh Python 3.12 venv (pip install -r requirements.lock && pip install -e . --no-deps && pip check):
+# pip freeze --exclude-editable printed exactly these lines. On 3.11 only the resolver dry run was done, not an install.
 # Do not hand-edit; regenerate when a floor in pyproject.toml moves (tests/test_requirements_lock_floors.py compares the two).
 annotated-doc==0.0.7
 annotated-types==0.8.0
-anthropic==2.15.0
+anthropic==2.16.0
 anyio==4.16.0
 beautifulsoup4==4.15.0
 boolean.py==5.0
@@ -34,8 +40,8 @@ markdown-it-py==4.3.0
 mdurl==0.1.2
 msgpack==1.2.4
 narwhals==2.30.0
-numpy==2.5.5
-opentelemetry-api==1.45.2
+numpy==2.4.6
+opentelemetry-api==1.45.3
 packageurl-python==0.17.6
 packaging==26.4
 pandas==3.1.2
@@ -63,10 +69,10 @@ PyYAML==6.0.4
 requests==2.34.2
 rich==15.0.0
 ruff==0.17.6
-scipy==1.18.1
+scipy==1.17.1
 sniffio==1.3.1
 sortedcontainers==2.4.0
-soupsieve==4.1.3
+soupsieve==4.1.4
 SQLAlchemy==2.1.9
 starlette==1.10.0
 statsmodels==0.15.0
