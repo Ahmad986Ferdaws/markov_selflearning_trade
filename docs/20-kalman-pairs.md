@@ -61,7 +61,7 @@ mixed.
 ## Strategy & safety
 
 Hysteretic state machine (`exit_z < entry_z` validated), emergency stop, max holding,
-cooldown, warm-up; gates for stale data, extreme beta, invalid variance, and relationship
+cooldown, warm-up; gates for warm-up, stale data, invalid signal, extreme beta, and relationship
 health. Health monitoring is unit-aware and causal — NIS windows, lagged |z| CUSUM, beta
 uncertainty ratio — never the raw covariance trace (mixed units, price-scale dependent).
 
