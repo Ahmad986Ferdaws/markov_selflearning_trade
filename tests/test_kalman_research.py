@@ -192,6 +192,10 @@ def test_audit_table_aligns_on_sliced_backtest():
 
 # review fix K5: proper Engle-Granger p-value is reported (coint, not raw ADF)
 def test_pair_diagnostics_use_proper_engle_granger():
+    import warnings
+
+    from statsmodels.tsa.stattools import adfuller, coint
+
     from kalman.data import synthetic_pair
     from kalman.pairs import qualify_pair
 
@@ -199,3 +203,21 @@ def test_pair_diagnostics_use_proper_engle_granger():
     d = qualify_pair(pair, train_end=800, min_overlap=100)
     assert 0.0 <= d.eg_pvalue <= 1.0
     assert "EG p=" in d.summary() and "anti-conservative" in d.summary()
+    # the EG number is statsmodels' coint p on the training closes, not the
+    # residual-ADF p (seed 12: 0.219 vs 0.083, so the two cannot be confused)
+    y = np.log(pair.p1["Close"].to_numpy(float)[:800])
+    x = np.log(pair.p2["Close"].to_numpy(float)[:800])
+    expected = coint(y, x)[1]
+    assert d.eg_pvalue == pytest.approx(float(expected), rel=1e-12)
+    assert d.eg_pvalue != d.resid_adf_pvalue
+    # the reference number is the plain ADF on the OLS residual (with intercept)
+    A = np.column_stack([x, np.ones(len(x))])
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    resid = y - A @ coef
+    with warnings.catch_warnings():
+        # statsmodels 0.15 deprecation of the tuple return; the suite already
+        # counts it once for this test via qualify_pair
+        warnings.filterwarnings("ignore", message="adfuller currently returns",
+                                category=FutureWarning)
+        adf_p = adfuller(resid, autolag="AIC")[1]
+    assert d.resid_adf_pvalue == pytest.approx(adf_p)
