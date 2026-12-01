@@ -104,10 +104,26 @@ def test_main_json_array_exits_1(tmp_path, capsys):
 
 
 def test_main_missing_path_exits_1(tmp_path, capsys):
+    missing = tmp_path / "nope.json"
     with pytest.raises(SystemExit) as exc:
-        main([str(tmp_path / "nope.json")])
+        main([str(missing)])
     assert exc.value.code == 1
-    assert "no run record found" in capsys.readouterr().err
+    captured = capsys.readouterr()
+    # names the file; does not tell a user who passed a path to "pass a path"
+    assert captured.err == f"diagnose-cli: {missing}: no such file\n"
+    assert captured.out == ""
+
+
+def test_main_without_a_path_and_no_records_keeps_the_run_evaluate_first_message(
+        tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(diagnose, "RESULTS_DIR", tmp_path)       # an empty results/
+    with pytest.raises(SystemExit) as exc:
+        main([])
+    assert exc.value.code == 1
+    captured = capsys.readouterr()
+    assert captured.err == ("diagnose-cli: no run record found (run evaluate-cli first, "
+                            "or pass a path to a results/*.json).\n")
+    assert captured.out == ""
 
 
 def test_main_help_exits_0_with_usage(capsys):
