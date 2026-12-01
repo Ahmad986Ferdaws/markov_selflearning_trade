@@ -83,7 +83,7 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
     # which accounts for beta being estimated. A raw ADF on the fitted residual
     # is anti-conservative (kept only as a reference number).
     _, eg_p, _ = coint(c1, c2)
-    adf_stat, adf_p, *_ = adfuller(resid, autolag="AIC")
+    adf_stat, adf_p, *_ = adfuller(resid, autolag="AIC", result_object=False)
 
     # AR(1) half-life of the residual
     r_lag, r_now = resid[:-1], resid[1:]
