@@ -1,5 +1,7 @@
 # Architecture blueprint — Read & Write wiring
 
+> **Status:** the `dexscreener` mode described below was never built. The provider is a stub (`app/services/ingestion.py`) and `POST /runs` refuses it with a 400; yfinance is the only working ingestion path. See [STATUS](STATUS.md), Open decisions.
+
 This doc pins down how the **Read** side (data ingestion) and the internal **Write** side (paper trading engine) connect. The paper ledger is the product; ingestion is pluggable.
 
 See [API comparison](11-api-comparison.md) for rate limits and blockers.
