@@ -13,7 +13,9 @@ results/robustness/.
 
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 import traceback
 from dataclasses import asdict
 from pathlib import Path
@@ -97,7 +99,14 @@ def run_one(symbol: str, history=None) -> dict | None:
         return {"symbol": symbol, "error": str(e), "trace": traceback.format_exc()[-400:]}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    # No options on purpose: --help prints and exits 0, anything else exits 2, both before
+    # a file is read or written. None is an in-process call with no arguments.
+    argparse.ArgumentParser(
+        description=(__doc__ or "").partition("\n")[0],
+        epilog="Takes no options. Run from the repository root; rewrites results/robustness/.",
+        allow_abbrev=False,
+    ).parse_args(argv or [])
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     print(f"=== Cross-asset robustness: {len(SYMBOLS)} symbols ===", flush=True)
@@ -151,4 +160,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

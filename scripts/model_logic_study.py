@@ -26,7 +26,9 @@ Writes results/model_logic/summary.json.
 
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -189,7 +191,14 @@ def analyze(symbol: str, years: int, window: int, k: float,
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    # No options on purpose: --help prints and exits 0, anything else exits 2, both before
+    # a file is read or written. None is an in-process call with no arguments.
+    argparse.ArgumentParser(
+        description=(__doc__ or "").partition("\n")[0],
+        epilog="Takes no options. Run from the repository root; rewrites results/model_logic/.",
+        allow_abbrev=False,
+    ).parse_args(argv or [])
     cfgs = _configs()
     print(f"=== Model-logic study: {len(cfgs)} asset runs ===", flush=True)
     rows = []
@@ -230,4 +239,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
