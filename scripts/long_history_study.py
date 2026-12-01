@@ -110,7 +110,7 @@ def run_one(symbol: str, years: int) -> dict:
         return {"symbol": symbol, "error": str(e), "trace": traceback.format_exc()[-400:]}
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> int:
     # No options on purpose: --help prints and exits 0, anything else exits 2, both before
     # a file is read or written. None is an in-process call with no arguments.
     argparse.ArgumentParser(
@@ -156,6 +156,14 @@ def main(argv: list[str] | None = None) -> None:
         print(f"  {k}: {v}", flush=True)
     print(f"\n[saved] {OUT/'summary.json'}", flush=True)
 
+    # A failed asset is only an error row: `total_predictions` then covers fewer
+    # assets than the study claims, so the process must not exit 0.
+    if agg["n_failed"] > 0:
+        failed = [r["symbol"] for r in rows if "error" in r]
+        print(f"[FAILED] {len(failed)} asset(s) produced no row: {', '.join(failed)}", flush=True)
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    raise SystemExit(main(sys.argv[1:]))
