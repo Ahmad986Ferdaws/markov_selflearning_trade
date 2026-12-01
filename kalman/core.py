@@ -317,12 +317,16 @@ class TrendFilter:
 
 def run_pair_filter(y: np.ndarray, p2: np.ndarray, f: PairFilter) -> list[StepRecord]:
     """Batch convenience wrapper — literally the replay loop, so batch and
-    one-observation-at-a-time processing agree by construction (and by test)."""
+    one-observation-at-a-time processing agree by construction (and by test).
+
+    A `None` or NaN in `y` is a MISSING observation (predict-only step, flagged
+    `observed=False`). An infinite `y` is an ERROR, exactly as in `step`: it
+    raises `ValueError("y must be finite")` rather than being skipped."""
     if len(y) != len(p2):
         raise ValueError("y and p2 must align")
     rets = np.diff(np.asarray(y, float), prepend=np.asarray(y, float)[0])
     out = []
     for t in range(len(y)):
-        yt = None if (y[t] is None or not np.isfinite(y[t])) else float(y[t])
+        yt = None if (y[t] is None or np.isnan(y[t])) else float(y[t])
         out.append(f.step(yt, float(p2[t]), past_returns=rets[:t]))  # ends at t-1
     return out
