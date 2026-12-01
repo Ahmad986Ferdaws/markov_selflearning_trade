@@ -10,9 +10,11 @@ screened; the CLI prints it).
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
+from statsmodels.tools.sm_exceptions import CollinearityWarning
 from statsmodels.tsa.stattools import adfuller, coint
 
 from .data import PairData
@@ -82,7 +84,19 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
     # PROPER Engle-Granger: coint() uses the cointegration null distribution,
     # which accounts for beta being estimated. A raw ADF on the fitted residual
     # is anti-conservative (kept only as a reference number).
-    _, eg_p, _ = coint(c1, c2)
+    # When the legs are (almost) perfectly collinear coint() warns and returns
+    # p=0.0 -- the best possible p-value for a test that could not be run. The
+    # warning becomes a verdict note; every other warning is passed through.
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        _, eg_p, _ = coint(c1, c2)
+    collinear = False
+    for w in caught:
+        if issubclass(w.category, CollinearityWarning):
+            collinear = True
+        else:
+            warnings.warn_explicit(w.message, w.category, w.filename, w.lineno,
+                                   source=w.source)
     adf_stat, adf_p, *_ = adfuller(resid, autolag="AIC")
 
     # AR(1) half-life of the residual
@@ -99,6 +113,9 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
     drift = abs(b1 - b2)
 
     notes = []
+    if collinear:
+        notes.append("legs are (almost) perfectly collinear: "
+                     "the Engle-Granger p-value is not reliable")
     if eg_p > 0.05:
         notes.append(f"Engle-Granger p={eg_p:.2f}: no cointegration evidence at 5%")
     if not np.isfinite(half_life) or half_life > n / 4:
