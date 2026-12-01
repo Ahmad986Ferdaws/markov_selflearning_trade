@@ -50,8 +50,12 @@ uvicorn app.main:app --reload                      # legacy web API (/runs, /hea
 # Make targets
 make eval                   # python -m app.cli.evaluate
 make regime                 # python -m app.cli.regime
+make diagnose               # python -m app.cli.diagnose: narrate the newest run record offline
 make robust                 # scripts/robustness_study.py -> results/robustness/
+make long                   # scripts/long_history_study.py -> results/long_history/
+make rederive               # scripts/independent_rederivation.py: the headline with zero app imports
 make test                   # the offline suite
+make lint                   # ruff check app kalman scripts tests (what CI runs)
 make site                   # serve design/ at http://localhost:8000 (PORT=... to change)
 make demo                   # scripts/record_demo.mjs -> media/ (needs Node, Google Chrome, ffmpeg)
 make clean-media            # delete the rendered png/mp4 files in media/ (keeps media/README.md)
