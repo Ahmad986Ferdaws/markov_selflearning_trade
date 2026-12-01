@@ -11,6 +11,7 @@ from app.models.entities import Run, Snapshot, Trade
 from app.schemas.runs import (
     ComparisonResponse,
     CreateRunRequest,
+    ErrorResponse,
     RunStatusResponse,
     StrategyMetricsResponse,
     TradeRecordResponse,
@@ -24,8 +25,16 @@ AppSettings = Annotated[Settings, Depends(get_settings_dep)]
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
+# OpenAPI documentation only: the bodies api_error_handler already returns.
+_UNKNOWN_RUN = {404: {"model": ErrorResponse, "description": "Unknown run id"}}
+_REFUSED = {400: {
+    "model": ErrorResponse,
+    "description": "Refused: the dexscreener provider is deferred, or strategy "
+                   '"agent" without ALLOW_LEGACY_AGENT_API',
+}}
 
-@router.post("", response_model=RunStatusResponse)
+
+@router.post("", response_model=RunStatusResponse, responses=_REFUSED)
 async def create_run(
     body: CreateRunRequest,
     db: DbSession,
@@ -69,7 +78,7 @@ async def create_run(
     return _run_to_response(run, 0.0)
 
 
-@router.get("/{run_id}", response_model=RunStatusResponse)
+@router.get("/{run_id}", response_model=RunStatusResponse, responses=_UNKNOWN_RUN)
 def get_run(
     run_id: int,
     db: DbSession,
@@ -82,7 +91,7 @@ def get_run(
     return _run_to_response(run, unrealized)
 
 
-@router.get("/{run_id}/trades", response_model=list[TradeRecordResponse])
+@router.get("/{run_id}/trades", response_model=list[TradeRecordResponse], responses=_UNKNOWN_RUN)
 def list_trades(run_id: int, db: DbSession) -> list[TradeRecordResponse]:
     run = db.get(Run, run_id)
     if not run:
@@ -106,7 +115,7 @@ def list_trades(run_id: int, db: DbSession) -> list[TradeRecordResponse]:
     ]
 
 
-@router.post("/{run_id}/stop", response_model=RunStatusResponse)
+@router.post("/{run_id}/stop", response_model=RunStatusResponse, responses=_UNKNOWN_RUN)
 def stop_run(
     run_id: int,
     db: DbSession,
@@ -123,7 +132,7 @@ def stop_run(
     return _run_to_response(run, unrealized)
 
 
-@router.get("/{run_id}/comparison", response_model=ComparisonResponse)
+@router.get("/{run_id}/comparison", response_model=ComparisonResponse, responses=_UNKNOWN_RUN)
 def get_comparison(
     run_id: int,
     db: DbSession,
