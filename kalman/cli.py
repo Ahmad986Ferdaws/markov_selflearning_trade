@@ -101,7 +101,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("command", nargs="?", default="demo", choices=sorted(COMMANDS),
                    help="research command (default: demo)")
     p.add_argument("symbols", nargs="*", metavar="SYMBOL",
-                   help="pair for `pairs` / `walkforward` (default: SPY QQQ); "
+                   help="pair for `pairs` / `walkforward`: zero or two symbols "
+                        "(default: SPY QQQ); "
                         "loaded from the pinned data/snapshots, never fetched live")
     return p
 
@@ -112,6 +113,12 @@ def main(argv: list[str] | None = None) -> None:
     if args.command in PAIR_COMMANDS:
         if len(args.symbols) > 2:
             parser.error(f"`{args.command}` takes at most two symbols, got {args.symbols}")
+        # one symbol used to be paired with the default second leg (`pairs QQQ`
+        # ran QQQ against QQQ); a pair is both legs or neither, and never itself
+        if len(args.symbols) == 1:
+            parser.error(f"`{args.command}` takes zero or two symbols, got {args.symbols}")
+        if len(args.symbols) == 2 and args.symbols[0].casefold() == args.symbols[1].casefold():
+            parser.error(f"`{args.command}` needs two different symbols, got {args.symbols}")
         try:
             COMMANDS[args.command](*args.symbols)
         except FileNotFoundError as error:   # pairs are read from pinned snapshots only
