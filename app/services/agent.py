@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections.abc import Callable
 from typing import Any
 
 from app.config import Settings
@@ -81,10 +82,18 @@ def get_agent_decision_sync(
     feature: RegimeFeature,
     symbol: str,
     settings: Settings,
+    request_budget: Callable[[], bool] | None = None,
 ) -> AgentDecision:
-    """Sync path for comparison replay (no running event loop)."""
+    """Sync path for comparison replay (no running event loop).
+
+    ``request_budget``, when given, is asked before EACH provider request (the
+    repair included); False means that request is not made and the answer is HOLD.
+    """
     if not settings.anthropic_api_key:
         return AgentDecision(action="HOLD", percentage=0, reasoning="missing API key")
+    if request_budget is not None and not request_budget():
+        return AgentDecision(action="HOLD", percentage=0,
+                             reasoning="agent call budget exhausted (fail-closed)")
 
     user_payload = {
         "symbol": symbol,
@@ -105,6 +114,9 @@ def get_agent_decision_sync(
         try:
             return parse_decision(raw)
         except Exception:
+            if request_budget is not None and not request_budget():
+                return AgentDecision(action="HOLD", percentage=0,
+                                     reasoning="agent call budget exhausted before repair (fail-closed)")
             repair = client.messages.create(
                 model=settings.anthropic_model,
                 max_tokens=256,

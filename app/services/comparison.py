@@ -64,11 +64,11 @@ class _AgentCallBudget:
     """
 
     limit: int
-    calls: int = 0   # live agent calls made
+    calls: int = 0   # provider requests charged (first requests AND repairs)
     holds: int = 0   # decisions held because the ceiling was reached
 
     def allow_call(self) -> bool:
-        """Count one more live call if the ceiling allows it, else count a hold."""
+        """Charge one provider request if the ceiling allows it, else count a hold."""
         if self.calls >= self.limit:
             self.holds += 1
             return False
@@ -156,15 +156,18 @@ def _simulate_strategy(
             intent = TradeIntent(action="HOLD", percentage=0.0,
                                  symbol=snap_row.symbol,
                                  reasoning="legacy agent API disabled (fail-closed)")
-        elif use_agent and not agent_budget.allow_call():
-            # FAIL CLOSED: even opted in, one live call per snapshot is bounded
-            # by the project's per-run ceiling. Past it the agent leg holds.
+        elif use_agent and agent_budget.calls >= agent_budget.limit:
+            # FAIL CLOSED: even opted in, the replay's provider requests are
+            # bounded by the project's per-run ceiling. Past it the agent leg holds.
+            agent_budget.holds += 1
             intent = TradeIntent(action="HOLD", percentage=0.0,
                                  symbol=snap_row.symbol,
                                  reasoning="agent call budget exhausted (fail-closed)")
         elif use_agent:
+            # the helper charges agent_budget once per provider request, so a
+            # JSON-repair request spends budget too and is refused past the ceiling
             decision = agent_service.get_agent_decision_sync(
-                metrics, feat, snap_row.symbol, settings
+                metrics, feat, snap_row.symbol, settings, agent_budget.allow_call
             )
             intent = TradeIntent(
                 action=decision.action,
@@ -321,8 +324,8 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
     report.warnings = _validate_report(report)
     if budget.holds:
         report.warnings.append(
-            f"Agent call budget ({budget.limit}) exhausted after {budget.calls} snapshots; "
-            f"the remaining {budget.holds} agent decisions were HOLD."
+            f"Agent call budget ({budget.limit}) exhausted after {budget.calls} live requests; "
+            f"{budget.holds} agent decisions were HOLD."
         )
     # HONESTY: say so when the agent leg never ran. Without the opt-in the
     # replay fail-closes every agent decision to HOLD, and without a key the
