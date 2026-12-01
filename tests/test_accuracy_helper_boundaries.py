@@ -9,9 +9,11 @@ definition of a "switch attempt".
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from app.services.evaluation import (
@@ -20,7 +22,9 @@ from app.services.evaluation import (
     _accuracy,
     _policy_metrics,
     _train_freq,
+    _walk_forward,
 )
+from app.services.regime import STATE_TO_IDX
 
 UNIFORM = np.ones(3) / 3
 
@@ -85,3 +89,31 @@ def test_constant_long_on_a_flat_market_pays_exactly_one_entry_cost():
     assert result.num_trades == 1
     assert result.total_cost == cost_rate
     assert result.total_return == pytest.approx(-cost_rate)
+
+
+# --- _accuracy: the log-loss floor ------------------------------------------------
+def test_a_forecast_with_zero_mass_on_the_realised_class_is_floored_not_infinite():
+    bull, bear = STATE_TO_IDX["bull"], STATE_TO_IDX["bear"]
+    # the model AND the train frequencies put probability 0 on what happened
+    acc = _accuracy([_dist(bull)], [bear], _dist(bull), [bull])
+    assert acc.log_loss == -math.log(1e-12)
+    assert acc.naive_log_loss == -math.log(1e-12)
+    assert math.isfinite(acc.log_loss) and math.isfinite(acc.naive_log_loss)
+
+
+# --- _accuracy: persistence is averaged over every class PRESENT in the actuals ---
+def test_persistence_balanced_counts_a_class_persistence_never_gets_right():
+    bull, bear = STATE_TO_IDX["bull"], STATE_TO_IDX["bear"]
+    acc = _accuracy([_dist(bull)] * 4, [bull, bull, bull, bear], UNIFORM, cur_idx=[bull] * 4)
+    assert acc.persistence_hit_rate == 0.75
+    # recall 3/3 on bull and 0/1 on bear: the bear day stays in the denominator
+    assert acc.persistence_balanced == 0.5
+    assert acc.balanced_accuracy == 0.5
+
+
+# --- _walk_forward: a negative start is refused ------------------------------------
+def test_walk_forward_refuses_a_negative_start():
+    returns = pd.Series([0.01, -0.01, 0.02, -0.02, 0.01, -0.01])
+    states = ["bull", "bear", "bull", "bear", "bull", "bear"]
+    with pytest.raises(ValueError, match="start must be >= 0"):
+        _walk_forward(returns, states, start=-1, end=len(states), fee_pct=0, slippage_pct=0)
