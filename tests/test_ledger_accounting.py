@@ -102,3 +102,48 @@ def test_two_buys_average_the_entry_price_by_quantity(db, run):
     q2 = run.position_qty - q1
     expected = (first.execution_price * q1 + second.execution_price * q2) / (q1 + q2)
     assert run.avg_entry_price == pytest.approx(expected)
+
+
+def _set(db, run, **fields):
+    for name, value in fields.items():
+        setattr(run, name, value)
+    db.commit()
+    db.refresh(run)
+
+
+def test_a_sell_flattens_dust_at_the_threshold_and_keeps_anything_above_it(db, run):
+    # half of 4e-12 leaves 2e-12: above the 1e-12 threshold, position and basis stay
+    _set(db, run, position_qty=4e-12, avg_entry_price=100.0)
+    apply_trade(db, run, _intent("SELL", 50.0), price=100.0, settings=SETTINGS)
+    db.refresh(run)
+    assert run.position_qty == 2e-12 and run.avg_entry_price == 100.0
+    # half of 2e-12 leaves exactly 1e-12: at the threshold, so both are reset
+    apply_trade(db, run, _intent("SELL", 50.0), price=100.0, settings=SETTINGS)
+    db.refresh(run)
+    assert run.position_qty == 0.0 and run.avg_entry_price == 0.0
+
+
+def test_a_zero_percent_buy_is_recorded_as_a_hold_row_without_a_guard_note(db, run):
+    trade = apply_trade(db, run, _intent("BUY", 0.0), price=100.0, settings=SETTINGS)
+    assert trade is not None                                 # unlike a plain HOLD
+    assert (trade.intent_action, trade.enforced_action) == ("BUY", "HOLD")
+    assert (trade.quantity, trade.fees_paid) == (0.0, 0.0)
+    assert trade.guard_note is None
+    assert db.query(Trade).count() == 1
+    db.refresh(run)
+    assert (run.cash, run.position_qty) == (1000.0, 0.0)
+
+
+def test_a_full_cash_buy_cannot_overdraw_by_a_rounding_ulp(db, run):
+    # at this cash and price (cash / exec_price) * exec_price exceeds cash by
+    # one ulp, so the unclamped subtraction would leave cash slightly negative
+    settings = Settings(max_allocation_pct=100.0, fee_pct=0.3, slippage_pct=0.5)
+    exec_price = 42212.24 * (1 + 0.3 / 100.0 + 0.5 / 100.0)
+    assert (21660.72 / exec_price) * exec_price > 21660.72   # the premise of this test
+    _set(db, run, cash=21660.72)
+    trade = apply_trade(db, run, _intent("BUY", 100.0), price=42212.24, settings=settings)
+    db.refresh(run)
+    assert trade.enforced_action == "BUY" and trade.guard_note is None
+    assert run.cash == 0.0
+    assert run.cash >= 0
+    assert run.position_qty > 0
