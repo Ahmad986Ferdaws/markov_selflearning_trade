@@ -87,7 +87,7 @@ def list_trades(run_id: int, db: DbSession) -> list[TradeRecordResponse]:
     run = db.get(Run, run_id)
     if not run:
         raise ApiError(f"Run {run_id} not found", 404)
-    trades = db.query(Trade).filter(Trade.run_id == run_id).order_by(Trade.created_at).all()
+    trades = db.query(Trade).filter(Trade.run_id == run_id).order_by(Trade.created_at, Trade.id).all()
     return [
         TradeRecordResponse(
             id=t.id,
@@ -147,7 +147,7 @@ def _last_price(db: Session, run: Run) -> float:
     snap = (
         db.query(Snapshot)
         .filter(Snapshot.run_id == run.id, Snapshot.symbol == run.trade_symbol)
-        .order_by(Snapshot.created_at.desc())
+        .order_by(Snapshot.created_at.desc(), Snapshot.id.desc())
         .first()
     )
     # No fallback to another symbol's snapshot: marking a BTC position to an
