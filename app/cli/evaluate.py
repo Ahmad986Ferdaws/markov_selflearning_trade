@@ -120,7 +120,13 @@ def main(argv: list[str] | None = None) -> None:
     except ValueError as error:
         _fail(f"invalid EVAL_GRID_WINDOWS / EVAL_GRID_K in the environment ({error})")
 
-    history, source = load_or_fetch(symbol, years=args.years, refresh=args.refresh)
+    # The load can fail in ways the checks above cannot see (an unknown ticker or
+    # a dropped connection under --refresh, a truncated pickle); one line, not a
+    # traceback. Exception, not BaseException: Ctrl-C still interrupts.
+    try:
+        history, source = load_or_fetch(symbol, years=args.years, refresh=args.refresh)
+    except Exception as error:
+        _fail(f"could not load {symbol} ({args.years}y): {error}")
     print(f"[data] {source}")
 
     policies, agent = _build_policies(s, cache_only=args.cache_only)
