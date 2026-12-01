@@ -97,7 +97,7 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
         else:
             warnings.warn_explicit(w.message, w.category, w.filename, w.lineno,
                                    source=w.source)
-    adf_stat, adf_p, *_ = adfuller(resid, autolag="AIC")
+    adf_stat, adf_p, *_ = adfuller(resid, autolag="AIC", result_object=False)
 
     # AR(1) half-life of the residual
     r_lag, r_now = resid[:-1], resid[1:]
