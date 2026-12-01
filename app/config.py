@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -41,8 +41,10 @@ class Settings(BaseSettings):
     starting_cash: float = 1000.0
     max_allocation_pct: float = 20.0
     liquidity_floor_usd: float = 50_000.0
-    fee_pct: float = 0.3
-    slippage_pct: float = 0.5
+    # percent per fill, bounded like the daily engine's own check: a negative
+    # rate would make every simulated fill create money
+    fee_pct: float = Field(default=0.3, ge=0, lt=100, allow_inf_nan=False)
+    slippage_pct: float = Field(default=0.5, ge=0, lt=100, allow_inf_nan=False)
 
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-4-20250514"
