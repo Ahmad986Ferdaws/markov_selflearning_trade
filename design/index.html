@@ -760,7 +760,7 @@ function setActive(i){
     if(phase>0){ ctx.globalAlpha=Math.max(0,1-phase); ctx.fillStyle=loss; ctx.font='12px "IBM Plex Mono",monospace'; ctx.textBaseline='top';
       ctx.fillText('− fee 0.3% − slip 0.5%', pad, H-58); ctx.globalAlpha=1; }
     ctx.fillStyle=PAL.muted; ctx.font='11px "IBM Plex Mono",monospace';
-    ctx.fillText('guards: 20% cap · liq floor · no shorts', pad, H-34);
+    ctx.fillText('long / flat only · no shorts · no leverage', pad, H-34);
   }
   function tick(){ if(!running)return; t+=1; const cur=seq[idx%seq.length];
     const drift=cur.pos==='LONG'?(Math.sin(t*0.2)*0.5-0.18):0; eq+=drift; equ.push(eq); if(equ.length>60)equ.shift();
