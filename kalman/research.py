@@ -26,7 +26,7 @@ import pandas as pd
 
 from .core import AdaptiveQ, PairFilter, StepRecord, run_pair_filter
 from .data import PairData
-from .ledger import LedgerConfig, run_ledger
+from .ledger import LedgerConfig, PriceModel, run_ledger
 from .pairs import qualify_pair
 from .strategy import Decision, StateMachine, StrategyConfig
 
@@ -389,6 +389,13 @@ def walk_forward(pair: PairData, wf: WalkForwardConfig,
                  lcfg: LedgerConfig, use_log: bool = True) -> dict:
     """Chronological folds: train (qualify + calibrate) -> validation (pick
     entry/exit from the predeclared grid by net Sharpe) -> test (once)."""
+    # LOG and LEVEL are never mixed: a log-space beta is an elasticity and a
+    # level beta is a share ratio, and the ledger sizes by price_model alone.
+    if use_log != (lcfg.price_model is PriceModel.LOG):
+        raise ValueError(
+            "walk_forward: use_log=True needs LedgerConfig.price_model=PriceModel.LOG "
+            "and use_log=False needs PriceModel.LEVEL; the hedge ratio means different "
+            "things in the two")
     c1 = pair.p1["Close"].to_numpy(float)
     c2 = pair.p2["Close"].to_numpy(float)
     bad = ~(np.isfinite(c1) & np.isfinite(c2))
