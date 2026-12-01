@@ -233,13 +233,14 @@
     color:var(--muted);text-align:right;padding:0 0 14px;border-bottom:1.5px solid var(--text)}
   .rtable th:first-child{text-align:left}
   .rtable td{font-family:var(--mono);font-size:15px;text-align:right;padding:20px 0;border-bottom:1px solid var(--line);color:var(--soft)}
-  .rtable td:first-child{text-align:left;font-family:var(--sans);font-weight:600;font-size:15px;color:var(--text)}
-  .rtable tr:last-child td{border-bottom:none}
+  .rtable tbody th{text-align:left;font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:inherit;color:var(--text);padding:20px 0;border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums slashed-zero;font-feature-settings:"tnum" 1,"zero" 1}
+  .rtable tr:last-child td,.rtable tbody tr:last-child th{border-bottom:none}
   .rtable tbody tr{transition:background .15s var(--e)}
-  .rtable tbody tr:hover td{background:rgba(11,11,10,.025)}
+  .rtable tbody tr:hover td,.rtable tbody tr:hover th{background:rgba(11,11,10,.025)}
   .rtable .neg{color:var(--loss-text)}
   .rtable .pend td{color:var(--muted)}
-  .rtable .pend td:first-child{color:var(--muted)}
+  .rtable .pend th{color:var(--muted)}
   .rtable .pend .badge{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--black);background:var(--neon);
     padding:3px 10px;margin-left:10px;letter-spacing:.08em;border-radius:999px;text-transform:uppercase;white-space:nowrap}
 
@@ -462,9 +463,9 @@
       <caption class="vh">Held-out performance by policy, net of costs</caption>
       <thead><tr><th scope="col">Policy</th><th scope="col">Return</th><th scope="col">Sharpe</th><th scope="col">Max DD</th><th scope="col">Trades</th><th scope="col">Cost</th></tr></thead>
       <tbody>
-        <tr><td>Regime baseline</td><td class="neg">−41.1%</td><td class="neg">−1.87</td><td class="neg">−42.9%</td><td>6</td><td>4.8%</td></tr>
-        <tr><td>Buy &amp; hold</td><td class="neg">−47.7%</td><td class="neg">−1.17</td><td class="neg">−51.2%</td><td>1</td><td>0.8%</td></tr>
-        <tr class="pend"><td>LLM agent <span class="badge">Phase&nbsp;C</span></td><td><span aria-hidden="true">—</span><span class="vh">not yet run</span></td><td aria-hidden="true">—</td><td aria-hidden="true">—</td><td aria-hidden="true">—</td><td aria-hidden="true">—</td></tr>
+        <tr><th scope="row">Regime baseline</th><td class="neg">−41.1%</td><td class="neg">−1.87</td><td class="neg">−42.9%</td><td>6</td><td>4.8%</td></tr>
+        <tr><th scope="row">Buy &amp; hold</th><td class="neg">−47.7%</td><td class="neg">−1.17</td><td class="neg">−51.2%</td><td>1</td><td>0.8%</td></tr>
+        <tr class="pend"><th scope="row">LLM agent <span class="badge">Phase&nbsp;C</span></th><td><span aria-hidden="true">—</span><span class="vh">not yet run</span></td><td><span aria-hidden="true">—</span><span class="vh">not yet run</span></td><td><span aria-hidden="true">—</span><span class="vh">not yet run</span></td><td><span aria-hidden="true">—</span><span class="vh">not yet run</span></td><td><span aria-hidden="true">—</span><span class="vh">not yet run</span></td></tr>
       </tbody>
     </table>
     </div>
