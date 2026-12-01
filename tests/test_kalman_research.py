@@ -19,22 +19,56 @@ from kalman.strategy import Position, StateMachine, StrategyConfig
 # 11 — no operational path uses backfill, centered windows, or future params.
 # We ban the CODE constructs (docstrings legitimately discuss the ban itself).
 def test_no_backfill_or_centered_windows_in_source():
+    import ast
     import importlib
     import pkgutil
 
     import kalman
+
+    def negative_shift_lines(source):
+        # a `shift` call whose first positional argument or `periods=` keyword
+        # is negated, however it is spelled: the syntax tree is the same for
+        # `shift(-1)`, `shift(periods=-1)`, extra spaces and a multi-line call
+        hits = []
+        for node in ast.walk(ast.parse(source)):
+            if not isinstance(node, ast.Call):
+                continue
+            fn = node.func
+            called = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", None)
+            if called != "shift":
+                continue
+            periods = node.args[:1] + [k.value for k in node.keywords if k.arg == "periods"]
+            if any(isinstance(a, ast.UnaryOp) and isinstance(a.op, ast.USub)
+                   for a in periods):
+                hits.append(node.lineno)
+        return hits
+
     # every module of the package, discovered so a new one is scanned too
     names = sorted(m.name for m in pkgutil.iter_modules(kalman.__path__))
     # ...and the discovery cannot silently return nothing
     assert names == ["cli", "core", "data", "ledger", "pairs", "research", "strategy"]
-    src = "".join(inspect.getsource(importlib.import_module(f"kalman.{n}"))
-                  for n in names)
+    sources = {n: inspect.getsource(importlib.import_module(f"kalman.{n}"))
+               for n in names}
+    src = "".join(sources.values())
     code = "\n".join(ln for ln in src.splitlines()
                      if not ln.lstrip().startswith(("#",)))
     for banned in (".bfill(", "method='bfill'", 'method="bfill"',
                    "center=True", ".fillna(method",
                    ".backfill(", "shift(-", "method='backfill'", 'method="backfill"'):
         assert banned not in code, f"banned construct present: {banned}"
+    for name, source in sources.items():
+        assert negative_shift_lines(source) == [], f"negative shift in kalman.{name}"
+
+    # the tree walk catches the spellings the "shift(-" substring misses...
+    for snippet in ("s.shift(-1)", "s.shift(periods=-1)", "s.shift( -1 )",
+                    "s.shift(periods = -3)", "s.shift(\n    -1,\n)",
+                    "s.shift(\n    periods=-2,\n)", "s.shift(-n)",
+                    "s.shift(periods=-n)", "m = s.rolling(5).mean().shift(periods=-1)"):
+        assert negative_shift_lines(snippet) == [1], f"not caught: {snippet!r}"
+    # ...and leaves causal (lagging) shifts alone
+    for snippet in ("s.shift(1)", "s.shift()", "s.shift(periods=1)", "s.shift(n)",
+                    "x - s.shift(1)", "s.shift(1, fill_value=-1)"):
+        assert negative_shift_lines(snippet) == [], f"false positive: {snippet!r}"
 
 
 def test_causal_z_uses_only_lagged_history():
