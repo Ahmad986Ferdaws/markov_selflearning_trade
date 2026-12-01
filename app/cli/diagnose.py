@@ -140,9 +140,9 @@ def format_diagnosis(rec: dict) -> str:
     if abs(edge_hit) < 1e-9 and abs(edge_bal) < 1e-9:
         lines.append("  -> IDENTICAL to persistence. The transition matrix re-derives")
         lines.append("     autocorrelation; the high hit-rate is persistence, not skill.")
-    elif edge_bal > 0.02:
+    elif bal > pbal + 0.02:      # the engine gate's own comparison, negated
         lines.append("  -> Positive edge over persistence — verify pointwise before believing it.")
-    elif edge_bal < -0.02:
+    elif bal < pbal - 0.02:
         # a large negative edge is not "noise": the model diverged from the
         # trivial bar and lost (docs/16 records early-BTC at -0.167 this way)
         lines.append("  -> WORSE than persistence: the model diverged from the trivial bar and lost")
