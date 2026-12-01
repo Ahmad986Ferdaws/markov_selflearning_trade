@@ -50,6 +50,28 @@ def test_a_grid_cell_that_is_not_a_pair_is_rejected():
         WalkForwardConfig(entry_exit_grid=((2.0, 0.5), (1.5,)))
 
 
+@pytest.mark.parametrize("grid", [
+    ((0.5, 2.0),),              # inverted: exit above entry
+    ((2.0, 2.0),),              # no hysteresis band at all
+    ((5.0, 0.5),),              # entry above StrategyConfig's default stop_z of 4.0
+    ((float("nan"), 0.5),),
+    (("2", 0.5),),
+    ((2.0, 0.5), (0.5, 2.0)),   # a bad cell after a good one
+])
+def test_a_grid_cell_that_is_not_a_valid_entry_exit_pair_is_rejected_at_construction(grid):
+    # it used to surface inside the fold loop, after qualification and calibration
+    with pytest.raises(ValueError, match=r"WalkForwardConfig\.entry_exit_grid cell .* "
+                                         r"is not a valid \(entry_z, exit_z\)"):
+        WalkForwardConfig(entry_exit_grid=grid)
+
+
+def test_a_rejected_grid_cell_error_names_the_cell_and_the_reason():
+    with pytest.raises(ValueError) as info:
+        WalkForwardConfig(entry_exit_grid=((0.5, 2.0),))
+    assert "(0.5, 2.0)" in str(info.value)
+    assert "need 0 <= exit_z < entry_z <= stop_z" in str(info.value)
+
+
 def test_the_default_config_constructs_unchanged():
     wf = WalkForwardConfig()
     assert (wf.train, wf.validation, wf.test) == (1000, 250, 250)
