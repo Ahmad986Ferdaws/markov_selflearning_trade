@@ -31,3 +31,17 @@ Every clamp or rejection must log:
 - the **enforced action**.
 
 That log is part of the final writeup — it shows how often and how badly the agent tried to violate the guards.
+
+## As implemented
+
+The rules above are the original spec and stay as written. The code enforces two of them more narrowly than they read, and its own comments say so; they are quoted here so the doc and the code agree.
+
+1. **The 20% cap is a per-order throttle on buys, not a cap on exposure.** It applies to BUY orders only and bounds one order against *current cash*, not total exposure: repeated capped buys still converge to fully invested. A SELL percentage is a share of the existing position and may reach 100%, so a position can always be closed in full (`app/services/guards.py:45-56` for buys, `:64-74` for sells). The comment at `app/services/guards.py:49-52`:
+
+   > SCOPE NOTE: this bounds a SINGLE order against *current cash*, not total exposure — repeated capped buys still converge to fully invested (0.85^n cash after n polls at 15%). It is a per-order throttle, exactly as docs/03 defines it, not a portfolio cap.
+
+2. **The liquidity floor runs after the agent has decided, and only when a liquidity figure exists.** It is checked inside `enforce_decision`, where it turns the intent into a HOLD with a guard note; nothing drops a token "before it is ever shown to the agent". It fires only when the provider supplies a liquidity figure. The yfinance provider supplies none, so in the shipped pipeline it has never fired (`app/services/guards.py:34-43`). The comment at `app/services/guards.py:34-37`:
+
+   > HONESTY NOTE: this floor fires only when the caller supplies a liquidity figure. The yfinance provider produces none, so in the shipped pipeline liquidity_usd is always None and this guard has never fired — it is a hook for providers that report liquidity, not an active protection.
+
+3. **The cap and the floor belong to the quarantined legacy intraday path.** The daily evaluation engine behind the published results (`app/services/evaluation.py`) does not call `guards.py`: a policy returns a target exposure in [0, 1] (`app/services/evaluation.py:98`), and the engine applies only the cost model to it (`app/services/evaluation.py:177`).
