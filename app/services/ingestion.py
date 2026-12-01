@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 
@@ -45,6 +46,9 @@ class YFinanceProvider(IngestionProvider):
                     price = float(hist["Close"].iloc[-1])
                 else:
                     price = float(price)
+                if not math.isfinite(price):
+                    logger.warning("yfinance returned a non-finite price for %s: %s", symbol, price)
+                    continue
                 vol = getattr(info, "last_volume", None)
                 snapshots.append(
                     NormalizedSnapshot(
