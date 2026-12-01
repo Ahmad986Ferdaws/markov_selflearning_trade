@@ -1,12 +1,13 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class NormalizedSnapshot(BaseModel):
     symbol: str
-    price: float
-    volume: float | None = None
+    # a NaN/inf quote (halted or delisted ticker) is refused, not stored; 0.0 stays valid
+    price: float = Field(allow_inf_nan=False)
+    volume: float | None = Field(default=None, allow_inf_nan=False)
     timestamp: datetime
     source: str = "yfinance"
 
