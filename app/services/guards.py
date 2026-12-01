@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from app.config import Settings
@@ -35,11 +36,19 @@ def enforce_decision(
     # figure. The yfinance provider produces none, so in the shipped pipeline
     # liquidity_usd is always None and this guard has never fired — it is a
     # hook for providers that report liquidity, not an active protection.
-    if liquidity_usd is not None and liquidity_usd < settings.liquidity_floor_usd:
+    # Fail closed on a figure that is not a number: NaN compares False against
+    # the floor, and +inf is not a measurement.
+    if liquidity_usd is not None and (
+        not math.isfinite(liquidity_usd) or liquidity_usd < settings.liquidity_floor_usd
+    ):
         return EnforcedDecision(
             action="HOLD",
             percentage=0.0,
-            guard_note=f"liquidity {liquidity_usd:.0f} < floor {settings.liquidity_floor_usd:.0f}",
+            guard_note=(
+                f"liquidity {liquidity_usd:.0f} < floor {settings.liquidity_floor_usd:.0f}"
+                if math.isfinite(liquidity_usd)
+                else f"liquidity {liquidity_usd} is not a finite number"
+            ),
         )
 
     if action == "BUY":
