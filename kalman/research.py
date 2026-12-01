@@ -352,6 +352,11 @@ class WalkForwardConfig:
             if isinstance(v, bool) or not isinstance(v, int) or v < 1:
                 raise ValueError(
                     f"WalkForwardConfig.{name} must be an int >= 1, got {v!r}")
+        # perf_metrics scores nothing below 3 bars (it returns only {"n": n}), and
+        # the aggregate would turn the missing Sharpe into 0.0 under a full verdict
+        if self.validation < 3 or self.test < 3:
+            raise ValueError("WalkForwardConfig.validation and .test must be at least "
+                             "3 bars: a shorter window cannot be scored")
         g = self.entry_exit_grid
         if (not isinstance(g, tuple) or len(g) == 0
                 or not all(isinstance(c, tuple) and len(c) == 2 for c in g)):
