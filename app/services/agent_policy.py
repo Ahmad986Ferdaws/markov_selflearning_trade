@@ -27,8 +27,10 @@ import json
 import logging
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -76,11 +78,11 @@ class LLMProvider:
 class AnthropicProvider(LLMProvider):
     id = "anthropic"
 
-    def __init__(self, model: str, api_key: str, temperature: float = 0.0):
+    def __init__(self, model: str, api_key: str, temperature: float = 0.0) -> None:
         self.model = model
         self._api_key = api_key
         self.temperature = temperature
-        self._client = None
+        self._client: Any = None
 
     def complete(self, system: str, user: str) -> str:
         import anthropic
@@ -100,7 +102,7 @@ class AnthropicProvider(LLMProvider):
 class OllamaProvider(LLMProvider):
     id = "ollama"
 
-    def __init__(self, model: str, host: str = "http://localhost:11434", temperature: float = 0.0):
+    def __init__(self, model: str, host: str = "http://localhost:11434", temperature: float = 0.0) -> None:
         self.model = model
         self.host = host.rstrip("/")
         self.temperature = temperature
@@ -126,7 +128,7 @@ class OllamaProvider(LLMProvider):
         return resp.json()["message"]["content"]
 
 
-def make_provider(settings) -> LLMProvider | None:
+def make_provider(settings: Any) -> LLMProvider | None:
     """Build the configured provider, or None if disabled/unconfigured."""
     name = (getattr(settings, "llm_provider", "none") or "none").strip().lower()
     temp = float(getattr(settings, "agent_temperature", 0.0))
@@ -183,7 +185,7 @@ class ResponseCache:
     def contains(self, key: str) -> bool:
         return key in self._d
 
-    def get_or_call(self, key: str, fn) -> str:
+    def get_or_call(self, key: str, fn: Callable[[], str]) -> str:
         if key in self._d:
             self.hits += 1
             return self._d[key]
@@ -208,7 +210,7 @@ def _bucket(x: float, step: float) -> float:
     return round(round(x / step) * step, 4)
 
 
-def _format_context(ctx) -> dict:
+def _format_context(ctx: Any) -> dict[str, Any]:
     """Compact, decision-relevant view of the context — coarsely bucketed so that
     near-identical days collapse to the same cached call."""
     p = np.asarray(ctx.p_next, dtype=float).ravel()
@@ -336,7 +338,7 @@ class AgentStats:
 
 def build_agent_policy(provider: LLMProvider, cache: ResponseCache | None = None,
                        system: str = SYSTEM_PROMPT, max_unique_calls: int | None = None,
-                       cache_only: bool = False):
+                       cache_only: bool = False) -> Callable[[Any], float]:
     """Return a `fn(PolicyContext) -> float` that asks `provider` for a target
     exposure. Identical (bucketed) contexts are served from `cache`. Any provider
     error or unparseable reply falls back to holding the previous position, so a
@@ -354,7 +356,7 @@ def build_agent_policy(provider: LLMProvider, cache: ResponseCache | None = None
     cache = cache if cache is not None else ResponseCache()
     stats = AgentStats()
 
-    def policy(ctx) -> float:
+    def policy(ctx: Any) -> float:
         user = json.dumps(_format_context(ctx), sort_keys=True)
         key = hashlib.sha256(
             f"{provider.id}|{provider.model}|{system}|{user}".encode()
