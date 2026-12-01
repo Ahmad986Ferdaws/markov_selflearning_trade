@@ -1,7 +1,7 @@
 import dataclasses
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Path
 from sqlalchemy.orm import Session
 
 from app.config import Settings
@@ -21,6 +21,9 @@ from app.services.runner import request_stop, start_run_task
 
 DbSession = Annotated[Session, Depends(get_db_dep)]
 AppSettings = Annotated[Settings, Depends(get_settings_dep)]
+# SQLite's INTEGER primary key is a signed 64-bit value: an id outside that
+# range is a 422 here instead of an OverflowError (a 500) from the driver.
+RunId = Annotated[int, Path(ge=-(2**63), le=2**63 - 1)]
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -71,7 +74,7 @@ async def create_run(
 
 @router.get("/{run_id}", response_model=RunStatusResponse)
 def get_run(
-    run_id: int,
+    run_id: RunId,
     db: DbSession,
 ) -> RunStatusResponse:
     run = db.get(Run, run_id)
@@ -83,7 +86,7 @@ def get_run(
 
 
 @router.get("/{run_id}/trades", response_model=list[TradeRecordResponse])
-def list_trades(run_id: int, db: DbSession) -> list[TradeRecordResponse]:
+def list_trades(run_id: RunId, db: DbSession) -> list[TradeRecordResponse]:
     run = db.get(Run, run_id)
     if not run:
         raise ApiError(f"Run {run_id} not found", 404)
@@ -108,7 +111,7 @@ def list_trades(run_id: int, db: DbSession) -> list[TradeRecordResponse]:
 
 @router.post("/{run_id}/stop", response_model=RunStatusResponse)
 def stop_run(
-    run_id: int,
+    run_id: RunId,
     db: DbSession,
 ) -> RunStatusResponse:
     run = db.get(Run, run_id)
@@ -125,7 +128,7 @@ def stop_run(
 
 @router.get("/{run_id}/comparison", response_model=ComparisonResponse)
 def get_comparison(
-    run_id: int,
+    run_id: RunId,
     db: DbSession,
     settings: AppSettings,
 ) -> ComparisonResponse:
