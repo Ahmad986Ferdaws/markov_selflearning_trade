@@ -216,6 +216,13 @@ def main(argv: list[str] | None = None) -> None:
         allow_abbrev=False,
     ).parse_args(argv or [])
     cfgs = _configs()
+    if not cfgs:
+        print(
+            "no per-asset run records found under results/robustness or results/long_history; "
+            "run this script from the repository root",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     print(f"=== Logic depth study: {len(cfgs)} asset runs ===", flush=True)
     rows = []
     for i, (sym, yrs, w, k, h) in enumerate(cfgs, 1):
