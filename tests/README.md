@@ -8,14 +8,17 @@ the files in this folder; this page only writes it down.
 - One file per concern, named `test_<area>_<concern>.py`, opening with a module docstring
   that says what the file pins and why. Plain `def test_...` functions with descriptive
   names; async tests are plain `async def` because `asyncio_mode = auto` is set in
-  `pyproject.toml`. There is no `conftest.py`.
+  `pyproject.toml`. [`conftest.py`](conftest.py) holds two autouse fixtures: one starts
+  every test in the repository root, the other makes any socket connection fail the test.
 - Prefer a boundary pin (what happens at exactly the threshold) over re-running a study.
   `pytest.approx`, `pytest.raises(..., match=...)`, `monkeypatch`, `tmp_path` and `caplog`
   are the tools in use.
 - Fully offline. The LLM provider is a fake (`FakeProvider` in `test_agent_guards.py`,
   `_FakeProvider` in `test_agent_invariants.py`); `fetch_daily_history` is monkeypatched
   wherever data would be pulled (`test_data_cache_pinning.py`); everything else reads the
-  pinned pickles in `data/snapshots/`. A test that reaches yfinance or a provider is a bug.
+  pinned pickles in `data/snapshots/`. A test that reaches yfinance or a provider is a bug,
+  and the socket guard in `conftest.py` enforces it: opening a connection raises an
+  `AssertionError`.
 
 ## The tripwire families
 
