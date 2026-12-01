@@ -16,6 +16,7 @@ presented as empirical performance.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +24,10 @@ import numpy as np
 import pandas as pd
 
 REQUIRED_COLS = ("Open", "Close")
+# A ticker as the pinned snapshots spell it (SPY, BTC-USD, EURUSD=X, BRK.B,
+# ^GSPC). No path separator and no leading dot, so a symbol can never name a
+# file outside the snapshot directory.
+SYMBOL_PATTERN = re.compile(r"[A-Za-z0-9^][A-Za-z0-9.=^-]*")
 
 
 @dataclass
@@ -103,6 +108,14 @@ def align_pair(p1: pd.DataFrame, p2: pd.DataFrame, name1: str, name2: str,
 def load_pair_from_snapshots(sym1: str, sym2: str, years: int = 20,
                              snap_dir: str | Path = "data/snapshots") -> PairData:
     """Load a pair from this repo's pinned snapshots (offline, reproducible)."""
+    # The symbols and `years` become part of a file path that is then
+    # unpickled, so they are validated before any path is built.
+    for sym in (sym1, sym2):
+        if not isinstance(sym, str) or not SYMBOL_PATTERN.fullmatch(sym):
+            raise ValueError(f"not a valid symbol: {sym!r}")
+    if (isinstance(years, (bool, np.bool_)) or not isinstance(years, (int, np.integer))
+            or years < 1):
+        raise ValueError(f"years must be a positive int, got {years!r}")
     d = Path(snap_dir)
     f1, f2 = d / f"{sym1}_{years}y.pkl", d / f"{sym2}_{years}y.pkl"
     missing = [str(f) for f in (f1, f2) if not f.exists()]
