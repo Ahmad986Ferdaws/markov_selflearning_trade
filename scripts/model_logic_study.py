@@ -27,6 +27,7 @@ Writes results/model_logic/summary.json.
 from __future__ import annotations
 
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -191,6 +192,13 @@ def analyze(symbol: str, years: int, window: int, k: float,
 
 def main() -> None:
     cfgs = _configs()
+    if not cfgs:
+        print(
+            "no per-asset run records found under results/robustness or results/long_history; "
+            "run this script from the repository root",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     print(f"=== Model-logic study: {len(cfgs)} asset runs ===", flush=True)
     rows = []
     for i, (sym, yrs, w, k, h) in enumerate(cfgs, 1):
