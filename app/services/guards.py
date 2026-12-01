@@ -39,7 +39,7 @@ def enforce_decision(
         return EnforcedDecision(
             action="HOLD",
             percentage=0.0,
-            guard_note=f"liquidity {liquidity_usd:.0f} < floor {settings.liquidity_floor_usd:.0f}",
+            guard_note=f"liquidity {liquidity_usd:.2f} < floor {settings.liquidity_floor_usd:.2f}",
         )
 
     if action == "BUY":
