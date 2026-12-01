@@ -15,6 +15,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from numbers import Real
+from typing import TypedDict
 
 import numpy as np
 import pandas as pd
@@ -157,6 +158,17 @@ class _TransitionCounter:
         return np.ones(n_states) / n_states
 
 
+class _WalkResult(TypedDict):
+    """What one `_walk_forward` pass hands back (one entry per scored day)."""
+    pred_probs: list[np.ndarray]
+    actual_idx: list[int]
+    cur_idx: list[int]
+    positions: dict[str, list[float]]
+    market_rets: list[float]
+    cost_rate: float
+    states_traded: list[str | None]
+
+
 def _walk_forward(
     returns: pd.Series,
     states: list[str | None],
@@ -164,8 +176,8 @@ def _walk_forward(
     end: int,
     fee_pct: float,
     slippage_pct: float,
-    policies: dict | None = None,
-) -> dict:
+    policies: dict[str, Policy] | None = None,
+) -> _WalkResult:
     """Walk t in [start, end): predict state_{t+1}, trade into r_{t+1}.
 
     Every policy is a pluggable function evaluated through the SAME loop and the
@@ -180,8 +192,8 @@ def _walk_forward(
     actual_idx: list[int] = []
     cur_idx: list[int] = []  # today's state, for the persistence baseline
 
-    positions: dict = {name: [] for name in policies}
-    prev_pos: dict = {name: 0.0 for name in policies}
+    positions: dict[str, list[float]] = {name: [] for name in policies}
+    prev_pos: dict[str, float] = {name: 0.0 for name in policies}
     market_rets: list[float] = []
 
     r = returns.to_numpy()
@@ -242,7 +254,12 @@ def _walk_forward(
     }
 
 
-def _accuracy(pred_probs, actual_idx, train_freq, cur_idx=None) -> AccuracyMetrics:
+def _accuracy(
+    pred_probs: list[np.ndarray],
+    actual_idx: list[int],
+    train_freq: np.ndarray,
+    cur_idx: list[int] | None = None,
+) -> AccuracyMetrics:
     if not pred_probs:
         return AccuracyMetrics(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0)
     n_states = len(STATE_ORDER)
@@ -367,8 +384,15 @@ def _validated_closes(history: pd.DataFrame) -> pd.Series:
     return closes
 
 
-def _validate_controls(train_frac, grid_windows, grid_k, fee_pct, slippage_pct, min_train):
-    def finite(value):
+def _validate_controls(
+    train_frac: object,
+    grid_windows: object,
+    grid_k: object,
+    fee_pct: object,
+    slippage_pct: object,
+    min_train: object,
+) -> None:
+    def finite(value: object) -> bool:
         try:
             return (not isinstance(value, (bool, np.bool_)) and
                     isinstance(value, (int, float, np.integer, np.floating)) and
