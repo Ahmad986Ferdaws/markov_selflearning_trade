@@ -19,14 +19,21 @@ from kalman.strategy import Position, StateMachine, StrategyConfig
 # 11 — no operational path uses backfill, centered windows, or future params.
 # We ban the CODE constructs (docstrings legitimately discuss the ban itself).
 def test_no_backfill_or_centered_windows_in_source():
-    import kalman.core as c
-    import kalman.data as d
-    import kalman.ledger as l
-    src = "".join(inspect.getsource(m) for m in (c, d, l, research))
+    import importlib
+    import pkgutil
+
+    import kalman
+    # every module of the package, discovered so a new one is scanned too
+    names = sorted(m.name for m in pkgutil.iter_modules(kalman.__path__))
+    # ...and the discovery cannot silently return nothing
+    assert names == ["cli", "core", "data", "ledger", "pairs", "research", "strategy"]
+    src = "".join(inspect.getsource(importlib.import_module(f"kalman.{n}"))
+                  for n in names)
     code = "\n".join(ln for ln in src.splitlines()
                      if not ln.lstrip().startswith(("#",)))
     for banned in (".bfill(", "method='bfill'", 'method="bfill"',
-                   "center=True", ".fillna(method"):
+                   "center=True", ".fillna(method",
+                   ".backfill(", "shift(-", "method='backfill'", 'method="backfill"'):
         assert banned not in code, f"banned construct present: {banned}"
 
 
