@@ -28,7 +28,7 @@ The model predicts the argmax of the transition-matrix row for today's state. Wi
 
 ## 4. Trading economics: "beats hold 10/20" is a downtrend artifact, not alpha
 
-The baseline is long/flat only — it can de-risk but never lever or short — so it can beat buy-and-hold essentially only when buy-and-hold loses money. The data bear this out mechanically: of the **11 assets where hold < 0, the baseline beat hold in 10**; in all **9 assets where hold ≥ 0, it lost**. All 10 winners have **negative** baseline returns — cash (0%) beats the strategy in every winning case. A naive binomial on 10/20 vs a coin flip gives two-sided *p* = 1.0.
+The baseline is long/flat only — it can de-risk but never lever or short — so it can beat buy-and-hold essentially only when buy-and-hold loses money. The data bear this out mechanically: of the **11 assets where hold < 0, the baseline beat hold in 10**; in the **9 assets where hold ≥ 0 it never won**: it lost in 8 and tied in 1 (NVDA, one entry and no exit). All 10 winners have **negative** baseline returns — cash (0%) beats the strategy in every winning case. A naive binomial on 10/20 vs a coin flip gives two-sided *p* = 1.0.
 
 In up-trends it underperforms for two structural reasons: it forgoes upside while flat, and pays 0.8% round-trip on every regime flip (AAPL +11.2% vs hold +43.0% is the worst case).
 
