@@ -409,8 +409,13 @@ def evaluate(
 ) -> DailyReport:
     """Daily walk-forward eval with a real train/test split (R1, R3-R6).
 
-    Hyperparameters (window, k) are selected on the TRAIN region by prediction
-    hit-rate; all reported accuracy and trading metrics are on the held-out TEST
+    Hyperparameters (window, k) are selected on the TRAIN region. Only
+    configurations with at least two regimes that each hold >= 10% of train days
+    compete; they are ranked by BALANCED accuracy (not hit-rate), and a tie goes
+    to the earliest grid entry. If none qualifies, the least-collapsed
+    configuration (smallest majority share) is reported with a warning.
+
+    All reported accuracy and trading metrics are on the held-out TEST
     region the selection never touched. `policies` defaults to baseline +
     buy_hold; Phase C injects the LLM agent here without touching the engine.
     """
