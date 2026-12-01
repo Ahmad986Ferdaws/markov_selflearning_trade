@@ -16,11 +16,16 @@ def test_nonfinite_signal_forces_flat(bad, invested):
         assert sm.cooldown_left == 2
 
 
-@pytest.mark.parametrize('kwargs', [{'warmup': -1}, {'cooldown': -1},
-    {'max_holding': .5}, {'warmup': True}, {'beta_min': float('nan')},
-    {'beta_min': 5, 'beta_max': -5}, {'stop_z': float('inf')}])
-def test_invalid_strategy_configuration(kwargs):
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize('kwargs, message', [
+    ({'warmup': -1}, 'warmup must be a nonnegative integer'),
+    ({'cooldown': -1}, 'cooldown must be a nonnegative integer'),
+    ({'max_holding': .5}, 'max_holding must be a nonnegative integer'),
+    ({'warmup': True}, 'warmup must be a nonnegative integer'),
+    ({'beta_min': float('nan')}, 'beta_min must be a finite real number'),
+    ({'beta_min': 5, 'beta_max': -5}, 'beta_min must not exceed beta_max'),
+    ({'stop_z': float('inf')}, 'stop_z must be a finite real number')])
+def test_invalid_strategy_configuration(kwargs, message):
+    with pytest.raises(ValueError, match=message):
         StrategyConfig(**kwargs)
 
 
