@@ -45,6 +45,16 @@ def test_counters_accept_zero_and_reject_negative_bool_and_float(name):
             StrategyConfig(**{name: bad})
 
 
+@pytest.mark.parametrize("name", ["warmup", "max_holding", "cooldown"])
+def test_counters_accept_numpy_integers_and_store_a_plain_int(name):
+    cfg = StrategyConfig(**{name: np.int64(10)})
+    assert getattr(cfg, name) == 10
+    assert type(getattr(cfg, name)) is int             # normalised, not np.int64
+    for bad in (np.int64(-1), np.float64(5.0), np.bool_(True)):
+        with pytest.raises(ValueError, match=f"{name} must be a nonnegative integer"):
+            StrategyConfig(**{name: bad})
+
+
 def test_equal_beta_bounds_are_accepted_and_one_ulp_crossed_is_rejected():
     cfg = StrategyConfig(beta_min=1.0, beta_max=1.0)
     assert cfg.beta_min == cfg.beta_max == 1.0

@@ -30,7 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 import math
-from numbers import Real
+from numbers import Integral, Real
 
 
 class Position(Enum):
@@ -57,8 +57,11 @@ class StrategyConfig:
                 raise ValueError(f"{name} must be a finite real number")
         for name in ("warmup", "max_holding", "cooldown"):
             value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            # numbers.Integral admits np.int64 (as AdaptiveQ.window and
+            # CostConfig.bars_per_year do) but not np.bool_ or any float
+            if isinstance(value, bool) or not isinstance(value, Integral) or value < 0:
                 raise ValueError(f"{name} must be a nonnegative integer")
+            setattr(self, name, int(value))
         if self.beta_min > self.beta_max:
             raise ValueError("beta_min must not exceed beta_max")
         if not (0 <= self.exit_z < self.entry_z <= self.stop_z):
