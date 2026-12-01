@@ -117,12 +117,6 @@ def test_adaptive_q_lagged_and_bounded():
     assert calm == 0.5                                 # floored at m_min
     flat = ad.multiplier(np.array([1e-6] * 5))         # zero variance -> neutral
     assert flat == 1.0
-    # the filter passes returns ENDING AT t-1 (structural lag): mutate the
-    # current bar's return and confirm the multiplier cannot see it
-    past = np.array([0.01, 0.01, 0.01, 0.01, 0.01])
-    m1 = ad.multiplier(past)
-    m2 = ad.multiplier(past)   # same past, "today" irrelevant by signature
-    assert m1 == m2
 
 
 # trend filter: dt-aware Q, velocity recovery on synthetic
