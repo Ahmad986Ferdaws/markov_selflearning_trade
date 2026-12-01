@@ -97,7 +97,7 @@ def run_one(symbol: str, history=None) -> dict | None:
         return {"symbol": symbol, "error": str(e), "trace": traceback.format_exc()[-400:]}
 
 
-def main() -> None:
+def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     print(f"=== Cross-asset robustness: {len(SYMBOLS)} symbols ===", flush=True)
@@ -149,6 +149,18 @@ def main() -> None:
         print(f"  {k}: {v}", flush=True)
     print(f"\n[saved] {OUT/'summary.json'}", flush=True)
 
+    # A failed asset is an error row and a failed sub-period is simply absent from
+    # `temporal`; either way the record is incomplete, so the process must not exit 0.
+    if agg["n_failed"] > 0 or len(temporal) < 4:
+        done = {r["symbol"] for r in temporal}
+        failed = [r["symbol"] for r in rows if "error" in r] + [
+            f"{sym}:{label}" for sym in ("BTC-USD", "SPY") for label in ("early", "late")
+            if f"{sym}:{label}" not in done
+        ]
+        print(f"[FAILED] {len(failed)} run(s) produced no row: {', '.join(failed)}", flush=True)
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
