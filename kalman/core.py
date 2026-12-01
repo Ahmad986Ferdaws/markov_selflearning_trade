@@ -68,7 +68,7 @@ def _positive(value, name: str) -> float:
     return value
 
 
-def _prior(value, shape, name):
+def _prior(value: object, shape: tuple[int, ...], name: str) -> np.ndarray:
     raw = np.asarray(value)
     if raw.shape != shape or raw.dtype.kind not in "iuf":
         raise ValueError(f"{name} must be a real array of shape {shape}")
@@ -126,7 +126,7 @@ class AdaptiveQ:
     m_max: float = 4.0
     window: int = 20
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.sigma_ref = _positive(self.sigma_ref, "sigma_ref")
         self.gamma = _finite_real(self.gamma, "gamma")
         self.m_min = _positive(self.m_min, "m_min")
@@ -163,7 +163,7 @@ class PairFilter:
         x0: np.ndarray | None = None,
         P0: np.ndarray | None = None,
         adaptive: AdaptiveQ | None = None,
-    ):
+    ) -> None:
         q_beta = _positive(q_beta, "q_beta")
         q_alpha = _positive(q_alpha, "q_alpha")
         r = _positive(r, "r")
@@ -262,7 +262,7 @@ class TrendFilter:
 
     def __init__(self, q_level: float, q_vel: float, r: float,
                  x0: np.ndarray | None = None, P0: np.ndarray | None = None,
-                 adaptive: AdaptiveQ | None = None):
+                 adaptive: AdaptiveQ | None = None) -> None:
         q_level = _positive(q_level, "q_level")
         q_vel = _positive(q_vel, "q_vel")
         r = _positive(r, "r")
