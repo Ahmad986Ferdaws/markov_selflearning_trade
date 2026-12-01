@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class CreateRunRequest(BaseModel):
@@ -35,6 +35,19 @@ class CreateRunRequest(BaseModel):
         if not symbol:
             raise ValueError("trade_symbol must not be blank")
         return symbol
+
+    # On the model, not in the route: a ValueError here is answered with the
+    # HTTPValidationError body the OpenAPI schema documents for a 422 (the
+    # route's ApiError answered {"detail": "<string>"} instead).
+    @model_validator(mode="after")
+    def _trade_symbol_must_be_in_the_watchlist(self) -> "CreateRunRequest":
+        if self.trade_symbol is not None and self.trade_symbol not in self.watchlist:
+            raise ValueError(
+                f"trade_symbol {self.trade_symbol!r} is not in the watchlist — the run "
+                "would trade a symbol it never polls (and previously fell back to "
+                "MIXING symbols into one equity curve)."
+            )
+        return self
 
 
 class RunStatusResponse(BaseModel):
