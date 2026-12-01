@@ -25,7 +25,11 @@ def report_calls(monkeypatch):
 
 
 def _use_settings(monkeypatch, **overrides) -> None:
-    settings = Settings(_env_file=None, **overrides)
+    # model_construct: the code defaults plus the overrides, nothing else. It
+    # reads neither the process environment nor a .env file, so an exported
+    # REGIME_WINDOW cannot leak into a case, and it skips validation, so a bad
+    # value reaches regime-cli's own check even where Settings would refuse it.
+    settings = Settings.model_construct(**overrides)
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
 
 
@@ -67,6 +71,10 @@ def test_a_bad_flag_keeps_its_own_message_even_when_the_environment_is_bad_too(
 
 
 def test_default_settings_pass_the_checks_and_reach_the_report_unchanged(monkeypatch, report_calls):
+    # exported values must not reach these cases: the helper ignores the environment
+    monkeypatch.setenv("REGIME_WINDOW", "1")
+    monkeypatch.setenv("REGIME_K", "0.9")
+    monkeypatch.setenv("SLIPPAGE_PCT", "7")
     _use_settings(monkeypatch)
     cli.main([])
     [kwargs] = report_calls
