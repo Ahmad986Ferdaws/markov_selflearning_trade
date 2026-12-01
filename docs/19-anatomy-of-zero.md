@@ -9,7 +9,10 @@ answered with code, controls, and 28 asset runs (`tests/test_instrument_validati
 
 A pipeline that always prints zero might just be broken. So we planted synthetic state
 sequences with *known* structure and ran them through the **exact production path**
-(`_walk_forward` → `estimate_transition_matrix` → `_accuracy`):
+(`_walk_forward` → `_TransitionCounter` → `_accuracy`; `_TransitionCounter` is the incremental
+form of `estimate_transition_matrix`, equal row for row (`tests/test_walk_forward_incremental.py`),
+the same equality `scripts/logic_depth_study.py` self-checks for its own incremental counts on
+every run):
 
 | Planted structure | Model hit | Persistence hit | Verdict |
 |---|---:|---:|---|
