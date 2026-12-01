@@ -19,9 +19,15 @@ from kalman import cli as kalman_cli
 @pytest.fixture
 def no_data(monkeypatch):
     """Fail loudly if the CLI reaches the data layer."""
+    reached = []
+
     def boom(*a, **k):
+        reached.append(a)
         raise AssertionError("load_or_fetch must not be reached for a bad invocation")
     monkeypatch.setattr(evaluate_cli, "load_or_fetch", boom)
+    yield
+    # main() reports a failed load as exit 2, so the raise alone no longer fails a test
+    assert not reached, "load_or_fetch must not be reached for a bad invocation"
 
 
 @pytest.mark.parametrize("argv", [
@@ -70,6 +76,37 @@ def test_evaluate_engine_value_error_is_one_line(monkeypatch, capsys):
         evaluate_cli.main(["--provider", "none"])
     assert exc.value.code == 2
     assert "Not enough history" in capsys.readouterr().err
+
+
+def test_evaluate_refresh_of_an_unknown_ticker_is_one_line_not_a_traceback(monkeypatch, capsys):
+    # what fetch_daily_history raises under --refresh for a ticker Yahoo does not know
+    def no_data_returned(*a, **k):
+        raise ValueError("No data returned for NOPE")
+    monkeypatch.setattr(evaluate_cli, "load_or_fetch", no_data_returned)
+    monkeypatch.setattr(evaluate_cli, "get_settings", lambda: Settings(_env_file=None))
+    with pytest.raises(SystemExit) as exc:
+        evaluate_cli.main(["--symbol", "NOPE", "--refresh", "--provider", "none"])
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.err == "evaluate-cli: could not load NOPE (3y): No data returned for NOPE\n"
+    assert captured.out == ""
+
+
+def test_evaluate_unreadable_pinned_snapshot_is_one_line_not_a_traceback(monkeypatch, capsys):
+    # a truncated pickle makes pd.read_pickle raise something that is not a ValueError
+    import pickle
+
+    def truncated(*a, **k):
+        raise pickle.UnpicklingError("pickle data was truncated")
+    monkeypatch.setattr(evaluate_cli, "load_or_fetch", truncated)
+    monkeypatch.setattr(evaluate_cli, "get_settings", lambda: Settings(_env_file=None))
+    with pytest.raises(SystemExit) as exc:
+        evaluate_cli.main(["--symbol", "BTC-USD", "--provider", "none"])
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.err.startswith("evaluate-cli: could not load BTC-USD (3y): ")
+    assert "pickle data was truncated" in captured.err and captured.err.count("\n") == 1
+    assert captured.out == ""
 
 
 def _pinned_settings() -> Settings:
