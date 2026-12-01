@@ -125,7 +125,7 @@ than writing a duplicate; different reports on the same price history remain
 separate. The older data-hash filenames are retained as historical evidence and
 are never overwritten by new runs.
 
-- **Locked deps** — `requirements.lock` pins 77 packages.
+- **Locked deps** — `requirements.lock` pins the exact version of every package in the reference environment, transitive dependencies included.
 
 Both `data/snapshots/` and `results/` are committed for this reason. `make robust` regenerates the
 robustness set and the 0/5,425-divergence identity holds.
