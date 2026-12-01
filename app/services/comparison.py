@@ -55,6 +55,27 @@ class ComparisonReport:
     warnings: list[str] = field(default_factory=list)
 
 
+@dataclass
+class _AgentCallBudget:
+    """Ceiling on the opt-in replay's live agent calls (Settings.agent_max_calls).
+
+    Internal bookkeeping only. Deliberately not a field of StrategyMetrics:
+    the HTTP response is built from dataclasses.asdict() of that class.
+    """
+
+    limit: int
+    calls: int = 0   # live agent calls made
+    holds: int = 0   # decisions held because the ceiling was reached
+
+    def allow_call(self) -> bool:
+        """Count one more live call if the ceiling allows it, else count a hold."""
+        if self.calls >= self.limit:
+            self.holds += 1
+            return False
+        self.calls += 1
+        return True
+
+
 def _annualization_factor(settings: Settings) -> tuple[float, float]:
     """(periods_per_year, sqrt(periods_per_year)) derived from poll cadence.
 
@@ -101,6 +122,7 @@ def _simulate_strategy(
     use_agent: bool,
     regime_lookup: dict,
     starting_cash: float | None = None,
+    agent_budget: _AgentCallBudget | None = None,
 ) -> StrategyMetrics:
     # the run's OWN capital base — never the current .env value, which may have
     # changed since the run was created
@@ -120,6 +142,8 @@ def _simulate_strategy(
     states_seen: set[str] = set()
     _, ann_factor = _annualization_factor(settings)
     fee_rate = (settings.fee_pct + settings.slippage_pct) / 100.0
+    if agent_budget is None:
+        agent_budget = _AgentCallBudget(limit=int(getattr(settings, "agent_max_calls", 64)))
 
     for snap_row in snapshots:
         metrics = _snapshot_metrics(snap_row)
@@ -132,6 +156,12 @@ def _simulate_strategy(
             intent = TradeIntent(action="HOLD", percentage=0.0,
                                  symbol=snap_row.symbol,
                                  reasoning="legacy agent API disabled (fail-closed)")
+        elif use_agent and not agent_budget.allow_call():
+            # FAIL CLOSED: even opted in, one live call per snapshot is bounded
+            # by the project's per-run ceiling. Past it the agent leg holds.
+            intent = TradeIntent(action="HOLD", percentage=0.0,
+                                 symbol=snap_row.symbol,
+                                 reasoning="agent call budget exhausted (fail-closed)")
         elif use_agent:
             decision = agent_service.get_agent_decision_sync(
                 metrics, feat, snap_row.symbol, settings
@@ -277,8 +307,9 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
     base_cash = getattr(run, "starting_cash", None) or settings.starting_cash
     baseline = _simulate_strategy("baseline", trade_snapshots, settings, False,
                                   regime_lookup, starting_cash=base_cash)
+    budget = _AgentCallBudget(limit=int(getattr(settings, "agent_max_calls", 64)))
     agent_m = _simulate_strategy("agent", trade_snapshots, settings, True,
-                                 regime_lookup, starting_cash=base_cash)
+                                 regime_lookup, starting_cash=base_cash, agent_budget=budget)
     periods_per_year, _ = _annualization_factor(settings)
     report = ComparisonReport(
         baseline=baseline,
@@ -288,6 +319,11 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
         sharpe_periods_per_year=periods_per_year,
     )
     report.warnings = _validate_report(report)
+    if budget.holds:
+        report.warnings.append(
+            f"Agent call budget ({budget.limit}) exhausted after {budget.calls} snapshots; "
+            f"the remaining {budget.holds} agent decisions were HOLD."
+        )
     return report
 
 
