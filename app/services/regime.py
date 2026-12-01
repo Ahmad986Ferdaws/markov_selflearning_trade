@@ -308,7 +308,7 @@ def walk_forward_backtest(
     ann_factor = np.sqrt(252)
     annual_return = (eq.iloc[-1] ** (252 / len(ret)) - 1) if len(ret) > 0 else 0.0
     sharpe = float(ret.mean() / ret.std() * ann_factor) if ret.std() > 0 else 0.0
-    roll_max = eq.cummax()
+    roll_max = eq.cummax().clip(lower=1.0)   # capital at inception is a peak too
     dd = (eq - roll_max) / roll_max
     max_dd = float(dd.min()) if len(dd) else 0.0
     mix = states.value_counts(normalize=True).to_dict() if len(states) else {}
