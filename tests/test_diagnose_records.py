@@ -179,6 +179,53 @@ def test_malformed_policies_or_warnings_are_refused(bad):
         format_diagnosis(_record(0.9, 0.9, 0.8, 0.8, **bad))
 
 
+# --- no zero stands in for a missing policy field or a missing n ---------------
+_ROW = {"name": "baseline", "total_return": -0.12, "sharpe": -0.4, "num_trades": 7}
+
+
+@pytest.mark.parametrize("field", ["name", "total_return", "sharpe"])
+def test_a_policy_row_missing_a_required_field_is_refused_not_narrated_as_zero(field):
+    # used to print "return    +0.0%   sharpe  +0.00" for a row that carried neither
+    row = {k: v for k, v in _ROW.items() if k != field}
+    rec = _record(0.9, 0.9, 0.8, 0.8, policies=[dict(_ROW, name="buy_and_hold"), row])
+    with pytest.raises(NotARunRecord, match=rf"policies\[1\].*missing '{field}'"):
+        format_diagnosis(rec)
+
+
+@pytest.mark.parametrize("trades", ["many", "7", 7.0, 1.5, True, None, -1])
+def test_a_num_trades_that_is_not_a_count_is_refused(trades):
+    # used to be printed as given: "trades many"
+    rec = _record(0.9, 0.9, 0.8, 0.8, policies=[dict(_ROW, num_trades=trades)])
+    with pytest.raises(NotARunRecord, match=r"'baseline'\.num_trades must be a non-negative integer"):
+        format_diagnosis(rec)
+
+
+def test_an_accuracy_block_without_n_is_reported_as_missing_not_as_zero():
+    # used to be refused with the false statement "accuracy.n = 0"
+    rec = _record(0.9, 0.9, 0.8, 0.8)
+    del rec["accuracy"]["n"]
+    with pytest.raises(NotARunRecord, match=r"missing accuracy field\(s\): n$"):
+        format_diagnosis(rec)
+
+
+def test_a_complete_policy_row_is_narrated_with_its_own_numbers():
+    out = format_diagnosis(_record(0.9, 0.9, 0.8, 0.8, policies=[_ROW]))
+    assert "  baseline     return   -12.0%   sharpe  -0.40   trades 7" in out
+    assert "Every policy lost money" in out
+
+
+@pytest.mark.parametrize("path", sorted(
+    p for folder in ("results", "results/robustness", "results/long_history")
+    for p in Path(folder).glob("*.json") if p.name != "summary.json"
+), ids=str)
+def test_every_committed_record_and_envelope_still_narrates(path):
+    rec = as_run_record(json.loads(path.read_text(encoding="utf-8")))
+    assert rec["policies"]                                  # the rows this file validates
+    for row in rec["policies"]:
+        assert {"name", "total_return", "sharpe", "num_trades"} <= set(row)
+    assert "-- Trading, net of costs --" in format_diagnosis(rec)
+
+
 def test_main_null_metric_exits_1_without_traceback(tmp_path, capsys):
     rec = _record(0.9, 0.9, 0.8, 0.8)
     rec["accuracy"]["persistence_hit_rate"] = None

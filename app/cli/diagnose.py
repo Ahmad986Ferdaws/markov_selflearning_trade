@@ -58,13 +58,13 @@ def as_run_record(rec) -> dict:
     if not isinstance(rec, dict) or not isinstance(rec.get("accuracy"), dict):
         raise NotARunRecord("not an evaluate-cli run record (no 'accuracy' block)")
     acc = rec["accuracy"]
-    missing = [k for k in _REQUIRED_ACCURACY if k not in acc]
+    missing = [k for k in (*_REQUIRED_ACCURACY, "n") if k not in acc]
     if missing:
         raise NotARunRecord(f"run record is missing accuracy field(s): {', '.join(missing)}")
     for key in _REQUIRED_ACCURACY:
         if not _is_finite_number(acc[key]):
             raise NotARunRecord(f"run record accuracy.{key} must be a finite number, got {acc[key]!r}")
-    n = acc.get("n", 0)
+    n = acc["n"]
     # a genuine count: JSON int, not a float to truncate, not a bool, not "328"
     if isinstance(n, bool) or not isinstance(n, int):
         raise NotARunRecord(f"run record 'accuracy.n' must be an integer count, got {n!r}")
@@ -75,12 +75,23 @@ def as_run_record(rec) -> dict:
     pols = rec.get("policies", [])
     if not isinstance(pols, list) or any(not isinstance(p, dict) for p in pols):
         raise NotARunRecord("run record 'policies' must be a list of objects")
-    for p in pols:
-        if "name" in p and not isinstance(p["name"], str):
+    # A row is narrated from its own numbers or not at all: a missing return or
+    # sharpe used to print as +0.0% / +0.00, and num_trades as whatever it held.
+    for i, p in enumerate(pols):
+        if "name" not in p:
+            raise NotARunRecord(f"run record policies[{i}] is missing 'name'")
+        if not isinstance(p["name"], str):
             raise NotARunRecord("run record policy 'name' must be a string")
         for key in ("total_return", "sharpe"):
-            if key in p and not _is_finite_number(p[key]):
-                raise NotARunRecord(f"run record policy {p.get('name', '?')!r}.{key} must be a finite number")
+            if key not in p:
+                raise NotARunRecord(f"run record policies[{i}] ({p['name']!r}) is missing '{key}'")
+            if not _is_finite_number(p[key]):
+                raise NotARunRecord(f"run record policy {p['name']!r}.{key} must be a finite number")
+        if "num_trades" in p:
+            trades = p["num_trades"]
+            if isinstance(trades, bool) or not isinstance(trades, int) or trades < 0:
+                raise NotARunRecord(f"run record policy {p['name']!r}.num_trades must be a "
+                                    f"non-negative integer count, got {trades!r}")
     warns = rec.get("warnings", [])
     if not isinstance(warns, list) or any(not isinstance(w, str) for w in warns):
         raise NotARunRecord("run record 'warnings' must be a list of strings")
@@ -155,10 +166,10 @@ def format_diagnosis(rec: dict) -> str:
         lines += ["", "-- Trading, net of costs --"]
         for p in pols:
             lines.append(
-                f"  {p.get('name', '?'):<12} return {float(p.get('total_return', 0)):+8.1%}   "
-                f"sharpe {float(p.get('sharpe', 0)):+6.2f}   trades {p.get('num_trades', 0)}"
+                f"  {p['name']:<12} return {float(p['total_return']):+8.1%}   "
+                f"sharpe {float(p['sharpe']):+6.2f}   trades {p.get('num_trades', 0)}"
             )
-        rets = [float(p.get("total_return", 0)) for p in pols]
+        rets = [float(p["total_return"]) for p in pols]
         if rets and max(rets) < 0:
             lines.append("  -> Every policy lost money net of costs on this window.")
 
