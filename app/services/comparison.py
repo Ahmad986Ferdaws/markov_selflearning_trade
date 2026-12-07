@@ -263,7 +263,7 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
     if run is None:
         raise ValueError(f"Run {run_id} not found")
     snapshots = (
-        db.query(Snapshot).filter(Snapshot.run_id == run_id).order_by(Snapshot.created_at).all()
+        db.query(Snapshot).filter(Snapshot.run_id == run_id).order_by(Snapshot.created_at, Snapshot.id).all()
     )
     if not snapshots:
         return _empty_report("No snapshots for run; nothing to compare.")
