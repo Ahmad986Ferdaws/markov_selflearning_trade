@@ -87,7 +87,10 @@ def test_hysteresis_config_validated():
 
 
 # calibration: training-only, positive params, sensitivity surface returned
+@pytest.mark.filterwarnings("ignore:adfuller currently returns:FutureWarning")
 def test_calibration_training_only_and_surface():
+    import copy
+
     pair, _ = synthetic_pair(n=600, seed=2)
     y = np.log(pair.p1["Close"].to_numpy(float))
     x = np.log(pair.p2["Close"].to_numpy(float))
@@ -95,10 +98,21 @@ def test_calibration_training_only_and_surface():
     assert qb > 0 and qa > 0 and r > 0
     assert {"q_beta", "r", "loglik"} <= set(surface.columns)
     assert len(surface) == 16                          # full 4x4 surface reported
-    # mutating data AFTER the training window cannot change the calibration
-    y2 = y.copy(); y2[300:] += 10.0
-    qb2, qa2, r2, _ = calibrate(y2[:300], x[:300])
-    assert (qb, qa, r) == (qb2, qa2, r2)
+    # mutating data AFTER a fold's training window cannot change that fold's
+    # qualification or calibration: fold 0 trains on bars 0..400, fold 1 on
+    # 0..520, and the copy's p1 close is rewritten from bar 400 onward
+    pair, _ = synthetic_pair(n=900, seed=4)
+    wf = WalkForwardConfig(train=400, validation=120, test=120)
+    mutated = copy.deepcopy(pair)
+    mutated.p1.loc[mutated.p1.index[400:], "Close"] *= 1.3
+    f_a = walk_forward(pair, wf, LedgerConfig())["folds"]
+    f_b = walk_forward(mutated, wf, LedgerConfig())["folds"]
+    assert f_a[0]["train"] == (0, 400) and f_a[1]["train"] == (0, 520)
+    assert f_a[0]["calibrated"] == f_b[0]["calibrated"]
+    assert f_a[0]["diagnostics"] == f_b[0]["diagnostics"]
+    # ...while fold 1's training window does contain mutated bars
+    assert f_a[1]["calibrated"] != f_b[1]["calibrated"]
+    assert f_a[1]["diagnostics"] != f_b[1]["diagnostics"]
 
 
 # 15 — the report regenerates identically from the same inputs (and quickly,
