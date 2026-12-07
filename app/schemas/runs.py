@@ -21,6 +21,9 @@ class CreateRunRequest(BaseModel):
             symbol = entry.strip()
             if not symbol:
                 raise ValueError("watchlist entries must not be blank")
+            if "," in symbol:
+                # the watchlist is stored comma-joined and split on read
+                raise ValueError(f"watchlist entry {symbol!r} must not contain a comma")
             if symbol in cleaned:
                 raise ValueError(f"watchlist entry {symbol!r} is duplicated")
             cleaned.append(symbol)
@@ -34,6 +37,8 @@ class CreateRunRequest(BaseModel):
         symbol = value.strip()
         if not symbol:
             raise ValueError("trade_symbol must not be blank")
+        if "," in symbol:
+            raise ValueError(f"trade_symbol {symbol!r} must not contain a comma")
         return symbol
 
 
