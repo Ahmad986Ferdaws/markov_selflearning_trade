@@ -238,13 +238,29 @@ def test_kalman_pair_symbols_reach_the_command(monkeypatch):
     assert calls == [("AAPL", "MSFT"), ()]
 
 
-@pytest.mark.parametrize("argv", [["demo", "AAPL"], ["pairs", "A", "B", "C"]])
+@pytest.mark.parametrize("argv", [
+    ["demo", "AAPL"], ["pairs", "A", "B", "C"],
+    ["pairs", "QQQ"],            # used to run QQQ against the default second leg, QQQ
+    ["walkforward", "SPY"],
+    ["pairs", "SPY", "spy"],     # a self-pair, whatever the spelling
+])
 def test_kalman_symbol_arity_is_checked(argv, monkeypatch):
     monkeypatch.setitem(kalman_cli.COMMANDS, "demo", lambda: None)
     monkeypatch.setitem(kalman_cli.COMMANDS, "pairs", lambda *s: None)
+    monkeypatch.setitem(kalman_cli.COMMANDS, "walkforward", lambda *s: None)
     with pytest.raises(SystemExit) as exc:
         kalman_cli.main(argv)
     assert exc.value.code == 2
+
+
+def test_kalman_one_symbol_and_self_pair_errors_say_what_is_wrong(monkeypatch, capsys):
+    monkeypatch.setitem(kalman_cli.COMMANDS, "pairs", lambda *s: None)
+    with pytest.raises(SystemExit):
+        kalman_cli.main(["pairs", "QQQ"])
+    assert "`pairs` takes zero or two symbols, got ['QQQ']" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        kalman_cli.main(["pairs", "SPY", "spy"])
+    assert "two different symbols" in capsys.readouterr().err
 
 
 def test_kalman_unpinned_pair_is_a_usage_error_not_a_traceback(capsys):
