@@ -28,8 +28,11 @@ def test_invalid_ledger_configuration(kwargs):
         LedgerConfig(**kwargs)
 
 
-@pytest.mark.parametrize('kind', ['nan-close', 'zero-close', 'bad-beta', 'empty'])
-def test_undefined_accounting_rejected(kind):
+@pytest.mark.parametrize('kind, message', [
+    ('nan-close', 'close1 cannot support finite positive close accounting'),
+    ('zero-close', 'close1 cannot support finite positive close accounting'),
+    ('bad-beta', 'betas cannot support'), ('empty', 'no bars to account')])
+def test_undefined_accounting_rejected(kind, message):
     idx = pd.date_range('2020-01-01', periods=3)
     prices = np.full(3, 100.)
     c = prices.copy(); b = np.ones(3)
@@ -38,5 +41,41 @@ def test_undefined_accounting_rejected(kind):
     if kind == 'bad-beta': b[0] = np.nan
     if kind == 'empty': idx = idx[:0]; prices = prices[:0]; c = c[:0]; b = b[:0]
     decisions = [Decision(t, Position.LONG_RESIDUAL, 'test') for t in range(len(idx))]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=message):
         run_ledger(idx, prices, prices, c, prices, decisions, b, LedgerConfig())
+
+
+@pytest.mark.parametrize('kind, message', [
+    ('long-betas', 'input lengths misaligned'),
+    ('reversed-index', 'timestamps must be unique and chronological'),
+    ('int-target', 'decisions must have Position targets'),
+    ('str-target', 'decisions must have Position targets'),
+    ('inf-open2', 'open2 contains infinite fill prices')])
+def test_run_ledger_refuses_malformed_inputs_by_message(kind, message):
+    idx = pd.date_range('2020-01-01', periods=3)
+    prices = np.full(3, 100.)
+    o2 = prices.copy(); b = np.ones(3)
+    target = Position.LONG_RESIDUAL
+    if kind == 'long-betas': b = np.ones(4)
+    if kind == 'reversed-index': idx = idx[::-1]
+    if kind == 'int-target': target = 1
+    if kind == 'str-target': target = 'LONG'
+    if kind == 'inf-open2': o2[1] = np.inf
+    decisions = [Decision(t, target, 'test') for t in range(3)]
+    with pytest.raises(ValueError, match=message):
+        run_ledger(idx, prices, o2, prices, prices, decisions, b, LedgerConfig())
+
+
+@pytest.mark.parametrize('bad_open', [0., -1., np.nan])
+def test_unfillable_open_misses_the_fill_and_retries_at_the_next_bar(bad_open):
+    idx = pd.date_range('2020-01-01', periods=4)
+    prices = np.full(4, 100.)
+    o2 = prices.copy(); o2[1] = bad_open
+    decisions = [Decision(t, Position.LONG_RESIDUAL, 'test') for t in range(4)]
+    led = run_ledger(idx, prices, o2, prices, prices, decisions, np.ones(4), LedgerConfig())
+    # the entry signalled at bar 0 cannot fill at bar 1's open...
+    assert led['turnover'].iloc[1] == 0 and pd.isna(led['exec_ts'].iloc[1])
+    assert led['s1'].iloc[1] == 0 and led['s2'].iloc[1] == 0
+    # ...so it fills at bar 2's, stamped with bar 2
+    assert led['turnover'].iloc[2] > 0 and led['exec_ts'].iloc[2] == idx[2]
+    assert led['turnover'].tolist() == [0, 0, 100000, 0]
