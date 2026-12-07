@@ -98,4 +98,4 @@ def test_a_failed_sub_period_alone_is_enough_to_return_one(tmp_path, monkeypatch
 
 def test_the_script_hands_main_s_status_to_the_interpreter():
     source = Path(study.__file__).read_text(encoding="utf-8")
-    assert source.rstrip().endswith('if __name__ == "__main__":\n    raise SystemExit(main())')
+    assert source.rstrip().endswith('if __name__ == "__main__":\n    raise SystemExit(main(sys.argv[1:]))')

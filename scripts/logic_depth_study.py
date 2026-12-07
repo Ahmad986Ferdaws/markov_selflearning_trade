@@ -35,6 +35,7 @@ Writes results/logic_depth/summary.json.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -206,7 +207,14 @@ def analyze(symbol: str, years: int, window: int, k: float,
     return out
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    # No options on purpose: --help prints and exits 0, anything else exits 2, both before
+    # a file is read or written. None is an in-process call with no arguments.
+    argparse.ArgumentParser(
+        description=(__doc__ or "").partition("\n")[0],
+        epilog="Takes no options. Run from the repository root; rewrites results/logic_depth/.",
+        allow_abbrev=False,
+    ).parse_args(argv or [])
     cfgs = _configs()
     if not cfgs:
         print(
@@ -263,4 +271,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
