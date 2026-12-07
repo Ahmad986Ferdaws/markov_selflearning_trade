@@ -108,7 +108,7 @@ def run_one(symbol: str, years: int) -> dict:
         return {"symbol": symbol, "error": str(e), "trace": traceback.format_exc()[-400:]}
 
 
-def main() -> None:
+def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     print(f"=== Long-history study: {len(SYMBOLS)} assets, max available span ===", flush=True)
@@ -147,6 +147,14 @@ def main() -> None:
         print(f"  {k}: {v}", flush=True)
     print(f"\n[saved] {OUT/'summary.json'}", flush=True)
 
+    # A failed asset is only an error row: `total_predictions` then covers fewer
+    # assets than the study claims, so the process must not exit 0.
+    if agg["n_failed"] > 0:
+        failed = [r["symbol"] for r in rows if "error" in r]
+        print(f"[FAILED] {len(failed)} asset(s) produced no row: {', '.join(failed)}", flush=True)
+        return 1
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
