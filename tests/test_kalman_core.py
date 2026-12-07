@@ -102,7 +102,7 @@ def test_missing_observation_explicit():
     assert np.all(np.isfinite(recs[51].x_post))     # filter continues cleanly
     # non-finite hedge price must raise, not propagate
     f = PairFilter.diffuse(1e-5, 1e-6, 0.05)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="p2 must be finite"):
         f.step(1.0, float("inf"))
 
 
@@ -150,9 +150,9 @@ def test_reproducible_synthetic():
 
 # invalid parameters are rejected up front
 def test_positive_parameterization_enforced():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="q_beta must be positive"):
         PairFilter(q_beta=-1e-5, q_alpha=1e-6, r=0.05)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="^r must be positive"):
         PairFilter(q_beta=1e-5, q_alpha=1e-6, r=0.0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="q_level must be positive"):
         TrendFilter(q_level=0.0, q_vel=1e-5, r=0.1)

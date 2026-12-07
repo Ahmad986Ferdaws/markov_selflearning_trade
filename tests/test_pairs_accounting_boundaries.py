@@ -14,17 +14,25 @@ def test_log_hedge_preserves_signed_elasticity_including_zero(beta):
     assert abs(s1 * 100) + abs(s2 * 50) == pytest.approx(10000.)
 
 
-@pytest.mark.parametrize('kwargs', [{'commission_bps': -1}, {'borrow_bps_pa': np.nan},
-    {'slippage_bps': np.inf}, {'bars_per_year': 0}, {'bars_per_year': True}])
-def test_invalid_costs_rejected(kwargs):
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize('kwargs, message', [
+    ({'commission_bps': -1}, 'commission_bps must be finite and nonnegative'),
+    ({'borrow_bps_pa': np.nan}, 'borrow_bps_pa must be finite and nonnegative'),
+    ({'slippage_bps': np.inf}, 'slippage_bps must be finite and nonnegative'),
+    ({'bars_per_year': 0}, 'bars_per_year must be a positive integer'),
+    ({'bars_per_year': True}, 'bars_per_year must be a positive integer')])
+def test_invalid_costs_rejected(kwargs, message):
+    with pytest.raises(ValueError, match=message):
         CostConfig(**kwargs)
 
 
-@pytest.mark.parametrize('kwargs', [{'capital': 0}, {'gross_target': np.nan},
-    {'max_gross': -1}, {'rehedge_threshold': -1}, {'price_model': 'log'}])
-def test_invalid_ledger_configuration(kwargs):
-    with pytest.raises(ValueError):
+@pytest.mark.parametrize('kwargs, message', [
+    ({'capital': 0}, 'capital must be finite and positive'),
+    ({'gross_target': np.nan}, 'gross_target must be finite and nonnegative'),
+    ({'max_gross': -1}, 'max_gross must be finite and positive'),
+    ({'rehedge_threshold': -1}, 'rehedge_threshold must be finite and nonnegative'),
+    ({'price_model': 'log'}, 'price_model and hedge_mode must use their enum values')])
+def test_invalid_ledger_configuration(kwargs, message):
+    with pytest.raises(ValueError, match=message):
         LedgerConfig(**kwargs)
 
 
