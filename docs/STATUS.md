@@ -75,6 +75,27 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
 
 ## Last session
 
+- **2026-11-30 → 12-01 — one hundred more one-concern pull requests (#490–#589), each closing
+  one of issues #383–#482; opened, not yet merged.** The third batch (#331–#382) and the older
+  review and Dependabot PRs were merged by 2026-11-19 (main: 1291 passing tests). This round's
+  backlog came from six read-only survey passes on that tree: 144 candidates, 100 kept, four filed
+  as decisions (#483–#486: the Anthropic `temperature` parameter, `regime-cli` on an unpinned
+  symbol, orphaned "running" rows at startup, a bound on the watchlist). Real fixes include
+  settings and `.env` values that skipped the checks their flags get, snapshots pinned before they
+  validated, NaN and infinite prices reaching the guards, snapshots and the ledger, a run id that
+  produced a 500, study scripts that exited 0 after a failed asset, a CI receipt that could not
+  fail, walk-forward configurations that scored nothing or mixed price models, and a site caption
+  claiming guards the daily engine does not have. 67 new test files; four existing tests that could
+  not fail were rebuilt. Automated review: Codex completed on all 100 and Cursor Bugbot on 66 (out
+  of quota for 34); six findings, all real, all fixed on their branches and answered: an env leak
+  into a test (#493), unpinned statsmodels dependencies in the lock (#498), lock pins that needed
+  Python 3.12 (#520), a lookahead scan that missed `shift(periods=-1)` (#543), an offline guard
+  that did not cover yfinance's native transport (#567), and repair requests escaping the agent
+  call ceiling (#574). A trial merge of all 100 branches in PR order is conflict-free and gives
+  2045 passing tests with no warnings. Merge notes: seven PRs are stacked on another PR and must
+  merge after it (each PR body says so in its first line): #519 and #520 after #498, #551 after
+  #523, #561 after #556, #573 after #538, #574 after #557, #578 after #556, #561 and #570. Merging
+  in PR-number order satisfies all of them. The Dependabot PRs #487–#489 are untouched.
 - **2026-11-08 → 09 — the second batch merged, then fifty more one-concern pull requests
   (#331–#381, no #357), each closing one of issues #277–#326.** All 102 PRs of the 2026-11-07 batch
   were merged into `main` one at a time with merge commits (no conflicts; main went from 387 to 872
