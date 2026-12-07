@@ -701,11 +701,11 @@ function setActive(i){
   resize(); addEventListener('resize',resize);
 
   const camTarget={x:0,y:0};
-  canvas.addEventListener('pointermove',ev=>{ const r=canvas.getBoundingClientRect();
+  if(!RM) canvas.addEventListener('pointermove',ev=>{ const r=canvas.getBoundingClientRect();
     const nx=((ev.clientX-r.left)/r.width-0.5), ny=((ev.clientY-r.top)/r.height-0.5);
     if(window.gsap) gsap.to(camTarget,{x:nx*0.7,y:-ny*0.45,duration:1.0,ease:'power2.out',overwrite:true});
     else { camTarget.x=nx*0.7; camTarget.y=-ny*0.45; } });
-  canvas.addEventListener('pointerleave',()=>{ if(window.gsap) gsap.to(camTarget,{x:0,y:0,duration:1.4,overwrite:true}); else {camTarget.x=0;camTarget.y=0;} });
+  if(!RM) canvas.addEventListener('pointerleave',()=>{ if(window.gsap) gsap.to(camTarget,{x:0,y:0,duration:1.4,overwrite:true}); else {camTarget.x=0;camTarget.y=0;} });
 
   const v=new THREE.Vector3();
   function projectLabels(){
