@@ -1,5 +1,7 @@
 # Phase 1 — Ingestion + paper ledger + closed loop
 
+> **Status:** the `dexscreener` mode described below was never built. The provider is a stub (`app/services/ingestion.py`) and `POST /runs` refuses it with a 400; yfinance is the only working ingestion path. See [STATUS](STATUS.md), Open decisions.
+
 Goal: prove the whole sense → reason → act loop end-to-end **without** the LLM. The "decider" in this phase is the baseline regime strategy.
 
 ## `services/ingestion.py`

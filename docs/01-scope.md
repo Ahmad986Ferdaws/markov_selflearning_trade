@@ -1,5 +1,7 @@
 # Scope & boundaries
 
+> **Status:** the `dexscreener` mode described below was never built. The provider is a stub (`app/services/ingestion.py`) and `POST /runs` refuses it with a 400; yfinance is the only working ingestion path. See [STATUS](STATUS.md), Open decisions.
+
 ## Product focus (v1)
 
 The product is a **paper trading application** (ledger, guards, simulated fills, optional API/CLI)—not a DEX Screener integration. Market data is **pluggable**; see [API comparison](11-api-comparison.md) and [architecture](09-architecture-blueprint.md).
