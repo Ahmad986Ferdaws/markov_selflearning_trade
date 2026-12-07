@@ -396,6 +396,13 @@ def _validate_policies(policies: dict[str, Policy]) -> None:
         raise ValueError("policies must be a non-empty mapping of str names to callables")
 
 
+def _validate_symbol(symbol: str) -> None:
+    # save_run_record builds the record's filename from the symbol; a non-string
+    # only failed there, after the whole evaluation (and any agent calls) had run.
+    if not isinstance(symbol, str) or not symbol.strip():
+        raise ValueError("symbol must be a non-empty string")
+
+
 def evaluate(
     history: pd.DataFrame,
     symbol: str = "BTC-USD",
@@ -422,6 +429,7 @@ def evaluate(
     policies = policies if policies is not None else DEFAULT_POLICIES
     _validate_controls(train_frac, grid_windows, grid_k, fee_pct, slippage_pct, min_train)
     _validate_policies(policies)
+    _validate_symbol(symbol)
     # Do not let fixed-width NumPy arithmetic wrap costs during later walks.
     fee_pct, slippage_pct = float(fee_pct), float(slippage_pct)
     closes = _validated_closes(history)
