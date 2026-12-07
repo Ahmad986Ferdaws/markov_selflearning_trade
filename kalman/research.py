@@ -242,7 +242,8 @@ def backtest(pair: PairData, z: np.ndarray, beta: np.ndarray,
              scfg: StrategyConfig, lcfg: LedgerConfig,
              healthy: np.ndarray | None = None,
              start: int = 0, end: int | None = None,
-             with_decisions: bool = False):
+             with_decisions: bool = False,
+             ) -> pd.DataFrame | tuple[pd.DataFrame, list[Decision]]:
     """Run one signal stream through the shared state machine + ledger.
     Returns the ledger DataFrame; with `with_decisions=True` returns
     (ledger, decisions) so `audit_table` can be built correctly."""
@@ -362,8 +363,10 @@ class WalkForwardConfig:
 VARIANTS = ("static_ols", "rolling_ols", "ew_ols", "kalman_fixed", "kalman_adaptive", "cash")
 
 
-def _variant_signals(name: str, y, x, train_end, qb, qa, r, sigma_ref,
-                     train_start: int = 0):
+def _variant_signals(name: str, y: np.ndarray, x: np.ndarray, train_end: int,
+                     qb: float, qa: float, r: float, sigma_ref: float,
+                     train_start: int = 0,
+                     ) -> tuple[np.ndarray, np.ndarray, list[StepRecord] | None]:
     if name == "static_ols":
         return signals_static_ols(y, x, train_end, train_start=train_start) + (None,)
     if name == "rolling_ols":

@@ -35,7 +35,7 @@ from enum import Enum
 import numpy as np
 import pandas as pd
 
-from .strategy import Position
+from .strategy import Decision, Position
 
 
 class PriceModel(Enum):
@@ -78,7 +78,7 @@ class CostConfig:
     financing_bps_pa: float = 0.0
     bars_per_year: int = 252
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         for name in ("commission_bps", "half_spread_bps", "slippage_bps",
                      "borrow_bps_pa", "financing_bps_pa"):
             setattr(self, name, _nonnegative(getattr(self, name), name))
@@ -104,7 +104,7 @@ class LedgerConfig:
     rehedge_threshold: float = 0.10       # |beta - beta_entry| to re-target
     costs: CostConfig = field(default_factory=CostConfig)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         for name in ("capital", "max_gross"):
             setattr(self, name, _nonnegative(getattr(self, name), name, positive=True))
         for name in ("gross_target", "rehedge_threshold"):
@@ -162,7 +162,7 @@ def _target_shares(pos: Position, beta: float, o1: float, o2: float,
 def run_ledger(index: pd.DatetimeIndex,
                open1: np.ndarray, open2: np.ndarray,
                close1: np.ndarray, close2: np.ndarray,
-               decisions: list,               # strategy.Decision per bar
+               decisions: list[Decision],     # strategy.Decision per bar
                betas: np.ndarray,             # posterior beta per bar (for sizing at NEXT open)
                cfg: LedgerConfig) -> pd.DataFrame:
     """Execute decisions with a strict one-bar lag and account both legs.
