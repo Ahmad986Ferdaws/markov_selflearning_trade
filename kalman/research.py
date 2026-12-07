@@ -363,6 +363,14 @@ class WalkForwardConfig:
                 or not all(isinstance(c, tuple) and len(c) == 2 for c in g)):
             raise ValueError("WalkForwardConfig.entry_exit_grid must be a non-empty "
                              "tuple of (entry_z, exit_z) 2-tuples")
+        # every cell must be a valid (entry_z, exit_z) now: the fold loop builds
+        # its StrategyConfig only after qualification and calibration have run
+        for ez, xz in g:
+            try:
+                StrategyConfig(entry_z=ez, exit_z=xz)
+            except ValueError as error:
+                raise ValueError(f"WalkForwardConfig.entry_exit_grid cell {(ez, xz)!r} "
+                                 f"is not a valid (entry_z, exit_z): {error}") from error
 
 
 VARIANTS = ("static_ols", "rolling_ols", "ew_ols", "kalman_fixed", "kalman_adaptive", "cash")
