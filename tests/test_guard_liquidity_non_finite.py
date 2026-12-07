@@ -45,6 +45,6 @@ def test_a_finite_figure_exactly_at_the_floor_still_passes(action):
     assert (out.action, out.percentage, out.guard_note) == (action, 10.0, None)
 
 
-def test_a_finite_figure_below_the_floor_keeps_its_rounded_note():
+def test_a_finite_figure_below_the_floor_keeps_its_two_decimal_note():
     out = _enforce("BUY", 49_999.0)
-    assert (out.action, out.guard_note) == ("HOLD", "liquidity 49999 < floor 50000")
+    assert (out.action, out.guard_note) == ("HOLD", "liquidity 49999.00 < floor 50000.00")

@@ -52,7 +52,7 @@ def enforce_decision(
             action="HOLD",
             percentage=0.0,
             guard_note=(
-                f"liquidity {liquidity_usd:.0f} < floor {settings.liquidity_floor_usd:.0f}"
+                f"liquidity {liquidity_usd:.2f} < floor {settings.liquidity_floor_usd:.2f}"
                 if math.isfinite(liquidity_usd)
                 else f"liquidity {liquidity_usd} is not a finite number"
             ),
