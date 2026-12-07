@@ -15,7 +15,7 @@ from app.schemas.runs import (
     StrategyMetricsResponse,
     TradeRecordResponse,
 )
-from app.services.comparison import format_report, run_comparison
+from app.services.comparison import BenchmarkUnavailableError, format_report, run_comparison
 from app.services.ledger import mark_to_market
 from app.services.runner import request_stop, start_run_task
 
@@ -127,7 +127,10 @@ def get_comparison(
 ) -> ComparisonResponse:
     if db.get(Run, run_id) is None:
         raise ApiError(f"Run {run_id} not found", 404)
-    report = run_comparison(db, run_id, settings)
+    try:
+        report = run_comparison(db, run_id, settings)
+    except BenchmarkUnavailableError as exc:
+        raise ApiError(str(exc), 503) from exc
     return ComparisonResponse(
         report_text=format_report(report),
         headline_agent_minus_baseline=report.headline_agent_minus_baseline,

@@ -31,6 +31,10 @@ from app.services.regime import RegimeFeature, fetch_daily_history, regime_featu
 SECONDS_PER_YEAR = 365 * 24 * 60 * 60
 
 
+class BenchmarkUnavailableError(RuntimeError):
+    """The benchmark history could not be fetched, so nothing can be replayed."""
+
+
 @dataclass
 class StrategyMetrics:
     name: str
@@ -272,7 +276,14 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
     if not trade_snapshots:
         return _empty_report(f"No snapshots for trade symbol {run.trade_symbol!r}; "
                              "refusing to compare across mixed symbols.")
-    history = fetch_daily_history(settings.benchmark_symbol, years=3)
+    try:
+        history = fetch_daily_history(settings.benchmark_symbol, years=3)
+    except Exception as exc:
+        # an empty download (ValueError) or a network error: an operational
+        # failure, not a client error and not an unknown run id
+        raise BenchmarkUnavailableError(
+            f"benchmark history for {settings.benchmark_symbol} is unavailable: {exc}"
+        ) from exc
     regime_lookup = _build_regime_lookup(trade_snapshots, history, settings)
     base_cash = getattr(run, "starting_cash", None) or settings.starting_cash
     baseline = _simulate_strategy("baseline", trade_snapshots, settings, False,

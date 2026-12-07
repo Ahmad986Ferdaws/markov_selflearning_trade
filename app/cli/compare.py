@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Sequence
 
 from app.config import get_settings
 from app.db import get_session_factory, init_db
-from app.services.comparison import format_report, run_comparison
+from app.services.comparison import BenchmarkUnavailableError, format_report, run_comparison
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -24,6 +25,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     try:
         try:
             report = run_comparison(db, args.run_id, settings)
+        except BenchmarkUnavailableError as exc:
+            # the benchmark download failed: a runtime failure (exit 1),
+            # not a usage error
+            print(str(exc), file=sys.stderr)
+            raise SystemExit(1) from exc
         except ValueError as exc:
             # an unknown run id is a usage error (exit 2, message on stderr),
             # not a traceback
