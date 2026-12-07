@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from app.config import Settings
@@ -30,6 +31,13 @@ def enforce_decision(
 
     if action == "HOLD" or pct <= 0:
         return EnforcedDecision(action="HOLD", percentage=0.0, guard_note=None)
+
+    # A price that is not a positive, finite number cannot be traded on: a
+    # negative one books a short in the ledger and 0.0 divides by zero.
+    if not math.isfinite(price) or price <= 0:
+        return EnforcedDecision(
+            action="HOLD", percentage=0.0, guard_note=f"reject {action}: invalid price {price}"
+        )
 
     # HONESTY NOTE: this floor fires only when the caller supplies a liquidity
     # figure. The yfinance provider produces none, so in the shipped pipeline
