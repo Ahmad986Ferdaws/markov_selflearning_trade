@@ -128,7 +128,9 @@ are never overwritten by new runs.
 - **Locked deps** — `requirements.lock` pins the exact version of every package in the reference environment, transitive dependencies included.
 
 Both `data/snapshots/` and `results/` are committed for this reason. `make robust` regenerates the
-robustness set and the 0/5,425-divergence identity holds.
+robustness set (edge +0.000 on 20/20); `python scripts/_verify_divergence.py` recounts the
+0 / 5,425 pointwise divergences behind it, and `python scripts/logic_depth_study.py` the pooled
+0 / 16,773.
 
 ## Optional: the LLM agent (Phase C)
 
