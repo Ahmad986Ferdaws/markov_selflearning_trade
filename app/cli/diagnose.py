@@ -186,9 +186,13 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     path = args.record if args.record is not None else _latest_record(RESULTS_DIR)
-    if path is None or not path.exists():
+    if path is None:
         print("diagnose-cli: no run record found (run evaluate-cli first, "
               "or pass a path to a results/*.json).", file=sys.stderr)
+        raise SystemExit(1)
+    if not path.exists():
+        # a path was given: name it, as every other refusal does
+        print(f"diagnose-cli: {path}: no such file", file=sys.stderr)
         raise SystemExit(1)
     try:
         rec = load_run_record(path)
