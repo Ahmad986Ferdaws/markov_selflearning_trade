@@ -101,6 +101,11 @@ def main(argv: list[str] | None = None) -> None:
     s = get_settings()
     if args.provider:
         s = s.model_copy(update={"llm_provider": args.provider})
+    # The flag asks for an agent replay; with no provider there is no agent, and
+    # the run used to fall through to a plain baseline record and exit 0. Only
+    # the flag is a request: AGENT_CACHE_ONLY alone stays a standing safety switch.
+    if args.cache_only and (s.llm_provider or "").strip().lower() in ("none", ""):
+        _fail("--cache-only replays the agent and needs a provider (--provider or LLM_PROVIDER)")
     if args.symbol is not None and not args.symbol.strip():
         _fail("--symbol must not be empty")
     # Yahoo tickers are upper-case; a lower-case spelling would only "work" on a

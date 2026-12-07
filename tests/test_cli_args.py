@@ -164,6 +164,51 @@ def test_provider_choice_is_case_insensitive_like_the_env_setting(no_data, capsy
     assert exc.value.code == 2 and "no pinned snapshot" in capsys.readouterr().err   # got past parsing
 
 
+@pytest.mark.parametrize(("argv", "env_provider"), [
+    (["--cache-only"], "none"),                       # LLM_PROVIDER unset: the default
+    (["--provider", "none", "--cache-only"], "ollama"),   # the flag outranks LLM_PROVIDER
+    (["--cache-only"], " None "),                     # normalised like make_provider does
+])
+def test_cache_only_without_a_provider_is_refused_before_touching_data(
+        argv, env_provider, no_data, monkeypatch, capsys):
+    # it used to run the plain baseline evaluation and exit 0: a record with no
+    # agent row for a user who asked to replay the agent
+    monkeypatch.setattr(evaluate_cli, "get_settings",
+                        lambda: Settings(_env_file=None, regime_symbol="BTC-USD",
+                                         llm_provider=env_provider))
+    with pytest.raises(SystemExit) as exc:
+        evaluate_cli.main(argv)
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.err == ("evaluate-cli: --cache-only replays the agent and needs a provider "
+                            "(--provider or LLM_PROVIDER)\n")
+    assert captured.out == ""
+
+
+def test_cache_only_with_a_provider_gets_past_the_provider_check(no_data, capsys):
+    with pytest.raises(SystemExit) as exc:
+        evaluate_cli.main(["--provider", "ollama", "--cache-only", "--symbol", "NOPE"])
+    assert exc.value.code == 2 and "no pinned snapshot" in capsys.readouterr().err
+
+
+def test_agent_cache_only_setting_alone_does_not_need_a_provider(monkeypatch, capsys):
+    # AGENT_CACHE_ONLY is a standing safety switch, not a request to replay the
+    # agent: without the flag the baseline run must still go ahead
+    import pandas as pd
+    tiny = pd.DataFrame({"Close": [1.0, 1.1, 1.2]},
+                        index=pd.date_range("2020-01-01", periods=3, freq="D"))
+    monkeypatch.setattr(evaluate_cli, "load_or_fetch", lambda *a, **k: (tiny, "cache:tiny"))
+    monkeypatch.setattr(evaluate_cli, "get_settings",
+                        lambda: Settings(_env_file=None, regime_symbol="BTC-USD",
+                                         llm_provider="none", agent_cache_only=True))
+    with pytest.raises(SystemExit) as exc:
+        evaluate_cli.main([])
+    assert exc.value.code == 2
+    captured = capsys.readouterr()
+    assert "Not enough history" in captured.err      # it reached the engine
+    assert "--cache-only" not in captured.err
+
+
 # --- kalman-cli -----------------------------------------------------------------
 def test_kalman_help_exits_0(capsys):
     with pytest.raises(SystemExit) as exc:
