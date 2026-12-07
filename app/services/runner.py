@@ -124,7 +124,12 @@ async def run_loop(run_id: int, settings: Settings) -> None:
             logger.exception("run_loop error run_id=%s", run_id)
         finally:
             db.close()
-        await asyncio.sleep(settings.poll_interval_seconds)
+        try:
+            await asyncio.sleep(settings.poll_interval_seconds)
+        except asyncio.CancelledError:
+            # request_stop cancelled the sleep between polls, where a healthy
+            # loop spends almost all its time: break so the run is finalised
+            break
 
     db = factory()
     try:
