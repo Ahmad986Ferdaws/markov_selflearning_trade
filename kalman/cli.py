@@ -4,7 +4,8 @@
   kalman-cli pairs        qualification diagnostics (default SPY/QQQ, pinned 20y)
   kalman-cli walkforward  full walk-forward with all variants + report
   kalman-cli trend        local-linear-trend filter demo on synthetic data
-  kalman-cli replay       one-observation-at-a-time replay == batch (paper mode)
+  kalman-cli replay       one-observation-at-a-time replay == batch (paper mode);
+                          exits 1 if the two disagree
 """
 
 from __future__ import annotations
@@ -86,6 +87,8 @@ def replay() -> None:
         max_diff = max(max_diff, float(np.max(np.abs(rec.x_post - batch[t].x_post))))
     print(f"[replay] one-at-a-time vs batch max |state diff| = {max_diff:.2e} "
           f"({'AGREE' if max_diff < 1e-12 else 'DISAGREE'})")
+    if max_diff >= 1e-12:   # a check that is chained with `&&` must fail loudly
+        raise SystemExit(1)
 
 
 COMMANDS = {"demo": demo, "pairs": pairs, "walkforward": walkforward,

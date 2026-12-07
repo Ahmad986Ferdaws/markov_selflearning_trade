@@ -117,7 +117,7 @@ commission 1bp + half-spread 2bp + slippage 2bp per side · borrow 25bp/yr · ne
 |---|---|---|
 | 1 | Known drifting-beta recovery in bounds | `test_recovers_known_drifting_beta` (incl. 2-sd coverage) |
 | 2 | Constant-state convergence | `test_constant_state_converges_and_stays` |
-| 3 | Batch == one-at-a-time replay | `test_batch_equals_replay`, `kalman-cli replay` |
+| 3 | Batch == one-at-a-time replay | `test_batch_equals_replay`, `kalman-cli replay` (exits 1 on disagreement) |
 | 4 | Future data cannot change the past | `test_future_data_cannot_change_past` |
 | 5 | Signal-to-execution lag | `test_one_bar_execution_lag` |
 | 6 | Covariance symmetric PSD | `test_covariance_symmetric_psd` |
