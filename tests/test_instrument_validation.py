@@ -3,7 +3,8 @@
 A measurement of 0.000 is only meaningful if the instrument reads non-zero when
 non-zero structure exists. These are the positive controls: synthetic state
 sequences with PLANTED predictable-switch structure, run through the exact
-production path (`_walk_forward` -> `estimate_transition_matrix` -> `_accuracy`).
+production path (`_walk_forward` -> `_TransitionCounter`, the incremental form
+of `estimate_transition_matrix`, equal row for row -> `_accuracy`).
 The engine must show a large edge over persistence there — and reproduce the
 zero-edge identity on synthetic sticky sequences. Together they map the
 boundary: the zeros on real markets are properties of the markets, not the code.
