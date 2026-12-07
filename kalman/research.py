@@ -436,7 +436,7 @@ def walk_forward(pair: PairData, wf: WalkForwardConfig,
                 for ez, xz in wf.entry_exit_grid:
                     scfg = StrategyConfig(entry_z=ez, exit_z=xz)
                     led = backtest(pair, z, beta, scfg, lcfg, healthy, tr1, va1)
-                    s = perf_metrics(led).get("sharpe", -np.inf)
+                    s = perf_metrics(led, bars_per_year=lcfg.costs.bars_per_year).get("sharpe", -np.inf)
                     if s > best[0]:
                         best = (s, (ez, xz))
             ez, xz = best[1]
@@ -444,7 +444,7 @@ def walk_forward(pair: PairData, wf: WalkForwardConfig,
             # --- test: once, untouched ---
             scfg = StrategyConfig(entry_z=ez, exit_z=xz)
             led = backtest(pair, z, beta, scfg, lcfg, healthy, va1, te1)
-            m = perf_metrics(led)
+            m = perf_metrics(led, bars_per_year=lcfg.costs.bars_per_year)
             m["chosen_entry_z"], m["chosen_exit_z"] = ez, xz
             m["gated_bars"] = int(0 if healthy is None else (~healthy[va1:te1]).sum())
             ztest = z[va1:te1]
@@ -463,7 +463,7 @@ def walk_forward(pair: PairData, wf: WalkForwardConfig,
         if ms:
             pooled = (np.concatenate(results["test_returns"][v])
                       if results["test_returns"][v] else np.array([]))
-            lo, hi = sharpe_ci_block_bootstrap(pooled)
+            lo, hi = sharpe_ci_block_bootstrap(pooled, bars_per_year=lcfg.costs.bars_per_year)
             zs = [m["z_std_test"] for m in ms if m.get("z_std_test") is not None]
             agg[v] = {
                 "folds": len(ms),
