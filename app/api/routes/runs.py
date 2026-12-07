@@ -45,13 +45,6 @@ async def create_run(
             400,
         )
     trade_symbol = body.trade_symbol or body.watchlist[0]
-    if body.trade_symbol and body.watchlist and body.trade_symbol not in body.watchlist:
-        raise ApiError(
-            f"trade_symbol {body.trade_symbol!r} is not in the watchlist — the run "
-            "would trade a symbol it never polls (and previously fell back to "
-            "MIXING symbols into one equity curve).",
-            422,
-        )
     run = Run(
         strategy=body.strategy,
         ingestion_provider=body.ingestion_provider,
