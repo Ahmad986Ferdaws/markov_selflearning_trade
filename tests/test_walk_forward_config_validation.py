@@ -60,4 +60,18 @@ def test_the_default_config_constructs_unchanged():
 def test_the_reduced_test_layout_constructs_unchanged():
     wf = WalkForwardConfig(train=400, validation=120, test=120)
     assert (wf.train, wf.validation, wf.test) == (400, 120, 120)
-    assert WalkForwardConfig(train=1, validation=1, test=1).test == 1     # the floor itself
+    floor = WalkForwardConfig(train=1, validation=3, test=3)              # the floor itself
+    assert (floor.train, floor.validation, floor.test) == (1, 3, 3)
+
+
+@pytest.mark.parametrize("sizes", [
+    dict(validation=2),
+    dict(test=2),
+    dict(test=1),
+    dict(validation=1),
+])
+def test_a_validation_or_test_window_too_short_to_score_is_rejected(sizes):
+    # perf_metrics returns only {"n": n} below 3 bars; walk_forward used to
+    # average the missing Sharpe as 0.0 and print a full report and verdict
+    with pytest.raises(ValueError, match="at least 3 bars"):
+        WalkForwardConfig(train=400, **sizes)
