@@ -107,3 +107,9 @@ class ComparisonResponse(BaseModel):
     snapshot_count: int
     sharpe_periods_per_year: float
     warnings: list[str]
+
+
+class ErrorResponse(BaseModel):
+    """The JSON body the web surface returns for an ApiError."""
+
+    detail: str
