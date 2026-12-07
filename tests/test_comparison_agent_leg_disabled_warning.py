@@ -109,7 +109,7 @@ def test_an_opted_in_replay_without_an_api_key_gets_the_key_less_wording(db):
 def test_no_agent_leg_warning_when_the_agent_leg_does_run(db, monkeypatch):
     calls: list[str] = []
 
-    def fake_agent_decision(_metrics, _feature, symbol, _settings):
+    def fake_agent_decision(_metrics, _feature, symbol, _settings, *_request_budget):
         calls.append(symbol)
         return AgentDecision(action="HOLD", percentage=0, reasoning="test")
 

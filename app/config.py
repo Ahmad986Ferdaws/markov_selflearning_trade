@@ -69,7 +69,11 @@ class Settings(BaseSettings):
     # and NO cache — i.e. the agent WAS publicly triggerable on the user's key,
     # violating the project's hard rule. With this False (the default), those
     # paths refuse/skip live agent calls; only a deliberate local opt-in
-    # (ALLOW_LEGACY_AGENT_API=true in .env) re-enables them.
+    # (ALLOW_LEGACY_AGENT_API=true in .env) re-enables them. Opted in, the
+    # comparison replay now HAS a ceiling: at most agent_max_calls provider
+    # requests per replay (JSON-repair requests included), HOLD past it. It
+    # still has no cache, the ceiling is per replay (each GET starts a new
+    # one), and the POST /runs agent loop is not covered by it.
     allow_legacy_agent_api: bool = False
 
 
