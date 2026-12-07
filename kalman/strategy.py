@@ -17,12 +17,19 @@ States: FLAT -> LONG_RESIDUAL (z <= -entry) or SHORT_RESIDUAL (z >= +entry);
 exit on |z| <= exit (hysteresis: exit < entry), emergency stop on |z| >= stop,
 max holding period, cooldown after any exit, and a no-trade warm-up.
 
-Gates (any -> forced flat / no entry):
-  * warm-up not elapsed
-  * stale data (missing observation this bar)
-  * invalid variance (S_t not finite/positive — surfaced by the filter)
-  * extreme beta circuit breaker (|beta| outside bounds)
-  * relationship health (caller-supplied boolean from health monitoring)
+Gates (any -> forced flat / no entry), in evaluation order, each with the
+exact reason string it emits:
+  * gate:warmup          warm-up not elapsed
+  * gate:stale-data      z is None (missing observation this bar)
+  * gate:invalid-signal  z is not a finite real number
+  * gate:extreme-beta    circuit breaker (beta outside [beta_min, beta_max])
+  * gate:health          relationship health (caller-supplied boolean from
+                         health monitoring) is False
+
+There is no variance gate here: the filter RAISES on an innovation variance
+S_t that is not finite and positive. `research.backtest` maps a non-finite z
+to None, so through the walk-forward a NaN signal is reported as
+gate:stale-data, not gate:invalid-signal.
 """
 
 from __future__ import annotations
