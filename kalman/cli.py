@@ -14,8 +14,8 @@ import argparse
 import numpy as np
 
 from .core import PairFilter, TrendFilter, run_pair_filter
-from .data import (load_pair_from_snapshots, synthetic_constant_pair,
-                   synthetic_pair, synthetic_trend)
+from .data import (SYMBOL_PATTERN, load_pair_from_snapshots,
+                   synthetic_constant_pair, synthetic_pair, synthetic_trend)
 from .ledger import LedgerConfig
 from .pairs import qualify_pair
 from .research import WalkForwardConfig, format_report, walk_forward
@@ -111,6 +111,9 @@ def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command in PAIR_COMMANDS:
+        for sym in args.symbols:   # a symbol becomes part of a snapshot file path
+            if not SYMBOL_PATTERN.fullmatch(sym):
+                parser.error(f"not a valid symbol: {sym!r}")
         if len(args.symbols) > 2:
             parser.error(f"`{args.command}` takes at most two symbols, got {args.symbols}")
         # one symbol used to be paired with the default second leg (`pairs QQQ`
