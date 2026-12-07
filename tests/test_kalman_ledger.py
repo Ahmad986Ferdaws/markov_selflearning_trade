@@ -59,6 +59,36 @@ def test_hand_reconciled_two_leg_pnl():
     assert led.iloc[3]["equity"] == pytest.approx(100_279.30)
 
 
+# 8 (audit trail) — the same path as above, read through the columns nothing
+# else asserts: when each fill executed, why, net exposure, and the first return
+def test_hand_reconciled_audit_columns():
+    n = 4
+    idx = pd.bdate_range("2020-01-01", periods=n)
+    o1 = np.array([100.0, 100.0, 110.0, 120.0]); c1 = np.array([100.0, 105.0, 115.0, 118.0])
+    o2 = np.array([50.0, 50.0, 52.0, 54.0]);     c2 = np.array([50.0, 51.0, 53.0, 53.0])
+    dec = [Decision(0, Position.LONG_RESIDUAL, "enter-long-residual"),
+           Decision(1, Position.FLAT, "exit-band"),
+           Decision(2, Position.FLAT, "no-signal"),
+           Decision(3, Position.FLAT, "no-signal")]
+    cfg = LedgerConfig(capital=100_000.0, gross_target=10_000.0,
+                       costs=CostConfig(commission_bps=10, half_spread_bps=0,
+                                        slippage_bps=0, borrow_bps_pa=0.0))
+    led = run_ledger(idx, o1, o2, c1, c2, dec, np.array([1.0] * n), cfg)
+
+    # exec_ts is the FILL bar's own timestamp (bar t), not the signal bar's (t-1)
+    assert pd.isna(led.iloc[0]["exec_ts"]) and pd.isna(led.iloc[3]["exec_ts"])
+    assert led.iloc[1]["exec_ts"] == idx[1]
+    assert led.iloc[2]["exec_ts"] == idx[2]
+    # each fill carries the reason of the decision it executes
+    assert led["fill_reason"].tolist() == ["", "fill:enter-long-residual", "fill:exit-band", ""]
+    # bar1 close marks: +50 sh @105 and -100 sh @51
+    assert led.iloc[1]["net"] == 50 * 105 - 100 * 51 == 150.0
+    assert led.iloc[1]["gross"] == 50 * 105 + 100 * 51 == 10_350.0
+    # the first bar has no prior equity: its return is 0.0, not NaN
+    assert led.iloc[0]["ret"] == 0.0
+    assert led.iloc[1]["ret"] == pytest.approx(100_140 / 100_000 - 1)
+
+
 # 5 — a signal from bar t cannot affect holdings before its execution event
 def test_one_bar_execution_lag():
     pair = _mk_pair(n=5)
