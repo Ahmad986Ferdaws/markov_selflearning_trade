@@ -43,7 +43,8 @@ Aggregate (from `results/long_history/summary.json`): **8/8 assets, 11,348 held-
    Treat the sign of *the edge* as the finding; never the policy-vs-policy ordering.
 
 3. **The honest posture generalizes.** The instrument was built to report null when null is true;
-   given 4× more data and windows 6× longer, it reports the same null, pointwise, everywhere.
+   given about twice the held-out predictions (11,348 vs 5,425) and histories up to 6.7× longer
+   (20 years vs 3), it reports the same null, pointwise, everywhere.
 
 ## Reproduce
 
@@ -51,5 +52,7 @@ Aggregate (from `results/long_history/summary.json`): **8/8 assets, 11,348 held-
 .venv/bin/python scripts/long_history_study.py
 ```
 
-Snapshots are pinned, so a re-run is deterministic; delete a snapshot (or pass fresh symbols) to
-re-pull. Per-asset run records with full reports: `results/long_history/*.json`.
+Snapshots are pinned, so a re-run is deterministic. Delete a snapshot to re-pull it; the asset list
+is the `SYMBOLS` constant in the script, and a re-pull is a new data hash, so a new finding, not a
+reproduction ([data/README.md](../data/README.md)). Per-asset run records with full reports:
+`results/long_history/*.json`.
