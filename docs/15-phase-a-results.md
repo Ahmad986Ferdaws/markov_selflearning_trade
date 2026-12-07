@@ -21,7 +21,7 @@ Regime mix (test): sideways 72%, bear 14%, bull 14%.
 | Policy | Return | Sharpe | MaxDD | Trades | Cost |
 |---|---|---|---|---|---|
 | baseline (regime) | −41.1% | −1.87 | −42.9% | 6 | 4.8% |
-| buy & hold | −47.8% | −1.18 | −51.2% | 1 | 0.8% |
+| buy & hold | −47.7% | −1.17 | −51.2% | 1 | 0.8% |
 
 ## The findings (honest)
 
