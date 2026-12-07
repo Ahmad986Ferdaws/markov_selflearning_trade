@@ -27,6 +27,10 @@ RESULTS_DIR = Path("results")
 def history_hash(history: pd.DataFrame) -> str:
     """Stable sha256 of the close series (values + dates), float-noise resistant."""
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
+    if isinstance(closes, pd.DataFrame):
+        # squeeze() hands a multi-column frame back unchanged; zipping a frame
+        # walks its column LABELS, so the hash would cover no price at all.
+        raise ValueError("history_hash needs a Close column or a single-column frame")
     closes = closes.round(8)
     blob = "|".join(f"{d}:{v}" for d, v in zip(closes.index.astype(str), closes.astype(str)))
     return hashlib.sha256(blob.encode()).hexdigest()
