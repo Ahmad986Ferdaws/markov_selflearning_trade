@@ -12,7 +12,7 @@ from kalman import research
 from kalman.data import synthetic_pair
 from kalman.ledger import LedgerConfig
 from kalman.research import (WalkForwardConfig, _causal_z, calibrate,
-                             format_report, signals_kalman, walk_forward)
+                             format_report, walk_forward)
 from kalman.strategy import Position, StateMachine, StrategyConfig
 
 
@@ -44,14 +44,23 @@ def test_causal_z_uses_only_lagged_history():
 
 
 def test_warmup_forces_flat():
-    pair, _ = synthetic_pair(n=300, seed=1)
-    c1 = pair.p1["Close"].to_numpy(float)
-    c2 = pair.p2["Close"].to_numpy(float)
-    z, b, _ = signals_kalman(c1, c2, 1e-4, 1e-5, 0.05, train_end=60)
     from kalman.research import backtest
-    led = backtest(pair, z, b, StrategyConfig(warmup=100), LedgerConfig())
-    # signal at warmup bar 100 earliest -> first possible fill bar 101
-    assert (led["s1"].to_numpy()[:101] == 0).all()
+    pair, _ = synthetic_pair(n=300, seed=1)
+    # a hand-built signal that wants to trade from bar 0, so only the warm-up
+    # gate can keep the book flat (a quiet signal passes with the gate deleted)
+    z = np.full(300, -3.0)
+    beta = np.ones(300)
+    led, dec = backtest(pair, z, beta, StrategyConfig(warmup=100), LedgerConfig(),
+                        with_decisions=True)
+    # decisions 0..99 are gated; the first ungated decision is bar index 100,
+    # filled at bar 101
+    assert (led["s1"][:101] == 0).all()
+    assert led["s1"].iloc[101] != 0
+    assert all(d.reason == "gate:warmup" and d.gated for d in dec[:100])
+    assert dec[100].reason == "enter-long-residual"
+    # the same signal without a warm-up holds a position at bar 1
+    led0 = backtest(pair, z, beta, StrategyConfig(warmup=0), LedgerConfig())
+    assert led0["s1"].iloc[1] != 0
 
 
 # state machine unit behavior: hysteresis, stop, cooldown, gates
