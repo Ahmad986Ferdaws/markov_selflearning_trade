@@ -81,6 +81,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             bear_thresh=s.regime_bear_thresh,
             fee_pct=s.fee_pct if args.fee_pct is None else args.fee_pct,
             slippage_pct=s.slippage_pct if args.slippage_pct is None else args.slippage_pct,
+            mode=s.regime_mode,
             **years,
         )
     )
