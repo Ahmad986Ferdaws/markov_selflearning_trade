@@ -99,6 +99,10 @@ def align_pair(p1: pd.DataFrame, p2: pd.DataFrame, name1: str, name2: str,
         raise ValueError(f"{name1}/{name2}: one leg has a tz-aware index and the other a "
                          f"naive one ({a.index.tz} vs {b.index.tz}); localize both the same "
                          f"way before aligning")
+    # min_overlap <= 0 would let an empty intersection pass as a 0-bar pair
+    if (isinstance(min_overlap, (bool, np.bool_))
+            or not isinstance(min_overlap, (int, np.integer)) or min_overlap < 1):
+        raise ValueError(f"min_overlap must be an int >= 1, got {min_overlap!r}")
     idx = a.index.intersection(b.index)
     if len(idx) < min_overlap:
         raise ValueError(f"pair overlap too short: {len(idx)} < {min_overlap}")
