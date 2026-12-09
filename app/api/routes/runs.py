@@ -1,4 +1,5 @@
 import dataclasses
+from datetime import timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path
@@ -105,7 +106,10 @@ def list_trades(run_id: RunId, db: DbSession) -> list[TradeRecordResponse]:
             execution_price=t.execution_price,
             fees_paid=t.fees_paid,
             guard_note=t.guard_note,
-            created_at=t.created_at.isoformat(),
+            # SQLite's CURRENT_TIMESTAMP is UTC, but DateTime(timezone=True) reads back
+            # naive on SQLite: mark it UTC so the string carries an offset on every backend.
+            created_at=(t.created_at if t.created_at.tzinfo
+                        else t.created_at.replace(tzinfo=timezone.utc)).isoformat(),
         )
         for t in trades
     ]
