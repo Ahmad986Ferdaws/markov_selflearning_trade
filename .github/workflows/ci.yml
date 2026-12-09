@@ -49,3 +49,10 @@ jobs:
           grep -q "Persistence  hit-rate: 90.9%" /tmp/eval.out
       - name: Independent re-derivation — zero app imports, from the raw snapshot
         run: python scripts/independent_rederivation.py
+      - name: Receipt reused the committed record
+        run: |
+          git diff --exit-code
+          if [ -n "$(git status --porcelain --untracked-files=all)" ]; then
+            git status --porcelain --untracked-files=all
+            exit 1
+          fi
