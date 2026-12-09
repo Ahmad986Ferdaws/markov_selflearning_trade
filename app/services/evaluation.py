@@ -479,6 +479,10 @@ def evaluate(
         )
     if split >= n - 1:
         raise ValueError(f"Test region empty: split={split} >= n-1={n - 1}. Lower train_frac.")
+    # name the cause before pandas rolling overflows (2**63) or nothing is labelled
+    for w in grid_windows:
+        if w > n:
+            raise ValueError(f"grid window {w} is longer than the {n} returns in the history")
     warnings: list[str] = []
 
     # --- 1. select (window, k) on TRAIN only ---
