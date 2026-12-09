@@ -8,6 +8,8 @@ passes, with the refusal message pinned.
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -93,6 +95,14 @@ def _history_400() -> pd.DataFrame:
 def test_a_grid_window_longer_than_the_returns_is_refused_with_the_cause_named(window):
     with pytest.raises(ValueError, match="longer than the 399 returns"):
         evaluate(_history_400(), grid_windows=(window,), grid_k=(0.5,))
+
+
+def test_a_mixed_grid_skips_the_oversized_window_and_keeps_the_usable_one():
+    history = _history_400()
+    mixed = evaluate(history, grid_windows=(10, 2**63), grid_k=(0.5,))
+    plain = evaluate(history, grid_windows=(10,), grid_k=(0.5,))
+    assert mixed.chosen_window == 10
+    assert dataclasses.asdict(mixed) == dataclasses.asdict(plain)
 
 
 def test_a_grid_window_equal_to_the_returns_is_not_refused_by_the_length_check():
