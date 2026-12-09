@@ -214,6 +214,22 @@ def test_a_complete_policy_row_is_narrated_with_its_own_numbers():
     assert "Every policy lost money" in out
 
 
+@pytest.mark.parametrize("returns", [(-0.10, 0.0), (-0.10, 0.05)], ids=["break-even", "one-gain"])
+def test_every_policy_lost_is_not_said_when_one_policy_did_not_lose(returns):
+    # a break-even policy did not lose money, and neither did a winning one
+    pols = [dict(_ROW, name=f"p{i}", total_return=r) for i, r in enumerate(returns)]
+    out = format_diagnosis(_record(0.9, 0.9, 0.8, 0.8, policies=pols))
+    assert "-- Trading, net of costs --" in out
+    assert "Every policy lost money" not in out
+
+
+def test_a_record_without_policies_omits_the_trading_block():
+    out = format_diagnosis(_record(0.9, 0.9, 0.8, 0.8, policies=[]))
+    assert "-- Trading, net of costs --" not in out
+    assert "Every policy lost money" not in out
+    assert "-- Honesty gates (0 fired) --" in out
+
+
 @pytest.mark.parametrize("path", sorted(
     p for folder in ("results", "results/robustness", "results/long_history")
     for p in Path(folder).glob("*.json") if p.name != "summary.json"
