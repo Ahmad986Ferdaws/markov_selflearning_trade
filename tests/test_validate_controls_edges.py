@@ -79,3 +79,14 @@ def test_grid_k_of_zero_passes_with_either_sign(grid_k):
 def test_grid_k_a_hair_negative_or_nan_is_refused(grid_k):
     with pytest.raises(ValueError, match="grid_k must contain finite nonnegative values"):
         check(grid_k=grid_k)
+
+
+# --- an int too large for a float is refused, not raised as OverflowError --------
+def test_a_train_frac_too_large_for_a_float_is_refused():
+    with pytest.raises(ValueError, match=r"train_frac must be finite and inside \(0, 1\)"):
+        check(train_frac=10**400)
+
+
+def test_a_fee_too_large_for_a_float_is_refused():
+    with pytest.raises(ValueError, match="cost percentages must be finite and nonnegative"):
+        check(fee_pct=10**400)
