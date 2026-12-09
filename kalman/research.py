@@ -167,6 +167,10 @@ def health_series(recs: list[StepRecord], nis_window: int = 40,
                   cusum_k: float = 0.5, cusum_h: float = 15.0) -> np.ndarray:
     """healthy[t] uses information through t-1 ONLY (lagged windows), so it can
     gate the decision made after bar t without peeking at bar t."""
+    # below 2, nis_window // 2 is 0 and bar 0 averages an empty slice
+    if (isinstance(nis_window, (bool, np.bool_))
+            or not isinstance(nis_window, (int, np.integer)) or nis_window < 2):
+        raise ValueError(f"health_series: nis_window must be an int >= 2, got {nis_window!r}")
     n = len(recs)
     nis = np.array([r.nis if r.nis is not None else np.nan for r in recs])
     z = np.array([r.z if r.z is not None else np.nan for r in recs])
@@ -199,6 +203,10 @@ def health_from_signal(z: np.ndarray, window: int = 40, z2_limit: float = 2.5,
     (Review found the old comparison gated only the Kalman variants — the
     baselines faced four gates, Kalman five, violating the identical-
     assumptions contract.) Causal: healthy[t] uses z through t-1 only."""
+    # below 2, window // 2 is 0 and bar 0 averages an empty slice
+    if (isinstance(window, (bool, np.bool_))
+            or not isinstance(window, (int, np.integer)) or window < 2):
+        raise ValueError(f"health_from_signal: window must be an int >= 2, got {window!r}")
     n = len(z)
     z2 = np.square(z)
     healthy = np.ones(n, dtype=bool)
