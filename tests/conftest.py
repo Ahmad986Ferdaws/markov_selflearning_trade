@@ -47,8 +47,29 @@ from pathlib import Path
 
 import pytest
 
+from app.config import Settings, get_settings
+
 ROOT = Path(__file__).resolve().parent.parent
 OFFLINE = "test opened a network connection"
+
+
+@pytest.fixture(autouse=True)
+def _isolate_settings_from_dot_env_and_environment(monkeypatch):
+    """Build every Settings from the code defaults, not the developer's shell.
+
+    Settings reads `.env` relative to the cwd, and every test runs from the
+    repository root, where the README quick start creates one; exported
+    variables such as FEE_PCT or ALLOW_LEGACY_AGENT_API leak in the same way.
+    Each field's variable is removed and the env file is switched off for the
+    test; get_settings' cache is cleared on both sides. A test that sets a
+    variable itself (monkeypatch.setenv) still wins: its patch runs after this.
+    """
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
 
 
 @pytest.fixture(autouse=True)
