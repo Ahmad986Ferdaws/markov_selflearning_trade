@@ -13,7 +13,7 @@ from app.services.regime import (
 
 def test_transition_matrix_rows_sum_to_one():
     idx = pd.date_range("2020-01-01", periods=100, freq="D")
-    returns = pd.Series(np.random.randn(100) * 0.01, index=idx)
+    returns = pd.Series(np.random.default_rng(0).normal(0, 0.01, 100), index=idx)
     states = define_states(returns, window=5, bull_thresh=0.005, bear_thresh=-0.005)
     p = estimate_transition_matrix(states)
     np.testing.assert_allclose(p.sum(axis=1), 1.0, atol=1e-6)
@@ -34,12 +34,25 @@ def test_forecast_is_probability_vector():
 
 
 def test_walk_forward_no_future_states_in_train():
+    """Perturbing the future must not change anything scored before it."""
     idx = pd.date_range("2020-01-01", periods=200, freq="D")
-    closes = 100 * np.cumprod(1 + pd.Series(np.random.randn(200) * 0.01, index=idx))
+    closes = 100 * np.cumprod(1 + pd.Series(np.random.default_rng(0).normal(0, 0.01, 200), index=idx))
     history = pd.DataFrame({"Close": closes})
+    perturbed = history.copy()
+    perturbed.iloc[150:, perturbed.columns.get_loc("Close")] *= 1.5
     result = walk_forward_backtest(history, window=10, min_train=50)
+    shifted = walk_forward_backtest(perturbed, window=10, min_train=50)
     assert len(result.equity_curve) > 0
     assert len(result.states) == len(result.equity_curve)
+    assert len(shifted.states) == len(shifted.equity_curve)
+    cut = idx[150]
+    before = result.equity_curve.index < cut
+    assert before.any()
+    assert result.states[before].equals(shifted.states[shifted.states.index < cut])
+    assert result.equity_curve[before].equals(
+        shifted.equity_curve[shifted.equity_curve.index < cut]
+    )
+    assert not result.equity_curve.equals(shifted.equity_curve)
 
 
 def test_define_states_mutually_exclusive():
