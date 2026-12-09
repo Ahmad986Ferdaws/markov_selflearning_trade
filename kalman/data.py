@@ -133,6 +133,9 @@ def load_pair_csv(path1: str | Path, path2: str | Path,
         p = Path(p)
         df = pd.read_parquet(p) if p.suffix in (".parquet", ".pq") else pd.read_csv(p)
         if not isinstance(df.index, pd.DatetimeIndex):
+            if "Date" not in df.columns and df.columns[0] in REQUIRED_COLS:
+                raise ValueError(f"{p}: no 'Date' column, and the first column is the price "
+                                 f"column {df.columns[0]!r}; load_pair_csv needs a date column")
             date_col = "Date" if "Date" in df.columns else df.columns[0]
             df[date_col] = pd.to_datetime(df[date_col])
             df = df.set_index(date_col)
