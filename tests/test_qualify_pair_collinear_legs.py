@@ -39,6 +39,8 @@ def _self_pair(n: int = 600) -> PairData:
 # the residual of a series regressed on itself is all zeros, so the reference
 # ADF's own regressions are rank-deficient; that is expected for this input
 @pytest.mark.filterwarnings("ignore:The design matrix is rank-deficient")
+# newer statsmodels also takes log(0) of that all-zero residual's variance
+@pytest.mark.filterwarnings("ignore:divide by zero encountered in log:RuntimeWarning")
 def test_identical_legs_get_the_collinear_note_first_not_an_unremarkable_verdict():
     d = qualify_pair(_self_pair(), 600)
     assert d.verdict.startswith(COLLINEAR_NOTE)
