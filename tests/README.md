@@ -8,11 +8,12 @@ the files in this folder; this page only writes it down.
 - One file per concern, named `test_<area>_<concern>.py`, opening with a module docstring
   that says what the file pins and why. Plain `def test_...` functions with descriptive
   names; async tests are plain `async def` because `asyncio_mode = auto` is set in
-  `pyproject.toml`. [`conftest.py`](conftest.py) holds three autouse fixtures: one starts
+  `pyproject.toml`. [`conftest.py`](conftest.py) holds four autouse fixtures: one starts
   every test in the repository root, one makes any network connection fail the test, and
   one builds `Settings` from the code defaults by removing each field's environment
   variable and switching off the `.env` file, so a developer's `.env` or exported
-  `FEE_PCT` cannot change a result (a test's own `monkeypatch.setenv` still applies).
+  `FEE_PCT` cannot change a result (a test's own `monkeypatch.setenv` still applies),
+  and one clears the FastAPI `dependency_overrides` a test left on the shared app.
 - Prefer a boundary pin (what happens at exactly the threshold) over re-running a study.
   `pytest.approx`, `pytest.raises(..., match=...)`, `monkeypatch`, `tmp_path` and `caplog`
   are the tools in use.

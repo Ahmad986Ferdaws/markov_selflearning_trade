@@ -1,6 +1,9 @@
 """Suite-wide fixtures: every test runs from the repository root, offline.
 
-Two autouse fixtures, both function-scoped:
+Four autouse fixtures, all function-scoped. Two are documented on the
+fixtures themselves: one builds Settings from the code defaults (no .env, no
+exported variables) and one clears the FastAPI dependency overrides a test
+left on the shared app. The other two:
 
 * The pinned snapshots (`data/snapshots/`) and the committed run records
   (`results/`) are addressed by cwd-relative paths in the code under test, so
