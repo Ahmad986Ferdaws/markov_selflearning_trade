@@ -46,6 +46,11 @@ def _causal_z(resid: np.ndarray, window: int = 60) -> np.ndarray:
     incomplete window, a window holding a non-finite value (pandas counts it
     as missing, so min_periods is not met), a zero spread, or a non-finite
     resid[t]."""
+    # a 0- or 1-bar window has no sample std, so z would be NaN on every bar:
+    # a permanently flat variant through the stale-data gate, not an error
+    if (isinstance(window, (bool, np.bool_)) or not isinstance(window, (int, np.integer))
+            or window < 2):
+        raise ValueError(f"z_window must be an int >= 2, got {window!r}")
     s = pd.Series(np.asarray(resid, dtype=float))
     m = s.rolling(window).mean().shift(1)           # ends at t-1: lagged
     sd = s.rolling(window).std(ddof=1).shift(1)
