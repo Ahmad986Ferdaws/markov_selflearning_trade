@@ -240,8 +240,11 @@ def walk_forward_backtest(
     fee_pct: float = 0.0,
     slippage_pct: float = 0.0,
     min_train: int = 60,
+    mode: str = "zscore",
 ) -> BacktestResult:
     """Re-estimate P each step using only past data; no lookahead."""
+    if mode not in ("zscore", "absolute"):
+        raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
     returns = closes.pct_change().dropna()
     cost_rate = (fee_pct + slippage_pct) / 100.0
@@ -259,7 +262,7 @@ def walk_forward_backtest(
     # A trailing-window label never looks past its own day, so the label at
     # position t-1 of the full series IS the last label of the prefix; we only
     # need a running count of labelled days and the latest labelled state.
-    labels = _label_series(returns, window=window, k=k, mode="zscore",
+    labels = _label_series(returns, window=window, k=k, mode=mode,
                            bull_thresh=bull_thresh, bear_thresh=bear_thresh)
     label_list = labels.tolist()
     valid = labels.notna().to_numpy()
@@ -337,6 +340,7 @@ def run_phase0_report(
     fee_pct: float = 0.3,
     slippage_pct: float = 0.5,
     years: int = 3,
+    mode: str = "zscore",
 ) -> str:
     """CLI report for Phase 0 acceptance gate.
 
@@ -348,19 +352,21 @@ def run_phase0_report(
     # so a top-level import here would be circular
     from app.services.data_cache import load_or_fetch
 
+    if mode not in ("zscore", "absolute"):
+        raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     history, source = load_or_fetch(symbol, years=years)
     logger.info("phase0 data source: %s", source)
     returns = history["Close"].pct_change().dropna()
-    states = define_states(returns, window=window, k=k,
+    states = define_states(returns, window=window, k=k, mode=mode,
                            bull_thresh=bull_thresh, bear_thresh=bear_thresh)
     p = estimate_transition_matrix(states)
     pi = stationary_distribution(p)
-    feat = regime_feature(history, window=window, k=k,
+    feat = regime_feature(history, window=window, k=k, mode=mode,
                           bull_thresh=bull_thresh, bear_thresh=bear_thresh)
 
     bt_no_cost = walk_forward_backtest(
         history, window=window, k=k, bull_thresh=bull_thresh,
-        bear_thresh=bear_thresh, fee_pct=0, slippage_pct=0,
+        bear_thresh=bear_thresh, fee_pct=0, slippage_pct=0, mode=mode,
     )
     bt_cost = walk_forward_backtest(
         history,
@@ -370,10 +376,13 @@ def run_phase0_report(
         bear_thresh=bear_thresh,
         fee_pct=fee_pct,
         slippage_pct=slippage_pct,
+        mode=mode,
     )
 
     lines = [
         f"=== Phase 0 Regime Report: {symbol} ===",
+        (f"Labelling: zscore (k={k})" if mode == "zscore"
+         else f"Labelling: absolute (bull>={bull_thresh}, bear<={bear_thresh})"),
         "",
         "Transition matrix P (rows: from bull, bear, sideways):",
         np.array2string(p, precision=4),
