@@ -35,6 +35,10 @@ _REFUSED = {400: {
     "description": "Refused: the dexscreener provider is deferred, or strategy "
                    '"agent" without ALLOW_LEGACY_AGENT_API',
 }}
+_BENCHMARK_UNAVAILABLE = {503: {
+    "model": ErrorResponse,
+    "description": "The benchmark history could not be fetched",
+}}
 
 
 @router.post("", response_model=RunStatusResponse, responses=_REFUSED)
@@ -128,7 +132,8 @@ def stop_run(
     return _run_to_response(run, unrealized)
 
 
-@router.get("/{run_id}/comparison", response_model=ComparisonResponse, responses=_UNKNOWN_RUN)
+@router.get("/{run_id}/comparison", response_model=ComparisonResponse,
+            responses={**_UNKNOWN_RUN, **_BENCHMARK_UNAVAILABLE})
 def get_comparison(
     run_id: RunId,
     db: DbSession,
