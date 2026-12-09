@@ -48,12 +48,12 @@ def test_detects_planted_alternation():
     # matrix is perfectly informative. The engine must find the edge.
     states = [BULL, BEAR] * 200
     acc, div = _score(states)
-    assert acc.hit_rate > 0.95                    # model nails the switches
-    assert acc.persistence_hit_rate < 0.05        # persistence dies on alternation
-    assert acc.hit_rate - acc.persistence_hit_rate > 0.9
-    assert acc.switch_recall > 0.95               # skill lives on switch days
-    assert acc.switch_attempts > 0                # and the model actually tried
-    assert div == acc.n                           # every argmax left the diagonal
+    assert acc.hit_rate == 1.0                    # model nails the switches
+    assert acc.persistence_hit_rate == 0.0        # persistence dies on alternation
+    assert acc.switch_recall == 1.0               # skill lives on switch days
+    # every scored day is a switch, and the model tried on every one
+    assert acc.n_switch == acc.switch_attempts == acc.n == 119
+    assert div == 119                             # every argmax left the diagonal
 
 
 def test_detects_planted_cycle():
