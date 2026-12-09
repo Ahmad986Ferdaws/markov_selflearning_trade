@@ -6,6 +6,9 @@ between argmax(model_dist) and cur_idx, day by day, from PINNED snapshots only.
 
 from __future__ import annotations
 
+import argparse
+import sys
+
 import numpy as np
 import pandas as pd
 
@@ -96,7 +99,15 @@ SYMS = ["BTC-USD", "ETH-USD", "SOL-USD", "XRP-USD", "DOGE-USD", "ADA-USD", "LTC-
         "AAPL", "NVDA", "TSLA", "MSFT", "AMZN", "SPY", "QQQ", "GLD", "TLT", "USO", "EURUSD=X"]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    # No options on purpose: --help prints and exits 0, anything else exits 2, both before
+    # a snapshot is loaded or fetched. None is an in-process call with no arguments.
+    argparse.ArgumentParser(
+        description=(__doc__ or "").partition("\n")[0],
+        epilog="Takes no options. Run from the repository root; reads the 3-year snapshots "
+               "and prints a table.",
+        allow_abbrev=False,
+    ).parse_args(argv or [])
     total_n = 0
     total_div = 0
     print(f"{'sym':<10}{'w':>3}{'k':>6}{'n':>6}{'div':>6}")
@@ -136,4 +147,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
