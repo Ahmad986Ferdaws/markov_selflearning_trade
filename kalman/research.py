@@ -55,9 +55,23 @@ def _causal_z(resid: np.ndarray, window: int = 60) -> np.ndarray:
     return z
 
 
+def _train_window(n: int, train_start: int, train_end: int, name: str) -> None:
+    """Refuse a training slice that is not a real window of the series: a
+    negative bound wraps (train_end=-5 fits on almost the whole future), an
+    over-long one is silently truncated, and fewer than 3 bars gives an empty
+    or exactly-determined fit (qualify_pair refuses the same, pairs.py)."""
+    ok = all(not isinstance(v, (bool, np.bool_)) and isinstance(v, (int, np.integer))
+             for v in (train_start, train_end))
+    if not (ok and 0 <= train_start and train_end <= n and train_end - train_start >= 3):
+        raise ValueError(
+            f"{name}: training window [{train_start}, {train_end}) must lie inside "
+            f"the {n}-bar series and hold at least 3 bars")
+
+
 def signals_static_ols(y: np.ndarray, x: np.ndarray, train_end: int,
                        z_window: int = 60, train_start: int = 0,
                        ) -> tuple[np.ndarray, np.ndarray]:
+    _train_window(len(y), train_start, train_end, "signals_static_ols")
     ys, xs = y[train_start:train_end], x[train_start:train_end]
     A = np.column_stack([xs, np.ones(len(xs))])
     coef, *_ = np.linalg.lstsq(A, ys, rcond=None)
@@ -103,6 +117,7 @@ def signals_kalman(y: np.ndarray, x: np.ndarray, q_beta: float, q_alpha: float,
                    r: float, train_end: int, adaptive: AdaptiveQ | None = None,
                    train_start: int = 0,
                    ) -> tuple[np.ndarray, np.ndarray, list[StepRecord]]:
+    _train_window(len(y), train_start, train_end, "signals_kalman")
     f = PairFilter.from_ols(y[train_start:train_end], x[train_start:train_end],
                             q_beta, q_alpha, r, adaptive=adaptive)
     recs = run_pair_filter(y, x, f)
