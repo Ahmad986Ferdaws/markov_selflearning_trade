@@ -40,6 +40,11 @@ async def get_agent_decision(
     if not settings.anthropic_api_key:
         logger.warning("No ANTHROPIC_API_KEY; falling back to HOLD")
         return AgentDecision(action="HOLD", percentage=0, reasoning="missing API key")
+    if settings.agent_cache_only:
+        logger.warning("AGENT_CACHE_ONLY is set; the legacy agent has no cache, holding")
+        return AgentDecision(action="HOLD", percentage=0,
+                             reasoning="AGENT_CACHE_ONLY is set and the legacy agent has no "
+                                       "response cache (fail-closed)")
 
     user_payload = {
         "symbol": symbol,
@@ -91,6 +96,10 @@ def get_agent_decision_sync(
     """
     if not settings.anthropic_api_key:
         return AgentDecision(action="HOLD", percentage=0, reasoning="missing API key")
+    if settings.agent_cache_only:
+        return AgentDecision(action="HOLD", percentage=0,
+                             reasoning="AGENT_CACHE_ONLY is set and the legacy agent has no "
+                                       "response cache (fail-closed)")
     if request_budget is not None and not request_budget():
         return AgentDecision(action="HOLD", percentage=0,
                              reasoning="agent call budget exhausted (fail-closed)")
