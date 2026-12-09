@@ -169,6 +169,83 @@ merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing
   `results/model_logic` (#376), and what `.env.example` actually ships (#378).
 - Issues #277–#330 record every item of this round; four remain open as follow-ups (#327–#330).
 
+### Fixed (2026-11-30 batch)
+- Command lines: `regime-cli` range-checks the window, k and costs it takes from `.env`, not only
+  its flags (#493); `evaluate-cli` reports a failed data load as one line instead of a traceback
+  (#505) and refuses `--cache-only` when no provider is configured (#511); `diagnose-cli` names a
+  record path that does not exist (#542), refuses a record whose policy rows or `n` are missing
+  instead of printing 0 (#554), and takes its edge verdict from the engine's own persistence
+  comparison (#497).
+- Data and settings: a refreshed snapshot is pinned only after it validates, and is written
+  atomically (#527); `history_hash` raises on a frame with several columns and no `Close` (#535);
+  `NormalizedSnapshot` rejects NaN and infinite prices and volumes (#555) and the yfinance provider
+  skips such a quote (#530); `Settings` refuses a negative or 100%+ `FEE_PCT` / `SLIPPAGE_PCT`
+  (#571); `evaluate()` rejects a non-string or blank symbol before the walk runs (#525); the
+  Phase 0 backtest's max drawdown counts a first-day loss (#506).
+- Legacy app: the risk guards reject a non-positive or non-finite price (#515) and treat a
+  non-finite liquidity figure as below the floor (#523), and the liquidity note no longer rounds
+  9999.6 up to the floor it failed (#551). A run id outside the 64-bit range is a 422, not a 500
+  (#538); a watchlist entry containing a comma is rejected (#546); a `trade_symbol` outside the
+  watchlist is a standard validation error (#563); the three ordered queries break `created_at`
+  ties by primary key (#502); a run cancelled during the sleep between polls is finalised (#509).
+  The comparison report warns when the agent leg never ran (#557), reports a failed benchmark
+  download as such (#566), and caps the opt-in replay's live agent requests at `AGENT_MAX_CALLS`,
+  repair requests included (#574).
+- Kalman: `qualify_pair` passes `result_object=False` to `adfuller`, which removes the suite's 15
+  `FutureWarning`s and raises the statsmodels floor to 0.15 (#498), and flags collinear legs
+  instead of reporting the p-value of a test that could not run (#519); `run_pair_filter` raises on
+  an infinite observation (#553); `StrategyConfig` accepts numpy integers for its bar counters
+  (#550); `kalman.__version__` is read from the installed project metadata (#508). `kalman-cli`
+  requires zero or two distinct symbols for pair commands (#528), rejects path-like symbols before
+  building a snapshot path (#539), and `replay` exits 1 when batch and replay disagree (#547). The
+  walk-forward annualises with the ledger's `bars_per_year` (#565), refuses windows too short to
+  score (#572), validates every entry/exit pair when its config is built (#577), and refuses to
+  mix log signals with level sizing (#582).
+- Scripts and CI: `robustness_study` and `long_history_study` exit non-zero when an asset or
+  sub-period failed (#556, #561); the two logic studies say so when they find no run records
+  (#570); `--help` on the four study scripts prints help instead of running the study (#578); the
+  CI determinism receipt fails when `evaluate-cli` itself exits non-zero (#526).
+- Site: the Act scene no longer claims a 20% cap and a liquidity floor the daily engine does not
+  have (#532); the Markov scene's pointer parallax stops under `prefers-reduced-motion` (#521).
+
+### Added (2026-11-30 batch)
+- Tests, 67 new files. The honesty gates of `evaluate()` are each pinned at their boundary: regime
+  mix (#495), naive majority (#501), persistence margin (#507), overfit gap (#512), constant regime
+  (#516), switch recall (#522), low confidence (#531), plus the selection rule (#540) and the
+  accuracy helpers (#549). Kalman: one `PairFilter` and one `TrendFilter` step by hand (#558,
+  #564), the adaptive-Q lag (#496), ledger carry, re-hedge bookkeeping, audit columns and refusals
+  (#504, #510, #518, #529), the state machine's gates (#533), `eg_pvalue` (#534), the CLI commands
+  offline (#503), and a lookahead scan over every module that also catches `shift(periods=-1)`
+  (#543). Four tests that could not fail were rebuilt so they can: warm-up (#492), cost
+  monotonicity (#500), future data (#513) and calibration (#524). The committed study records are
+  re-derived from the pinned snapshots (#585, #587, #588). Also: `evaluate-cli` provider wiring
+  and agent summary (#537, #548), the agent call budget on failed calls (#579), `apply_trade`
+  edge cases (#544), the regime lookup contract (#491), `CITATION.cff` against the changelog and
+  records (#545), and the site's security headers and page outline (#541, #552).
+- The suite no longer depends on the working directory and refuses network connections, including
+  the yfinance / curl_cffi download path that bypasses Python sockets (#567).
+- `make diagnose`, `make rederive` and `make long`, with every target listed in `make help`
+  (#494); `.env.example` lists every setting, pinned to the code defaults (#536); the OpenAPI
+  schema documents the 400 and 404 error bodies (#573); the results table has row headers and
+  readable pending cells for screen readers (#514).
+
+### Changed (2026-11-30 batch)
+- `requirements.lock` is regenerated so it satisfies the floors in `pyproject.toml`, and every pin
+  installs on Python 3.11.5+ and 3.12 (#520); the README no longer quotes a pin count for it (#499).
+  The lock targets 3.11.5 rather than 3.11.0 because no advisory-free `soupsieve` installs on
+  3.11.0–3.11.4.
+- Type annotations for the evaluation engine's private helpers (#562), the Kalman signatures the
+  `py.typed` marker advertises (#568) and `app.services.agent_policy` (#583); the Kalman
+  construction-error tests and `parse_decision` tests name the exception and message they expect
+  (#576, #580); the unused `data:` source is gone from the site's `img-src` (#490).
+- Docs now match the code and the committed records: `evaluate()` selects by balanced accuracy
+  (#517); the buy-and-hold row in docs/15 (#559); the strategy gate list (#560); two unsupported
+  claims in docs/18 (#569); the estimator the walk-forward really uses in docs/19 (#575); how the
+  allocation cap and liquidity floor behave in docs/03 (#581); the DEX Screener mode that was never
+  built (#584); the script that counts the 0/5,425 divergences (#586); NVDA as a tie in docs/16
+  (#589).
+- Issues #383–#486 record every item of this round; four remain open as decisions (#483–#486).
+
 ### Fixed (2026-12-08 batch)
 - Legacy agent and run loop: the legacy agent honours `AGENT_CACHE_ONLY` and returns HOLD without
   building a client (#697); the `POST /runs` agent loop makes at most `AGENT_MAX_CALLS` live agent
@@ -263,83 +340,6 @@ merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing
   docs/13 (#773), `walk_forward_backtest` and docs/05 (#778), docs/17's resolved findings (#780),
   the one uniform-row fallback in the glossary (#782), `audit_table`'s columns (#788).
 - Issues #591–#690 record every item of this round.
-
-### Fixed (2026-11-30 batch)
-- Command lines: `regime-cli` range-checks the window, k and costs it takes from `.env`, not only
-  its flags (#493); `evaluate-cli` reports a failed data load as one line instead of a traceback
-  (#505) and refuses `--cache-only` when no provider is configured (#511); `diagnose-cli` names a
-  record path that does not exist (#542), refuses a record whose policy rows or `n` are missing
-  instead of printing 0 (#554), and takes its edge verdict from the engine's own persistence
-  comparison (#497).
-- Data and settings: a refreshed snapshot is pinned only after it validates, and is written
-  atomically (#527); `history_hash` raises on a frame with several columns and no `Close` (#535);
-  `NormalizedSnapshot` rejects NaN and infinite prices and volumes (#555) and the yfinance provider
-  skips such a quote (#530); `Settings` refuses a negative or 100%+ `FEE_PCT` / `SLIPPAGE_PCT`
-  (#571); `evaluate()` rejects a non-string or blank symbol before the walk runs (#525); the
-  Phase 0 backtest's max drawdown counts a first-day loss (#506).
-- Legacy app: the risk guards reject a non-positive or non-finite price (#515) and treat a
-  non-finite liquidity figure as below the floor (#523), and the liquidity note no longer rounds
-  9999.6 up to the floor it failed (#551). A run id outside the 64-bit range is a 422, not a 500
-  (#538); a watchlist entry containing a comma is rejected (#546); a `trade_symbol` outside the
-  watchlist is a standard validation error (#563); the three ordered queries break `created_at`
-  ties by primary key (#502); a run cancelled during the sleep between polls is finalised (#509).
-  The comparison report warns when the agent leg never ran (#557), reports a failed benchmark
-  download as such (#566), and caps the opt-in replay's live agent requests at `AGENT_MAX_CALLS`,
-  repair requests included (#574).
-- Kalman: `qualify_pair` passes `result_object=False` to `adfuller`, which removes the suite's 15
-  `FutureWarning`s and raises the statsmodels floor to 0.15 (#498), and flags collinear legs
-  instead of reporting the p-value of a test that could not run (#519); `run_pair_filter` raises on
-  an infinite observation (#553); `StrategyConfig` accepts numpy integers for its bar counters
-  (#550); `kalman.__version__` is read from the installed project metadata (#508). `kalman-cli`
-  requires zero or two distinct symbols for pair commands (#528), rejects path-like symbols before
-  building a snapshot path (#539), and `replay` exits 1 when batch and replay disagree (#547). The
-  walk-forward annualises with the ledger's `bars_per_year` (#565), refuses windows too short to
-  score (#572), validates every entry/exit pair when its config is built (#577), and refuses to
-  mix log signals with level sizing (#582).
-- Scripts and CI: `robustness_study` and `long_history_study` exit non-zero when an asset or
-  sub-period failed (#556, #561); the two logic studies say so when they find no run records
-  (#570); `--help` on the four study scripts prints help instead of running the study (#578); the
-  CI determinism receipt fails when `evaluate-cli` itself exits non-zero (#526).
-- Site: the Act scene no longer claims a 20% cap and a liquidity floor the daily engine does not
-  have (#532); the Markov scene's pointer parallax stops under `prefers-reduced-motion` (#521).
-
-### Added (2026-11-30 batch)
-- Tests, 67 new files. The honesty gates of `evaluate()` are each pinned at their boundary: regime
-  mix (#495), naive majority (#501), persistence margin (#507), overfit gap (#512), constant regime
-  (#516), switch recall (#522), low confidence (#531), plus the selection rule (#540) and the
-  accuracy helpers (#549). Kalman: one `PairFilter` and one `TrendFilter` step by hand (#558,
-  #564), the adaptive-Q lag (#496), ledger carry, re-hedge bookkeeping, audit columns and refusals
-  (#504, #510, #518, #529), the state machine's gates (#533), `eg_pvalue` (#534), the CLI commands
-  offline (#503), and a lookahead scan over every module that also catches `shift(periods=-1)`
-  (#543). Four tests that could not fail were rebuilt so they can: warm-up (#492), cost
-  monotonicity (#500), future data (#513) and calibration (#524). The committed study records are
-  re-derived from the pinned snapshots (#585, #587, #588). Also: `evaluate-cli` provider wiring
-  and agent summary (#537, #548), the agent call budget on failed calls (#579), `apply_trade`
-  edge cases (#544), the regime lookup contract (#491), `CITATION.cff` against the changelog and
-  records (#545), and the site's security headers and page outline (#541, #552).
-- The suite no longer depends on the working directory and refuses network connections, including
-  the yfinance / curl_cffi download path that bypasses Python sockets (#567).
-- `make diagnose`, `make rederive` and `make long`, with every target listed in `make help`
-  (#494); `.env.example` lists every setting, pinned to the code defaults (#536); the OpenAPI
-  schema documents the 400 and 404 error bodies (#573); the results table has row headers and
-  readable pending cells for screen readers (#514).
-
-### Changed (2026-11-30 batch)
-- `requirements.lock` is regenerated so it satisfies the floors in `pyproject.toml`, and every pin
-  installs on Python 3.11.5+ and 3.12 (#520); the README no longer quotes a pin count for it (#499).
-  The lock targets 3.11.5 rather than 3.11.0 because no advisory-free `soupsieve` installs on
-  3.11.0–3.11.4.
-- Type annotations for the evaluation engine's private helpers (#562), the Kalman signatures the
-  `py.typed` marker advertises (#568) and `app.services.agent_policy` (#583); the Kalman
-  construction-error tests and `parse_decision` tests name the exception and message they expect
-  (#576, #580); the unused `data:` source is gone from the site's `img-src` (#490).
-- Docs now match the code and the committed records: `evaluate()` selects by balanced accuracy
-  (#517); the buy-and-hold row in docs/15 (#559); the strategy gate list (#560); two unsupported
-  claims in docs/18 (#569); the estimator the walk-forward really uses in docs/19 (#575); how the
-  allocation cap and liquidity floor behave in docs/03 (#581); the DEX Screener mode that was never
-  built (#584); the script that counts the 0/5,425 divergences (#586); NVDA as a tie in docs/16
-  (#589).
-- Issues #383–#486 record every item of this round; four remain open as decisions (#483–#486).
 
 ## [0.4.1] — 2026-09-08 — deep review: 24 verified findings fixed
 
