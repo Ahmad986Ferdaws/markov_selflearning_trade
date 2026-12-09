@@ -314,10 +314,13 @@ def sharpe_ci_block_bootstrap(rets: np.ndarray, n_boot: int = 500,
                               block: int = 20, seed: int = 0,
                               bars_per_year: int = BARS_PER_YEAR) -> tuple[float, float]:
     """Moving-block bootstrap 90% CI for the annualized Sharpe."""
-    if isinstance(block, bool) or not isinstance(block, int) or block < 1:
+    if (isinstance(block, (bool, np.bool_)) or not isinstance(block, (int, np.integer))
+            or block < 1):
         raise ValueError(f"sharpe_ci_block_bootstrap: block must be an int >= 1, got {block!r}")
-    if isinstance(n_boot, bool) or not isinstance(n_boot, int) or n_boot < 1:
+    if (isinstance(n_boot, (bool, np.bool_)) or not isinstance(n_boot, (int, np.integer))
+            or n_boot < 1):
         raise ValueError(f"sharpe_ci_block_bootstrap: n_boot must be an int >= 1, got {n_boot!r}")
+    block, n_boot = int(block), int(n_boot)
     rng = np.random.default_rng(seed)
     n = len(rets)
     if n < block * 2:
@@ -350,9 +353,10 @@ class WalkForwardConfig:
         # never terminate; a float would silently produce float slice bounds
         for name in ("train", "validation", "test"):
             v = getattr(self, name)
-            if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+            if isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer)) or v < 1:
                 raise ValueError(
                     f"WalkForwardConfig.{name} must be an int >= 1, got {v!r}")
+            setattr(self, name, int(v))     # np.int64 accepted, stored as plain int
         # perf_metrics scores nothing below 3 bars (it returns only {"n": n}), and
         # the aggregate would turn the missing Sharpe into 0.0 under a full verdict
         if self.validation < 3 or self.test < 3:
