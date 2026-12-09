@@ -80,3 +80,19 @@ def test_default_settings_pass_the_checks_and_reach_the_report_unchanged(monkeyp
     [kwargs] = report_calls
     assert (kwargs["window"], kwargs["k"]) == (20, 0.5)
     assert (kwargs["fee_pct"], kwargs["slippage_pct"]) == (0.3, 0.5)
+
+
+def test_inclusive_edge_flags_window_2_k_0_and_a_99_9_percent_fee_reach_the_report(
+        monkeypatch, report_calls):
+    _use_settings(monkeypatch)
+    cli.main(["--window", "2", "--k", "0", "--fee-pct", "99.9", "--slippage-pct", "0"])
+    [kwargs] = report_calls
+    assert (kwargs["window"], kwargs["k"]) == (2, 0.0)
+    assert (kwargs["fee_pct"], kwargs["slippage_pct"]) == (99.9, 0.0)
+
+
+def test_inclusive_edge_environment_window_2_and_k_0_reach_the_report(monkeypatch, report_calls):
+    _use_settings(monkeypatch, regime_window=2, regime_k=0.0)
+    cli.main([])
+    [kwargs] = report_calls
+    assert (kwargs["window"], kwargs["k"]) == (2, 0.0)
