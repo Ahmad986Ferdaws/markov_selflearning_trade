@@ -389,8 +389,15 @@ def run_phase0_report(
         # Fewer than two scored steps: walk_forward_backtest returned its
         # all-zero result. Say so, instead of printing Sharpe 0.000 and the
         # cost NOTE (0.0 >= 0.0) for a backtest that never ran.
-        lines.append(f"Backtest: no scored day — {len(returns)} daily returns; "
-                     "the walk-forward needs more than min_train=60")
+        if len(returns) <= 60:
+            lines.append(f"Backtest: no scored day — {len(returns)} daily returns; "
+                         "the walk-forward needs more than min_train=60")
+        else:
+            # long enough history: the labelling window left too few labelled days
+            n_labelled = len(states)
+            lines.append(f"Backtest: no scored day — only {n_labelled} of {len(returns)} days "
+                         f"could be labelled with window={window}; the walk-forward needs "
+                         "at least 10 labelled days before a step is scored")
         lines.append("")
         return "\n".join(lines)
     lines.extend([

@@ -48,6 +48,17 @@ def test_a_history_too_short_to_score_a_day_is_flagged_not_reported_as_zero_shar
     assert "Phase 0 Regime Report: SHORT-USD" in out               # the header is still there
 
 
+def test_a_long_history_with_no_labelled_day_names_the_window_not_min_train(monkeypatch):
+    # 399 returns is far past min_train=60; a 1000-day window labels none of them
+    _serve(monkeypatch, _history(400))
+
+    out = run_phase0_report(symbol="WIDE-USD", window=1000)
+
+    assert "only 0 of 399 days could be labelled with window=1000" in out
+    assert "min_train=60" not in out
+    assert "Sharpe:" not in out
+
+
 def test_a_long_history_still_reports_both_sharpe_lines_and_the_note_only_when_earned(monkeypatch):
     frame = _history(400)
     _serve(monkeypatch, frame)
