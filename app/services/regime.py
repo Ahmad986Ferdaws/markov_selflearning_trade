@@ -194,6 +194,12 @@ def regime_feature(
     """
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
+    # the same rules regime-cli enforces: a window below 2 labels nothing (so the
+    # uniform fallback answers), and k=nan / k<0 pin every label to one state
+    if not (isinstance(window, int) and not isinstance(window, bool) and window >= 2):
+        raise ValueError(f"regime window must be an integer >= 2, got {window!r}")
+    if not (np.isfinite(k) and k >= 0):
+        raise ValueError(f"regime k must be finite and non-negative, got {k!r}")
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
     if as_of is not None:
         as_of_date = pd.Timestamp(as_of).date()
