@@ -75,3 +75,18 @@ def test_help_lists_every_flag_and_exits_zero(capsys):
     out = capsys.readouterr().out
     for flag in ("--symbol", "--window", "--k", "--fee-pct", "--slippage-pct", "--years"):
         assert flag in out
+
+
+def test_a_failed_data_load_is_one_stderr_line_and_exit_code_one(monkeypatch, capsys):
+    def failing_report(**kwargs):
+        raise ValueError("No data returned for NOPE")
+
+    monkeypatch.setattr(cli, "run_phase0_report", failing_report)
+    monkeypatch.setattr(cli, "get_settings", lambda: _SETTINGS)
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["--symbol", "NOPE"])
+    assert exc.value.code == 1
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert len(err.strip().splitlines()) == 1
+    assert "NOPE" in err and "No data returned" in err

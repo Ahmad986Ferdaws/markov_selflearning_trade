@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from collections.abc import Sequence
 
 from app.config import get_settings
@@ -72,9 +73,13 @@ def main(argv: Sequence[str] | None = None) -> None:
             parser.error(f"{name.upper()} must be a finite percentage in [0, 100)")
     # Only forwarded when given, so the report keeps its own default (3 years).
     years = {} if args.years is None else {"years": args.years}
-    print(
-        run_phase0_report(
-            symbol=args.symbol.strip() if args.symbol is not None else s.regime_symbol,
+    symbol = args.symbol.strip() if args.symbol is not None else s.regime_symbol
+    # The load can fail in ways the checks above cannot see (an unknown ticker,
+    # a truncated pickle); one line, not a traceback. Exception, not
+    # BaseException: Ctrl-C still interrupts.
+    try:
+        report = run_phase0_report(
+            symbol=symbol,
             window=s.regime_window if args.window is None else args.window,
             k=s.regime_k if args.k is None else args.k,
             bull_thresh=s.regime_bull_thresh,
@@ -83,7 +88,10 @@ def main(argv: Sequence[str] | None = None) -> None:
             slippage_pct=s.slippage_pct if args.slippage_pct is None else args.slippage_pct,
             **years,
         )
-    )
+    except Exception as error:
+        print(f"regime-cli: could not build the report for {symbol}: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
+    print(report)
 
 
 if __name__ == "__main__":
