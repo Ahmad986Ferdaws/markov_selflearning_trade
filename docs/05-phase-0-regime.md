@@ -20,7 +20,7 @@ Memecoins lack the history for reliable transition-matrix estimation. Use a liqu
 - `estimate_transition_matrix(states)` via MLE: `count(i→j) / count(i→any)`. Rows sum to 1.0.
 - `forecast(P, current_state, n_steps)` via `np.linalg.matrix_power` (Chapman–Kolmogorov).
 - `stationary_distribution(P)` by solving `πP = π`.
-- `walk_forward_backtest(...)` — re-estimate `P` at each step using only past data (**no lookahead**). Return per-step regime + one-step forecast vector `{bull, bear, sideways}`.
+- `walk_forward_backtest(...)` — a long/flat backtest on the previous day's causal label (long only in bull, flat otherwise; **no lookahead**). It does not estimate a transition matrix or return a forecast vector. It returns a `BacktestResult`: the equity curve, the per-step strategy returns, the state used at each step, annualized return (252 bars a year), annualized Sharpe, max drawdown, the regime mix and sparse-cell warnings. The per-step re-estimated matrix and its one-step forecast live in the Phase A evaluation loop, `app/services/evaluation.py:_walk_forward`.
 - `regime_feature(history) -> {state, p_next}` — exposed for the agent layer.
 
 ## Costs & metrics

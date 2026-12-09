@@ -241,7 +241,10 @@ def walk_forward_backtest(
     slippage_pct: float = 0.0,
     min_train: int = 60,
 ) -> BacktestResult:
-    """Re-estimate P each step using only past data; no lookahead."""
+    """Long/flat on the previous day's causal label (long only in bull); no
+    transition matrix is estimated here. Each step uses the label at t-1, which
+    depends only on returns up to t-1 (no lookahead).
+    """
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
     returns = closes.pct_change().dropna()
     cost_rate = (fee_pct + slippage_pct) / 100.0
