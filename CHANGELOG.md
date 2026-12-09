@@ -4,14 +4,15 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); the project is a portfolio /
 research artifact rather than a released package, so versions are snapshots.
 
-## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, and a fourth of one hundred
+## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, and a fifth of one hundred
 
 The first set of small pull requests (one concern each) was opened 2026-11-02; the second,
 one hundred pull requests #174–#273 each closing one of issues #64–#173, was opened 2026-11-07
 and merged 2026-11-09; the third, fifty pull requests #331–#381 each closing one of issues
 #277–#326, was opened 2026-11-09 on the merged tree and merged by 2026-11-19; the fourth, one
-hundred pull requests #490–#589 each closing one of issues #383–#482, was opened 2026-11-30.
-Entries below are grouped by batch.
+hundred pull requests #490–#589 each closing one of issues #383–#482, was opened 2026-11-30 and
+merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing one of issues
+#591–#690, was opened 2026-12-08. Entries below are grouped by batch.
 
 ### Fixed
 - The yfinance provider turned a reported volume of `0.0` into `None` ("not reported")
@@ -244,6 +245,101 @@ Entries below are grouped by batch.
   built (#584); the script that counts the 0/5,425 divergences (#586); NVDA as a tie in docs/16
   (#589).
 - Issues #383–#486 record every item of this round; four remain open as decisions (#483–#486).
+
+### Fixed (2026-12-08 batch)
+- Legacy agent and run loop: the legacy agent honours `AGENT_CACHE_ONLY` and returns HOLD without
+  building a client (#697); the `POST /runs` agent loop makes at most `AGENT_MAX_CALLS` live agent
+  requests per run, repairs included, and HOLDs past it, as the comparison replay already did
+  (#712); the first unparseable reply is logged as a WARNING before the repair request (#721); the
+  system prompt calls the percentage "percent (0-100)" instead of a "fraction" (#732). A run whose
+  ingestion provider can never poll (the `dexscreener` stub or an unknown name) is stopped after one
+  logged error instead of raising a traceback on every poll forever (#707).
+- Legacy API and guards: `created_at` in `GET /runs/{id}/trades` now carries `+00:00` (a naive
+  timestamp is serialised as UTC; an aware one is passed through), a client-visible format change
+  (#695). `effective_price` refuses a side other than `BUY` or `SELL` instead of pricing it as a
+  sell (#756), and `enforce_decision` holds when the run's cash or position is NaN or infinite
+  (#765). A yfinance quote whose volume is NaN or infinite keeps its valid price and records the
+  volume as not reported (#692).
+- Comparison report: max drawdown is measured from the starting cash, so the fee paid on the first
+  snapshot counts (#696); a comparison with nothing to replay prints the header, "Nothing was
+  replayed; no metrics to report." and the warning instead of a table of 0.00% metrics (#770).
+- Settings that used to load NaN or negative values are now refused at load: `STARTING_CASH`,
+  `MAX_ALLOCATION_PCT` and `LIQUIDITY_FLOOR_USD` must be finite and in range (a NaN silently
+  disabled the allocation cap and the liquidity floor) (#751), and `AGENT_MAX_CALLS` must be zero or
+  more (#787). `ANTHROPIC_API_KEY` no longer appears in `repr(settings)` or `str(settings)` (#769).
+- Phase 0 report and `regime-cli`: `regime-cli` honours `REGIME_MODE` instead of always labelling
+  by z-score, and the report gains a `Labelling:` line naming the mode and its parameters (#700);
+  the return figure's label `Return:` is now `Annualized return (252 bars/yr):`, numbers unchanged
+  (#722); a long history on which no day was scored names the real cause instead of blaming
+  `min_train` (#709); the cost note "Costs should typically lower Sharpe" is not printed for a
+  strategy that never held a position (#789); a failed data load is one line on stderr and exit 1
+  instead of a traceback (#771). The regime functions refuse an unknown labelling mode (#733), NaN
+  or inverted absolute thresholds (#744), a window below 2 or a negative or non-finite k (#754), and
+  a negative or fractional `forecast` step count (#761).
+- Evaluation: a model whose held-out balanced accuracy is more than two points below persistence
+  gets its own warning instead of the "barely beats persistence" note (#708). A grid window longer
+  than the history is skipped before pandas sees it, and only a grid where every window is oversized
+  is refused, with the cause named, instead of an `OverflowError` (#730); numpy integers are
+  accepted for the grid windows and `min_train` (#742). `evaluate-cli` checks `EVAL_TRAIN_FRAC`, the
+  grid and the cost settings before any data is loaded, refreshed or a provider pinged (#718);
+  `diagnose-cli` refuses a record whose accuracy rates fall outside 0 to 1 (#762).
+- Kalman: `backtest` gates a non-finite hedge ratio as `gate:extreme-beta` instead of trading it
+  unhedged as beta 0 (#703); `perf_metrics` annualises CAGR over the n-1 return intervals, not n
+  marks, and Calmar inherits the fix (#729). Inputs that used to pass and produce empty or
+  meaningless output are refused with a message naming the argument: a constant hedge leg in
+  `qualify_pair` (#693), `align_pair`'s `min_overlap` (#704), a CSV with no date column (#714),
+  `PairFilter.diffuse`'s `prior_scale` (#725), out-of-range slices and misaligned signals in
+  `backtest` (#717), the OLS and Kalman signal training bounds (#740), the rolling-OLS window
+  (#752), the EW-OLS forgetting factor (#763), the z-score window (#772), the health-gate windows
+  (#781), `audit_table` records that do not cover the ledger (#786), and a non-finite beta in
+  `run_ledger` ("betas must be finite", #783). `WalkForwardConfig` and the block bootstrap accept
+  numpy integers (#790).
+- Scripts: `_verify_divergence.py` prints help for `--help` instead of running (#766) and exits 1
+  unless it reproduces 0 divergences in 5,425 predictions and early BTC's one divergence (#777).
+- Site: sections are revealed with `opacity` instead of GSAP `autoAlpha`, so they stay in the
+  accessibility tree before they are scrolled into view (#699); the CSP allows the inline script by
+  its sha256 hash instead of `'unsafe-inline'` (#711, closing #327); the hero eyebrow no longer
+  calls the site an autonomous trading agent (#720).
+
+### Added (2026-12-08 batch)
+- Tests, about 46 new files. The legacy runner end to end: one full poll (#723), recovery after a
+  failed poll (#734), refused `POST /runs` writing nothing (#747), a stored agent row never calling
+  the agent without the opt-in (#775), and the web app never importing `agent_policy` or
+  `anthropic` (#743); the comparison replay's fills by hand (#698). `evaluate()`: injected policies
+  see test days only (#779), the no-valid-configuration refusal (#785), overflowing controls (#760).
+  Also: regime defaults against `Settings` (#694), `regime-cli`'s inclusive edges (#726),
+  `diagnose-cli`'s trading block (#706), run-record tampering (#715), the logic studies counting a
+  planted divergence (#727), every site figure against the headline record (#736), and docs/20's
+  test table and SPY/QQQ numbers (#739, #758). Kalman: frame-validation refusals (#737), the
+  Engle-Granger and half-life cuts from both sides (#738), ledger refusals (#748), the EW-OLS hedge
+  ratio in closed form (#750), the calibrated grid point (#767), walk-forward fold choices (#776),
+  `TrendFilter`'s posterior covariance (#784). Four tests that could pass without checking their
+  claim were tightened: the regime "no future states" test now perturbs the future (#705), a
+  wall-clock bound became a scan count (#716), and two inequalities became exact values (#759,
+  #768).
+- The suite clears FastAPI dependency overrides after every test (#755) and ignores the
+  developer's `.env` and exported settings variables (#774).
+- CI gains a `locked` job that installs `requirements.lock` and runs `pip check`, ruff and the
+  suite on the audited pins (#701), and fails when the determinism receipt leaves the checkout
+  dirty (#719).
+- `evaluate()` warns when the held-out test region has fewer than 30 predictions (#753); the
+  OpenAPI schema documents the 503 body of `GET /runs/{id}/comparison` (#702).
+
+### Changed (2026-12-08 batch)
+- pytest now treats warnings as errors (`filterwarnings = ["error"]`), so a new warning fails the
+  test that raised it (#710); the degenerate identical-legs Kalman test now expects the
+  divide-by-zero warning newer statsmodels raises.
+- `make site` binds 127.0.0.1 instead of every interface (#749); CI's checkout no longer persists
+  the workflow token in `.git/config` (#728); pre-commit and CONTRIBUTING take ruff's rule
+  selection from `pyproject.toml` instead of `--select F` (#691).
+- Docs and docstrings now match the code: the four fields the legacy agent sees (#713), docs/03 by
+  symbol rather than line number (#724), docs/06's `trades` table and poll interval (#731), the
+  one matrix inverse in `from_ols` (#735), the health probe billed outside `AGENT_MAX_CALLS`
+  (#741), the ledger's financing field and gross cap (#745), the footer Source link (#746), what
+  `--refresh` and `--provider` fetch (#757), the STATUS commands block (#764), an as-built note in
+  docs/13 (#773), `walk_forward_backtest` and docs/05 (#778), docs/17's resolved findings (#780),
+  the one uniform-row fallback in the glossary (#782), `audit_table`'s columns (#788).
+- Issues #591–#690 record every item of this round.
 
 ## [0.4.1] — 2026-09-08 — deep review: 24 verified findings fixed
 
