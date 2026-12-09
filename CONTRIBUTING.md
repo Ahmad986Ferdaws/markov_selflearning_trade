@@ -47,11 +47,11 @@ project accepts, pyflakes only (`pip install ruff`). Files you add or change mus
 ```bash
 .venv/bin/python -m pytest -q tests/test_guards.py
 .venv/bin/python -m pytest -q -W error::ResourceWarning
-ruff check --select F .            # unused imports, undefined names
+ruff check app kalman scripts tests   # unused imports, undefined names
 ```
 
-The pre-commit config pins the same `--select F`. ruff's full default rule set is not required
-to be clean.
+pyproject.toml selects the pyflakes rules (`F`); make lint, CI and the pre-commit hook all read
+it from there. ruff's full default rule set is not required to be clean.
 
 ## Branches and commits
 
