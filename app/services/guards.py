@@ -39,6 +39,15 @@ def enforce_decision(
             action="HOLD", percentage=0.0, guard_note=f"reject {action}: invalid price {price}"
         )
 
+    # A corrupt run row (NaN/inf cash or position) slips past the `<= 0`
+    # checks below, since NaN compares False, and would poison the ledger.
+    if not math.isfinite(cash) or not math.isfinite(position_qty):
+        return EnforcedDecision(
+            action="HOLD",
+            percentage=0.0,
+            guard_note=f"reject {action}: invalid account state cash={cash} position={position_qty}",
+        )
+
     # HONESTY NOTE: this floor fires only when the caller supplies a liquidity
     # figure. The yfinance provider produces none, so in the shipped pipeline
     # liquidity_usd is always None and this guard has never fired — it is a
