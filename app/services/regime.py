@@ -394,14 +394,21 @@ def run_phase0_report(
         lines.append("")
         return "\n".join(lines)
     lines.extend([
-        f"No cost  — Sharpe: {bt_no_cost.annual_sharpe:.3f}, Return: {bt_no_cost.annual_return:.2%}, MaxDD: {bt_no_cost.max_drawdown:.2%}",
-        f"With cost — Sharpe: {bt_cost.annual_sharpe:.3f}, Return: {bt_cost.annual_return:.2%}, MaxDD: {bt_cost.max_drawdown:.2%}",
+        f"No cost  — Sharpe: {bt_no_cost.annual_sharpe:.3f}, Annualized return (252 bars/yr): {bt_no_cost.annual_return:.2%}, MaxDD: {bt_no_cost.max_drawdown:.2%}",
+        f"With cost — Sharpe: {bt_cost.annual_sharpe:.3f}, Annualized return (252 bars/yr): {bt_cost.annual_return:.2%}, MaxDD: {bt_cost.max_drawdown:.2%}",
         f"Regime mix: {bt_cost.regime_mix}",
         "",
     ])
     if bt_cost.sparse_warnings:
         lines.append("Sparse cell warnings:")
         lines.extend(f"  - {w}" for w in bt_cost.sparse_warnings[:10])
-    if bt_cost.annual_sharpe >= bt_no_cost.annual_sharpe and fee_pct + slippage_pct > 0:
+    if not (bt_cost.states == "bull").any():
+        # Long only in bull: with no bull day scored there was never a position,
+        # so both Sharpe figures are 0 and the cost NOTE below would be noise.
+        lines.append(
+            "NOTE: the strategy never held a position (no bull day was scored), so both "
+            "Sharpe figures are 0 by construction; costs had nothing to act on."
+        )
+    elif bt_cost.annual_sharpe >= bt_no_cost.annual_sharpe and fee_pct + slippage_pct > 0:
         lines.append("NOTE: Costs should typically lower Sharpe vs no-cost run.")
     return "\n".join(lines)

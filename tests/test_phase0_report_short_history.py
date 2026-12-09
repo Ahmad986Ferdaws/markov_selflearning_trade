@@ -61,5 +61,12 @@ def test_a_long_history_still_reports_both_sharpe_lines_and_the_note_only_when_e
     bt_no_cost = walk_forward_backtest(frame, fee_pct=0, slippage_pct=0)
     bt_cost = walk_forward_backtest(frame, fee_pct=0.3, slippage_pct=0.5)
     assert len(bt_cost.returns) >= 2
+    held = bool((bt_cost.states == "bull").any())
     assert ("NOTE: Costs should typically lower Sharpe vs no-cost run." in out) == (
-        bt_cost.annual_sharpe >= bt_no_cost.annual_sharpe)
+        held and bt_cost.annual_sharpe >= bt_no_cost.annual_sharpe)
+    assert ("never held a position" in out) == (not held)
+    # the figure is eq[-1] ** (252 / n) - 1, so the label says it is annualized
+    [no_cost_line] = [ln for ln in out.splitlines() if ln.startswith("No cost  — Sharpe:")]
+    [cost_line] = [ln for ln in out.splitlines() if ln.startswith("With cost — Sharpe:")]
+    assert "Annualized return (252 bars/yr):" in no_cost_line
+    assert f"Annualized return (252 bars/yr): {bt_cost.annual_return:.2%}," in cost_line
