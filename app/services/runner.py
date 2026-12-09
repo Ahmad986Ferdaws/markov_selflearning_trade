@@ -53,6 +53,22 @@ def request_stop(run_id: int) -> None:
 async def run_loop(run_id: int, settings: Settings) -> None:
     factory = get_session_factory()
     benchmark_history = None
+    # per-run ceiling on live agent requests (JSON repairs included), the same
+    # AGENT_MAX_CALLS the comparison replay uses; past it the agent HOLDs
+    agent_calls = 0
+    agent_budget_warned = False
+
+    def allow_agent_call() -> bool:
+        nonlocal agent_calls, agent_budget_warned
+        if agent_calls >= settings.agent_max_calls:
+            if not agent_budget_warned:
+                logger.warning("run %s: agent call budget (%s) exhausted; holding",
+                               run_id, settings.agent_max_calls)
+                agent_budget_warned = True
+            return False
+        agent_calls += 1
+        return True
+
     try:
         benchmark_history = await asyncio.to_thread(fetch_daily_history, settings.benchmark_symbol, years=3)
     except asyncio.CancelledError:
@@ -106,6 +122,7 @@ async def run_loop(run_id: int, settings: Settings) -> None:
                     feat,
                     trade_symbol,
                     settings,
+                    request_budget=allow_agent_call,
                 )
                 intent = TradeIntent(
                     action=decision.action,

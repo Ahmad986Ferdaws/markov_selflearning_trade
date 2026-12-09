@@ -36,10 +36,17 @@ async def get_agent_decision(
     feature: RegimeFeature,
     symbol: str,
     settings: Settings,
+    request_budget: Callable[[], bool] | None = None,
 ) -> AgentDecision:
+    """``request_budget``, when given, is asked before EACH provider request (the
+    repair included); False means that request is not made and the answer is HOLD.
+    """
     if not settings.anthropic_api_key:
         logger.warning("No ANTHROPIC_API_KEY; falling back to HOLD")
         return AgentDecision(action="HOLD", percentage=0, reasoning="missing API key")
+    if request_budget is not None and not request_budget():
+        return AgentDecision(action="HOLD", percentage=0,
+                             reasoning="agent call budget exhausted (fail-closed)")
 
     user_payload = {
         "symbol": symbol,
@@ -61,6 +68,9 @@ async def get_agent_decision(
         try:
             return parse_decision(raw)
         except Exception:
+            if request_budget is not None and not request_budget():
+                return AgentDecision(action="HOLD", percentage=0,
+                                     reasoning="agent call budget exhausted before repair (fail-closed)")
             repair = await client.messages.create(
                 model=settings.anthropic_model,
                 max_tokens=256,
