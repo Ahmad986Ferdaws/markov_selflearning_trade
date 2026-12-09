@@ -1,6 +1,9 @@
 """Suite-wide fixtures: every test runs from the repository root, offline.
 
-Two autouse fixtures, both function-scoped:
+Four autouse fixtures, all function-scoped. Two are documented on the
+fixtures themselves: one builds Settings from the code defaults (no .env, no
+exported variables) and one clears the FastAPI dependency overrides a test
+left on the shared app. The other two:
 
 * The pinned snapshots (`data/snapshots/`) and the committed run records
   (`results/`) are addressed by cwd-relative paths in the code under test, so
@@ -47,13 +50,49 @@ from pathlib import Path
 
 import pytest
 
+from app.config import Settings, get_settings
+
 ROOT = Path(__file__).resolve().parent.parent
 OFFLINE = "test opened a network connection"
 
 
 @pytest.fixture(autouse=True)
+def _isolate_settings_from_dot_env_and_environment(monkeypatch):
+    """Build every Settings from the code defaults, not the developer's shell.
+
+    Settings reads `.env` relative to the cwd, and every test runs from the
+    repository root, where the README quick start creates one; exported
+    variables such as FEE_PCT or ALLOW_LEGACY_AGENT_API leak in the same way.
+    Each field's variable is removed and the env file is switched off for the
+    test; get_settings' cache is cleared on both sides. A test that sets a
+    variable itself (monkeypatch.setenv) still wins: its patch runs after this.
+    """
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture(autouse=True)
 def _run_from_repository_root(monkeypatch):
     monkeypatch.chdir(ROOT)
+
+
+@pytest.fixture(autouse=True)
+def _clear_dependency_overrides():
+    """Drop the FastAPI dependency overrides a test left on the shared app.
+
+    Many API tests set `app.dependency_overrides` on the module-level app and
+    never clear it, so a later test would silently get their Settings and
+    in-memory database. app.main is not imported here: a test that never
+    loaded it has nothing to clear.
+    """
+    yield
+    main = sys.modules.get("app.main")
+    if main is not None:
+        main.app.dependency_overrides.clear()
 
 
 @pytest.fixture(autouse=True)
