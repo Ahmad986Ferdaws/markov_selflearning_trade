@@ -401,9 +401,13 @@ def _validate_controls(
             return False
     if not finite(train_frac) or not 0 < train_frac < 1:
         raise ValueError("train_frac must be finite and inside (0, 1)")
-    if isinstance(min_train, bool) or not isinstance(min_train, int) or min_train < 2:
+    def integer(value: object) -> bool:
+        # NumPy integers count (as on the float side); bools of either kind do not
+        return (not isinstance(value, (bool, np.bool_)) and
+                isinstance(value, (int, np.integer)))
+    if not integer(min_train) or min_train < 2:
         raise ValueError("min_train must be an integer >= 2")
-    if not grid_windows or any(isinstance(w, bool) or not isinstance(w, int) or w < 2
+    if not grid_windows or any(not integer(w) or w < 2
                                for w in grid_windows):
         raise ValueError("grid_windows must contain integers >= 2")
     if not grid_k or any(not finite(k) or k < 0 for k in grid_k):
@@ -456,6 +460,9 @@ def evaluate(
     _validate_symbol(symbol)
     # Do not let fixed-width NumPy arithmetic wrap costs during later walks.
     fee_pct, slippage_pct = float(fee_pct), float(slippage_pct)
+    # Python ints from here on, so DailyReport.chosen_window serialises to JSON
+    min_train = int(min_train)
+    grid_windows = tuple(int(w) for w in grid_windows)
     closes = _validated_closes(history)
     returns = closes.pct_change(fill_method=None).iloc[1:]
     if not np.isfinite(returns).all():
@@ -472,6 +479,12 @@ def evaluate(
         )
     if split >= n - 1:
         raise ValueError(f"Test region empty: split={split} >= n-1={n - 1}. Lower train_frac.")
+    # A window longer than the history can never label a day (and 2**63 overflows
+    # pandas rolling), so it is skipped; only a grid with no usable window is refused.
+    usable_windows = tuple(w for w in grid_windows if w <= n)
+    if not usable_windows:
+        raise ValueError(f"every grid window is longer than the {n} returns in the history "
+                         f"(shortest: {min(grid_windows)})")
     warnings: list[str] = []
 
     # --- 1. select (window, k) on TRAIN only ---
@@ -484,7 +497,7 @@ def evaluate(
     # asset is effectively single-regime at these thresholds — an honest finding —
     # and we fall back to the least-collapsed config with a loud warning.
     candidates = []
-    for w in grid_windows:
+    for w in usable_windows:
         for k in grid_k:
             states = causal_states(returns, w, k)
             # split-1 so the last predicted target (states[t+1]) stays strictly
