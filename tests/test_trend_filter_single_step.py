@@ -16,6 +16,7 @@ velocity). This file pins it on numbers small enough to check on paper:
     z       = 3 / sqrt(26/3)
     K       = P_prior H / S      = [20/3, 5/2] / (26/3)
     x_post  = x_prior + K e
+    P_post  = P_prior - K K' S   = [[20/13, 15/26], [15/26, 81/104]]
     NIS     = e^2 / S            = 9 / (26/3)
     loglik  = log N(8; mean 5, variance 26/3)
 
@@ -76,6 +77,18 @@ def test_the_gain_and_the_posterior_state_match_the_hand_computation():
     assert rec.gain == pytest.approx(GAIN, rel=EXACT)
     assert rec.x_post == pytest.approx(X_PRIOR + GAIN * 3.0, rel=EXACT)
     assert t.x == pytest.approx(X_PRIOR + GAIN * 3.0, rel=EXACT)
+
+
+def test_the_posterior_covariance_matches_the_hand_computation():
+    t = _filter()
+    rec = t.step(8.0, dt=2.0)
+    p_post = np.array([[20.0 / 13.0, 15.0 / 26.0], [15.0 / 26.0, 81.0 / 104.0]])
+
+    assert GAIN == pytest.approx([10.0 / 13.0, 15.0 / 52.0], rel=EXACT)
+    # the Joseph update reduces to the standard form P_prior - K K' S
+    assert p_post == pytest.approx(P_PRIOR - np.outer(GAIN, GAIN) * S, rel=EXACT)
+    assert rec.P_post == pytest.approx(p_post, rel=EXACT)
+    assert t.P == pytest.approx(p_post, rel=EXACT)
 
 
 def test_the_log_likelihood_is_the_gaussian_predictive_density_of_the_observation():
