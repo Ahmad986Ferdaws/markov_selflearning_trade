@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pytest
 
 from kalman.data import synthetic_pair
@@ -81,3 +82,29 @@ def test_result_drops_test_returns_and_is_json_serialisable(results, kind):
     back = json.loads(json.dumps(res, default=float))
     assert [list(f["train"]) for f in back["folds"]] == [list(t) for t, _, _ in _layout(res)]
     assert set(back["aggregate"]) == set(VARIANTS)
+
+
+def test_validation_picks_differ_by_fold_and_variant_and_gating_is_per_variant(results):
+    res = results["expanding"]
+    by_variant = res["by_variant"]
+    grid = WalkForwardConfig().entry_exit_grid
+
+    def picks(v):
+        return [(m["chosen_entry_z"], m["chosen_exit_z"]) for m in by_variant[v]]
+
+    assert picks("static_ols") == [(1.5, 0.5), (2.0, 0.5), (2.5, 1.0)]
+    assert picks("rolling_ols") == [(2.0, 0.5), (2.5, 1.0), (2.5, 1.0)]
+    assert [m["gated_bars"] for m in by_variant["static_ols"]] == [52, 44, 13]
+    # cash is never health-gated, never trades and never searches the grid
+    for m in by_variant["cash"]:
+        assert m["gated_bars"] == 0 and m["trades"] == 0
+        assert (m["chosen_entry_z"], m["chosen_exit_z"]) == grid[0]
+
+
+def test_total_test_return_compounds_the_fold_returns(results):
+    res = results["expanding"]
+    for v in VARIANTS:
+        compounded = np.prod([1 + m["total_return"] for m in res["by_variant"][v]]) - 1
+        assert res["aggregate"][v]["total_test_return"] == pytest.approx(compounded)
+    assert res["aggregate"]["static_ols"]["total_test_return"] == \
+        pytest.approx(-0.012938800031777942)
