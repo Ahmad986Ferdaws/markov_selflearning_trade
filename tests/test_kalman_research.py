@@ -136,7 +136,11 @@ def test_calibration_training_only_and_surface():
     y = np.log(pair.p1["Close"].to_numpy(float))
     x = np.log(pair.p2["Close"].to_numpy(float))
     qb, qa, r, surface = calibrate(y[:300], x[:300])
-    assert qb > 0 and qa > 0 and r > 0
+    assert (qb, qa, r) == (1e-7, 1e-8, 1e-5)
+    assert sorted(set(surface.q_beta)) == [1e-7, 1e-6, 1e-5, 1e-4]
+    assert sorted(set(surface.r)) == [1e-5, 1e-4, 1e-3, 1e-2]
+    top = surface.loc[surface.loglik.idxmax()]
+    assert (top.q_beta, top.r) == (qb, r)              # the chosen point holds the max
     assert {"q_beta", "r", "loglik"} <= set(surface.columns)
     assert len(surface) == 16                          # full 4x4 surface reported
     # mutating data AFTER a fold's training window cannot change that fold's
