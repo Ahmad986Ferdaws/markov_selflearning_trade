@@ -279,7 +279,7 @@ def perf_metrics(led: pd.DataFrame, bars_per_year: int = BARS_PER_YEAR) -> dict:
     n = len(eq)
     if n < 3 or eq[0] <= 0:
         return {"n": n}
-    years = n / bars_per_year
+    years = (n - 1) / bars_per_year   # n marks span n-1 return intervals
     cagr = (eq[-1] / eq[0]) ** (1 / years) - 1 if years > 0 and eq[-1] > 0 else np.nan
     vol = float(np.std(rets, ddof=1)) * math.sqrt(bars_per_year)
     sharpe = float(np.mean(rets) / np.std(rets, ddof=1) * math.sqrt(bars_per_year)) \
