@@ -106,6 +106,11 @@ def _label_series(
         labels = [label_state(m, s, k) for m, s in zip(rolling, roll_std)]
         states = pd.Series(labels, index=returns.index, dtype=object)
     else:
+        # NaN fails every mask (those days silently drop out) and an inverted
+        # pair lets the bear mask overwrite bull and leaves no sideways day
+        if not (np.isfinite(bull_thresh) and np.isfinite(bear_thresh) and bear_thresh < bull_thresh):
+            raise ValueError("absolute mode needs finite thresholds with bear_thresh < bull_thresh, "
+                             f"got bull={bull_thresh!r}, bear={bear_thresh!r}")
         states = pd.Series(index=returns.index, dtype=object)
         states[rolling >= bull_thresh] = "bull"
         states[rolling <= bear_thresh] = "bear"
