@@ -59,7 +59,8 @@ class Settings(BaseSettings):
     # normally collapses a full window to <10 unique calls; if an asset's
     # distribution defeats the bucketing, we fail CLOSED (hold) rather than fan
     # out unbounded network calls on the user's key.
-    agent_max_calls: int = 64
+    # ge=0: a negative ceiling used to load and silently mean zero.
+    agent_max_calls: int = Field(default=64, ge=0)
     # Replay-only mode: serve ONLY the persisted response cache, never call a
     # live provider. This is what any public-facing surface must use.
     agent_cache_only: bool = False
