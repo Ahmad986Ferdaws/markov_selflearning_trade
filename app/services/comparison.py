@@ -234,7 +234,7 @@ def _simulate_strategy(
         else 0.0
     )
     if len(eq):
-        roll_max = eq.cummax()
+        roll_max = eq.cummax().clip(lower=starting_cash)   # capital at inception is a peak too
         dd_series = ((eq - roll_max) / roll_max).replace([np.inf, -np.inf], np.nan).dropna()
         dd = float(dd_series.min()) if len(dd_series) else 0.0
     else:
