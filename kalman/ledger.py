@@ -189,6 +189,10 @@ def run_ledger(index: pd.DatetimeIndex,
         if name.startswith("open"):
             if np.isinf(raw).any():
                 raise ValueError(f"{name} contains infinite fill prices")
+        elif name == "betas":
+            # hedge ratios, not closes: zero or negative is fine, non-finite is not
+            if not np.isfinite(raw).all():
+                raise ValueError("betas must be finite")
         elif not np.isfinite(raw).all() or (name.startswith("close") and (raw <= 0).any()):
             raise ValueError(f"{name} cannot support finite positive close accounting")
     if any(not isinstance(d.target, Position) for d in decisions):

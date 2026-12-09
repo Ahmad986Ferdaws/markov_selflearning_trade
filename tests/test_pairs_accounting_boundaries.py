@@ -39,7 +39,8 @@ def test_invalid_ledger_configuration(kwargs, message):
 @pytest.mark.parametrize('kind, message', [
     ('nan-close', 'close1 cannot support finite positive close accounting'),
     ('zero-close', 'close1 cannot support finite positive close accounting'),
-    ('bad-beta', 'betas cannot support'), ('empty', 'no bars to account')])
+    ('bad-beta', 'betas must be finite'), ('inf-beta', 'betas must be finite'),
+    ('empty', 'no bars to account')])
 def test_undefined_accounting_rejected(kind, message):
     idx = pd.date_range('2020-01-01', periods=3)
     prices = np.full(3, 100.)
@@ -47,6 +48,7 @@ def test_undefined_accounting_rejected(kind, message):
     if kind == 'nan-close': c[1] = np.nan
     if kind == 'zero-close': c[1] = 0
     if kind == 'bad-beta': b[0] = np.nan
+    if kind == 'inf-beta': b[2] = -np.inf
     if kind == 'empty': idx = idx[:0]; prices = prices[:0]; c = c[:0]; b = b[:0]
     decisions = [Decision(t, Position.LONG_RESIDUAL, 'test') for t in range(len(idx))]
     with pytest.raises(ValueError, match=message):
