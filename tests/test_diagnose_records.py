@@ -278,3 +278,21 @@ def test_main_refusal_names_the_file(tmp_path, capsys):
         main([str(summary)])
     err = capsys.readouterr().err
     assert str(summary) in err and "no 'accuracy' block" in err
+
+
+# --- rates, not just finite numbers ------------------------------------------------
+@pytest.mark.parametrize("key, value", [
+    ("hit_rate", 7.5),
+    ("persistence_hit_rate", -3.0),
+    ("balanced_accuracy", 1.0000001),
+])
+def test_an_accuracy_rate_outside_zero_to_one_is_refused_not_narrated(key, value):
+    rec = _record(0.9, 0.9, 0.8, 0.8)
+    rec["accuracy"][key] = value
+    with pytest.raises(NotARunRecord, match=r"must be a rate in \[0, 1\]"):
+        format_diagnosis(rec)
+
+
+@pytest.mark.parametrize("value", [0.0, 1.0])
+def test_accuracy_rates_at_either_end_of_zero_to_one_are_accepted(value):
+    assert as_run_record(_record(value, value, value, value))["accuracy"]["hit_rate"] == value
