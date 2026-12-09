@@ -119,3 +119,46 @@ def test_random_walk_residual_has_a_long_or_infinite_half_life_and_the_note():
     for d in (d_inf, d_long):
         assert _HL_NOTE in d.verdict and _UNREMARKABLE not in d.verdict
         _assert_notes_match_fields(d)
+
+
+@pytest.mark.parametrize(("p_value", "flagged"), [(0.05, False), (0.0501, True)])
+def test_engle_granger_note_cuts_strictly_above_five_percent(monkeypatch, p_value, flagged):
+    monkeypatch.setattr("kalman.pairs.coint", lambda c1, c2: (-1.0, p_value, None))
+    pair, _ = synthetic_pair(n=400, seed=10)     # the unremarkable pair above
+    d = qualify_pair(pair, train_end=200, min_overlap=100)
+    assert d.eg_pvalue == p_value
+    if flagged:
+        assert d.verdict == "Engle-Granger p=0.05: no cointegration evidence at 5%"
+    else:
+        assert "no cointegration evidence" not in d.verdict
+        assert d.verdict == _UNREMARKABLE
+    _assert_notes_match_fields(d)
+
+
+def _ar1_residual_pair(seed: int, phi: float, n: int = 400):
+    """p1 = 1.5 p2 + 100 + u with u an AR(1) residual of coefficient phi."""
+    rng = np.random.default_rng(seed)
+    p2 = 50.0 * np.exp(np.cumsum(rng.normal(0.0, 0.01, n)))
+    eps = rng.normal(0.0, 1.0, n)
+    u = np.zeros(n)
+    for t in range(1, n):
+        u[t] = phi * u[t - 1] + eps[t]
+    return _hand_pair(1.5 * p2 + 100.0 + u, p2)
+
+
+def test_half_life_note_cuts_at_a_quarter_of_the_window_from_both_sides():
+    n = 400
+    # half-life between n/4 and n/3: the note is earned
+    above = qualify_pair(_ar1_residual_pair(seed=47, phi=0.5 ** (1 / 160)), train_end=n,
+                         min_overlap=100, use_log=False)
+    assert above.n_train == n
+    assert n / 4 < above.half_life_days < n / 3            # precondition (~118.3)
+    assert _HL_NOTE in above.verdict
+    # half-life between n/5 and n/4: no note
+    below = qualify_pair(_ar1_residual_pair(seed=7, phi=0.5 ** (1 / 115)), train_end=n,
+                         min_overlap=100, use_log=False)
+    assert below.n_train == n
+    assert n / 5 < below.half_life_days < n / 4            # precondition (~85.6)
+    assert _HL_NOTE not in below.verdict
+    for d in (above, below):
+        _assert_notes_match_fields(d)
