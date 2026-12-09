@@ -94,7 +94,7 @@ def _metrics(name: str) -> StrategyMetrics:
 
 def _report(periods_per_year: float) -> ComparisonReport:
     return ComparisonReport(baseline=_metrics("baseline"), agent=_metrics("agent"),
-                            headline_agent_minus_baseline=0.0, snapshot_count=0,
+                            headline_agent_minus_baseline=0.0, snapshot_count=2,
                             sharpe_periods_per_year=periods_per_year)
 
 
