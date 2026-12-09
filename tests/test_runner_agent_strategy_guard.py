@@ -63,7 +63,8 @@ def factory(monkeypatch):
 def agent_calls(monkeypatch):
     calls: list[str] = []
 
-    async def recorder(_metrics, _feature, symbol, _settings):
+    # **_kwargs: the runner may pass keyword options (e.g. a per-run call budget).
+    async def recorder(_metrics, _feature, symbol, _settings, **_kwargs):
         calls.append(symbol)
         return AgentDecision(action="BUY", percentage=5.0)
 
