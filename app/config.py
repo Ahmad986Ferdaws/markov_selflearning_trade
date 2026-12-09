@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     fee_pct: float = Field(default=0.3, ge=0, lt=100, allow_inf_nan=False)
     slippage_pct: float = Field(default=0.5, ge=0, lt=100, allow_inf_nan=False)
 
-    anthropic_api_key: str = ""
+    anthropic_api_key: str = Field(default="", repr=False)
     anthropic_model: str = "claude-sonnet-4-20250514"
 
     # Phase C — LLM agent policy (provider switch). Default "none" so evaluate-cli
