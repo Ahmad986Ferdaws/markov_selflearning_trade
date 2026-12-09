@@ -9,8 +9,9 @@ Usage:
   evaluate-cli --symbol SPY --years 20    # another pinned snapshot (data/snapshots/SPY_20y.pkl)
   evaluate-cli --help
 
-Only --refresh touches the network: any (symbol, years) that is not already
-pinned under data/snapshots/ is refused otherwise.
+Only --refresh fetches market data: any (symbol, years) that is not already
+pinned under data/snapshots/ is refused otherwise. A live --provider run (not
+--cache-only) also calls the model, starting with a health-check completion.
 
 The provider can also be set once via LLM_PROVIDER in .env. The agent's responses
 are cached to data/agent_cache/, so a re-run is free and reproducible.
@@ -46,8 +47,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cache-only", action="store_true",
                    help="replay the agent from its on-disk response cache; never make a live call")
     p.add_argument("--refresh", action="store_true",
-                   help="pull data from yfinance and (re-)pin the snapshot; the ONLY way "
-                        "this command touches the network")
+                   help="pull data from yfinance and (re-)pin the snapshot; the only way "
+                        "this command fetches data (a live --provider run also calls the model)")
     p.add_argument("--symbol", help="ticker to evaluate (default: REGIME_SYMBOL from .env); "
                                     "must already be pinned under data/snapshots unless --refresh")
     p.add_argument("--years", type=int, default=3,

@@ -148,7 +148,7 @@ evaluate-cli --provider ollama              # free, local (Qwen on Ollama)
 evaluate-cli --provider anthropic           # hosted; needs ANTHROPIC_API_KEY in .env
 evaluate-cli --provider ollama --cache-only # replay recorded decisions; zero live calls
 evaluate-cli --symbol SPY --years 20        # any other pinned snapshot (data/snapshots/)
-evaluate-cli --help                         # only --refresh ever touches the network
+evaluate-cli --help                         # data: only --refresh fetches; a live --provider run also calls the model
 ```
 
 ## Documentation
