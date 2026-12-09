@@ -38,9 +38,10 @@ class Settings(BaseSettings):
     eval_grid_windows: str = "10,20,30"
     eval_grid_k: str = "0.2,0.35,0.5,0.75"
 
-    starting_cash: float = 1000.0
-    max_allocation_pct: float = 20.0
-    liquidity_floor_usd: float = 50_000.0
+    # NaN compares False against every intent, so the guard would never fire
+    starting_cash: float = Field(default=1000.0, gt=0, allow_inf_nan=False)
+    max_allocation_pct: float = Field(default=20.0, gt=0, le=100, allow_inf_nan=False)
+    liquidity_floor_usd: float = Field(default=50_000.0, ge=0, allow_inf_nan=False)
     # percent per fill, bounded like the daily engine's own check: a negative
     # rate would make every simulated fill create money
     fee_pct: float = Field(default=0.3, ge=0, lt=100, allow_inf_nan=False)
