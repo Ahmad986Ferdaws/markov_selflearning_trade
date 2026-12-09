@@ -101,3 +101,11 @@ def test_a_two_step_forecast_is_the_squared_matrix_row():
 def test_a_zero_step_forecast_is_the_current_state_itself():
     p = np.full((3, 3), 1 / 3)
     np.testing.assert_allclose(forecast(p, "sideways", n_steps=0), [0.0, 0.0, 1.0])
+
+
+@pytest.mark.parametrize("n_steps", [-1, 1.5, True])
+def test_a_negative_fractional_or_bool_step_count_is_refused(n_steps):
+    # -1 would invert P and return negative "probabilities"; True would be one step
+    p = np.array([[0.8, 0.1, 0.1], [0.2, 0.7, 0.1], [0.3, 0.3, 0.4]])
+    with pytest.raises(ValueError, match="non-negative integer"):
+        forecast(p, "bull", n_steps)
