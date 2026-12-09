@@ -68,6 +68,12 @@ def signals_static_ols(y: np.ndarray, x: np.ndarray, train_end: int,
 def signals_rolling_ols(y: np.ndarray, x: np.ndarray, window: int = 120,
                         z_window: int = 60) -> tuple[np.ndarray, np.ndarray]:
     n = len(y)
+    # below 3 bars the fit is empty or exactly determined; a window as long as
+    # the series never fits at all and the variant would be silently flat
+    if (isinstance(window, (bool, np.bool_)) or not isinstance(window, (int, np.integer))
+            or not 3 <= window < n):
+        raise ValueError(f"signals_rolling_ols: window must be an int in [3, {n}), "
+                         f"got {window!r}")
     beta = np.full(n, np.nan)
     resid = np.full(n, np.nan)
     for t in range(window, n):
