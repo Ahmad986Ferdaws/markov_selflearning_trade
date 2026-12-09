@@ -2,7 +2,8 @@
 
 Every /runs route raises ApiError (app/api/routes/runs.py): 404 for an
 unknown run id on the four /{run_id} routes, 400 on POST /runs for the
-deferred dexscreener provider and for strategy "agent" without the opt-in.
+deferred dexscreener provider and for strategy "agent" without the opt-in,
+503 on the comparison when the benchmark history cannot be fetched.
 The generated schema listed only 200 and 422. Each route now declares its
 error response with the ErrorResponse model, {"detail": "..."}; nothing about
 the behaviour changes.
@@ -47,9 +48,19 @@ def _json_schema(response: dict) -> dict:
 def test_each_run_id_operation_documents_the_404_error_body(spec, path, method):
     responses = spec["paths"][path][method]["responses"]
 
-    assert set(responses) == {"200", "404", "422"}
+    expected = {"200", "404", "422"}
+    if path == "/runs/{run_id}/comparison":
+        expected.add("503")                     # BenchmarkUnavailableError
+    assert set(responses) == expected
     assert responses["404"]["description"] == "Unknown run id"
     assert _json_schema(responses["404"]) == {"$ref": ERROR_REF}
+
+
+def test_the_comparison_documents_the_503_benchmark_unavailable_body(spec):
+    responses = spec["paths"]["/runs/{run_id}/comparison"]["get"]["responses"]
+
+    assert responses["503"]["description"] == "The benchmark history could not be fetched"
+    assert _json_schema(responses["503"]) == {"$ref": ERROR_REF}
 
 
 def test_creating_a_run_documents_the_400_refusal_body(spec):
