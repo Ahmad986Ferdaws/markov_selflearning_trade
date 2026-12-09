@@ -553,7 +553,8 @@ def format_report(res: dict, pair_name: str) -> str:
 def audit_table(recs: list[StepRecord], decisions: list[Decision],
                 led: pd.DataFrame, start: int = 0) -> pd.DataFrame:
     """Trade-level audit: prior state, innovation, signal, posterior, targets,
-    fills, turnover, costs, realized P&L — one row per bar.
+    fills, turnover, costs, cash and mark-to-market equity — one row per bar
+    (P&L is the equity difference; no realized-P&L column is built).
 
     `start` is the absolute bar index where the ledger's slice begins (the
     same `start` given to `backtest`). Filter records are absolute-indexed
