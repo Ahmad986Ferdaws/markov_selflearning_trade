@@ -78,6 +78,21 @@ def _run_from_repository_root(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _clear_dependency_overrides():
+    """Drop the FastAPI dependency overrides a test left on the shared app.
+
+    Many API tests set `app.dependency_overrides` on the module-level app and
+    never clear it, so a later test would silently get their Settings and
+    in-memory database. app.main is not imported here: a test that never
+    loaded it has nothing to clear.
+    """
+    yield
+    main = sys.modules.get("app.main")
+    if main is not None:
+        main.app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
 def _refuse_network_connections(monkeypatch):
     def refuse(self, address, *args, **kwargs):
         raise AssertionError(f"{OFFLINE}: {address!r}")
