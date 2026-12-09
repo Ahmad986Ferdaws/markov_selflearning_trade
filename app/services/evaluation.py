@@ -559,6 +559,12 @@ def evaluate(
         )
     if len(set(traded)) <= 1:
         warnings.append("Constant-regime test window: comparison not meaningful.")
+    if accuracy.n < 30:
+        warnings.append(
+            f"Only {accuracy.n} held-out test prediction(s) (<30): every accuracy and trading "
+            "number below is a small-sample estimate, and a Sharpe over fewer than two days "
+            "is reported as 0."
+        )
 
     # Gate 7 — all accuracy is stay-day credit. The only days any predictor can
     # beat persistence are the days the regime actually changes; a model whose
