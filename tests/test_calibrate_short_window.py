@@ -53,9 +53,13 @@ def test_calibrate_says_seventy_bars_is_too_short():
     assert "70 bars" in msg and "more than 70 bars" in msg and "60 init + 10 scored" in msg
 
 
-def test_calibrate_rejects_misaligned_inputs_before_gridding():
+def test_calibrate_rejects_misaligned_inputs_before_gridding(monkeypatch):
+    def gridding_started(*args, **kwargs):
+        raise AssertionError("gridding started")
+
+    monkeypatch.setattr("kalman.research.train_loglik", gridding_started)
     y, x = _pair(80)
-    with pytest.raises(ValueError, match="must align"):
+    with pytest.raises(ValueError, match=r"^calibrate: y_train and x_train must align$"):
         calibrate(y, x[:79])
 
 
