@@ -560,6 +560,16 @@ def audit_table(recs: list[StepRecord], decisions: list[Decision],
     while ledger rows and decisions are slice-local; without the offset the
     merge silently produced rows whose filter columns came from the wrong
     bars and whose ledger columns were all NaN (review finding 6)."""
+    # the left-merge below keeps only bars that have a record: a short record
+    # slice silently dropped ledger rows, and a negative start wrapped around
+    if isinstance(start, (bool, np.bool_)) or not isinstance(start, (int, np.integer)):
+        raise ValueError(f"audit_table: start must be an int, got {start!r}")
+    if start < 0 or start + len(led) > len(recs):
+        raise ValueError(f"audit_table: records cover bars [0, {len(recs)}) but the ledger "
+                         f"needs [{start}, {start + len(led)})")
+    if len(decisions) != len(led):
+        raise ValueError(f"audit_table: {len(decisions)} decisions for a {len(led)}-row "
+                         "ledger; pass the decisions backtest returned with it")
     recs = recs[start:start + len(led)]
     rows = []
     for i, rec in enumerate(recs):
