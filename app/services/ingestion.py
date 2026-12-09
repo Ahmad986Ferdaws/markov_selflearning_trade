@@ -50,13 +50,18 @@ class YFinanceProvider(IngestionProvider):
                     logger.warning("yfinance returned a non-finite price for %s: %s", symbol, price)
                     continue
                 vol = getattr(info, "last_volume", None)
+                volume = float(vol) if vol is not None else None
+                if volume is not None and not math.isfinite(volume):
+                    # the price is good; record the volume as unreported
+                    logger.warning("yfinance returned a non-finite volume for %s: %s", symbol, volume)
+                    volume = None
                 snapshots.append(
                     NormalizedSnapshot(
                         symbol=symbol,
                         price=price,
                         # None means "not reported"; a real 0.0 (a halted or
                         # pre-open bar) must survive as 0.0, exactly as for price.
-                        volume=float(vol) if vol is not None else None,
+                        volume=volume,
                         timestamp=now,
                         source="yfinance",
                     )
