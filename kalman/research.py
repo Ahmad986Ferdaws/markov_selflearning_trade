@@ -83,6 +83,13 @@ def signals_ew_ols(y: np.ndarray, x: np.ndarray, lam: float = 0.99,
                    z_window: int = 60) -> tuple[np.ndarray, np.ndarray]:
     """Exponentially weighted recursive least squares (forgetting factor lam).
     The bar-t residual uses the state fitted through t-1 (prediction error)."""
+    # the covariance is divided by lam each bar: 0 divides by zero, > 1 makes
+    # it grow without bound, < 0 flips its sign
+    if (isinstance(lam, (bool, np.bool_))
+            or not isinstance(lam, (int, float, np.integer, np.floating))
+            or not math.isfinite(lam) or not 0 < lam <= 1):
+        raise ValueError(f"signals_ew_ols: lam must be a forgetting factor in (0, 1], "
+                         f"got {lam!r}")
     n = len(y)
     theta = np.zeros(2)
     Pm = np.eye(2) * 1e3
