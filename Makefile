@@ -20,7 +20,7 @@ help:
 
 site:
 	@echo "Serving design/ at http://localhost:$(PORT)  —  open it in a browser, Ctrl-C to stop"
-	@$(PY) -m http.server $(PORT) --directory design
+	@$(PY) -m http.server $(PORT) --bind 127.0.0.1 --directory design
 
 eval:
 	@$(PY) -m app.cli.evaluate
