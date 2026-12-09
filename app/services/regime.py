@@ -143,6 +143,11 @@ def estimate_transition_matrix(states: pd.Series) -> np.ndarray:
 
 def forecast(p: np.ndarray, current_state: StateLabel, n_steps: int = 1) -> np.ndarray:
     """Chapman-Kolmogorov: distribution after n_steps."""
+    # matrix_power inverts P for a negative power (negative "probabilities")
+    # and would take True as one step
+    if not (isinstance(n_steps, (int, np.integer)) and not isinstance(n_steps, (bool, np.bool_))
+            and n_steps >= 0):
+        raise ValueError(f"n_steps must be a non-negative integer, got {n_steps!r}")
     idx = STATE_TO_IDX[current_state]
     v = np.zeros(len(STATE_ORDER))
     v[idx] = 1.0
