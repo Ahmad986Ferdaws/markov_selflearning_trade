@@ -24,7 +24,7 @@
 ## Inputs
 
 The agent is fed:
-- the **truncated** metrics (six core fields — see ingestion), and
+- the **truncated** metrics — `NormalizedSnapshot.truncated_metrics()`: `symbol`, `price`, `volume`, `timestamp` (the six DEX Screener fields of docs/06 were never built), and
 - the **regime feature** from Phase 0 (`state` + `p_next`).
 
 It is **not** fed the raw provider dump (DEX Screener JSON or full yfinance frame)—only truncated fields.
