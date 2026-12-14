@@ -146,6 +146,22 @@ def test_ew_converges_toward_the_true_slope():
     assert abs(beta[-1] - 2.0) < 0.1
 
 
+@pytest.mark.parametrize("t", [10, 150, 299])
+def test_ew_beta_equals_closed_form_regularised_weighted_least_squares(t):
+    # RLS with P0 = 1e3 * I and forgetting factor lam is exactly weighted least
+    # squares with weights lam**(t-1-s) plus a ridge of lam**t * I / 1e3.
+    rng = np.random.default_rng(1)
+    n, lam = 300, 0.97
+    x = 50.0 + np.cumsum(rng.normal(0.0, 1.0, n))
+    y = 1.7 * x + 3.0 + rng.normal(0.0, 0.5, n)
+    _, beta = signals_ew_ols(y, x, lam=lam)
+    H = np.column_stack([x[:t], np.ones(t)])
+    w = lam ** (t - 1 - np.arange(t))
+    lhs = H.T @ (w[:, None] * H) + lam ** t * np.eye(2) / 1e3
+    rhs = H.T @ (w * y[:t])
+    assert beta[t] == pytest.approx(np.linalg.solve(lhs, rhs)[0], rel=1e-9)
+
+
 # --- dispatcher -----------------------------------------------------------------------
 
 
