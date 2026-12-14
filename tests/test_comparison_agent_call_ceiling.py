@@ -23,6 +23,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
+from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -122,15 +123,21 @@ def test_a_ceiling_equal_to_the_snapshot_count_is_not_reported_as_exhausted(repl
     assert _budget_warnings(report) == []
 
 
-@pytest.mark.parametrize("ceiling", [0, -3])
-def test_a_zero_or_negative_ceiling_makes_no_call_at_all(replay, ceiling):
+def test_a_zero_ceiling_makes_no_call_at_all(replay):
     db, calls = replay
-    report = run_comparison(db, 1, _opted_in(agent_max_calls=ceiling))
+    report = run_comparison(db, 1, _opted_in(agent_max_calls=0))
     assert calls == []
     assert _budget_warnings(report) == [
-        f"Agent call budget ({ceiling}) exhausted after 0 live requests; "
+        "Agent call budget (0) exhausted after 0 live requests; "
         "5 agent decisions were HOLD."
     ]
+
+
+def test_a_negative_ceiling_is_refused_before_any_replay():
+    # A negative AGENT_MAX_CALLS used to load and behave like 0; it is now
+    # refused when the settings load (tests/test_settings_agent_max_calls_bounds.py).
+    with pytest.raises(ValidationError, match="agent_max_calls"):
+        _opted_in(agent_max_calls=-3)
 
 
 def test_the_default_fail_closed_path_still_makes_no_call_and_no_budget_warning(replay):
