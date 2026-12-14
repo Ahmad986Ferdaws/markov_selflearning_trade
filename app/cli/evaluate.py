@@ -22,7 +22,12 @@ from typing import NoReturn
 
 from app.config import get_settings
 from app.services.data_cache import load_or_fetch, save_run_record, snapshot_path
-from app.services.evaluation import DEFAULT_POLICIES, evaluate, format_daily_report
+from app.services.evaluation import (
+    DEFAULT_POLICIES,
+    _validate_controls,
+    evaluate,
+    format_daily_report,
+)
 
 
 def _parse_floats(s: str) -> tuple[float, ...]:
@@ -124,6 +129,12 @@ def main(argv: list[str] | None = None) -> None:
         grid_k = _parse_floats(s.eval_grid_k)
     except ValueError as error:
         _fail(f"invalid EVAL_GRID_WINDOWS / EVAL_GRID_K in the environment ({error})")
+    # range checks too, so a bad knob never reaches a fetch, a re-pin or a health ping
+    try:
+        _validate_controls(s.eval_train_frac, grid_windows, grid_k, s.fee_pct, s.slippage_pct, 60)
+    except ValueError as error:
+        _fail("invalid evaluation settings in the environment "
+              f"(EVAL_TRAIN_FRAC / EVAL_GRID_WINDOWS / EVAL_GRID_K): {error}")
 
     # The load can fail in ways the checks above cannot see (an unknown ticker or
     # a dropped connection under --refresh, a truncated pickle); one line, not a
