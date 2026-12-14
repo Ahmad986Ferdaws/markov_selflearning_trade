@@ -264,7 +264,7 @@ def backtest(pair: PairData, z: np.ndarray, beta: np.ndarray,
     decisions: list[Decision] = []
     for t in range(len(zz)):
         zt = None if not np.isfinite(zz[t]) else float(zz[t])
-        bt = float(bb[t]) if np.isfinite(bb[t]) else 0.0
+        bt = float(bb[t])    # NaN/inf fails decide's beta gate -> FLAT
         decisions.append(sm.decide(t, zt, bt, healthy=bool(hh[t])))
     led = run_ledger(idx, o1, o2, c1, c2, decisions, np.nan_to_num(bb), lcfg)
     return (led, decisions) if with_decisions else led
