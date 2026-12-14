@@ -15,7 +15,7 @@ One page, served as-is. Nothing in this folder is built; what is here is what is
 ## Serve it locally
 
 ```bash
-make site            # python -m http.server on design/, http://localhost:8000
+make site            # python -m http.server on design/, localhost only: http://localhost:8000
 PORT=9000 make site  # another port
 ```
 
