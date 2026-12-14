@@ -54,3 +54,21 @@ def test_replayed_report_becomes_latest_without_changing_bytes(tmp_path):
     save_run_record(Report(), tmp_path)
     assert _latest_record(tmp_path) == first
     assert first.read_bytes() == content
+
+
+def test_a_tampered_record_is_refused_and_left_as_it_was(tmp_path):
+    path = save_run_record(Report(), tmp_path)
+    tampered = json.loads(path.read_text())
+    tampered['total_return'] = .9
+    path.write_text(json.dumps(tampered, indent=2, sort_keys=True))
+    content = path.read_bytes()
+    with pytest.raises(ValueError, match='existing content-addressed record differs'):
+        save_run_record(Report(), tmp_path)
+    assert path.read_bytes() == content                     # not overwritten
+    assert json.loads(path.read_text())['total_return'] == .9
+
+
+def test_long_symbol_is_capped_at_80_characters_in_a_new_nested_dir(tmp_path):
+    path = save_run_record(replace(Report(), symbol='A' * 100), tmp_path / 'n' / 'm')
+    assert path.parent == tmp_path / 'n' / 'm'
+    assert path.name.split('_')[0] == 'A' * 80
