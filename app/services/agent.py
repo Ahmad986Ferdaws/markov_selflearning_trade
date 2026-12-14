@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = """You are a paper trading decision engine. Respond with raw JSON only — no markdown, no backticks, no prose.
 Schema: {"action": "BUY"|"SELL"|"HOLD", "percentage": 0-100, "reasoning": "short data-backed note"}
-Use HOLD when uncertain. percentage is fraction of cash (BUY) or position (SELL) to use."""
+Use HOLD when uncertain. percentage is the percent (0-100) of cash (BUY) or of the position (SELL) to use."""
 
 
 def _strip_fences(text: str) -> str:
