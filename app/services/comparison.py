@@ -375,6 +375,17 @@ def _validate_report(report: ComparisonReport) -> list[str]:
 
 
 def format_report(report: ComparisonReport) -> str:
+    if report.snapshot_count == 0:
+        # nothing was replayed: an all-zero table would read as a flat result
+        lines = [
+            "=== Comparison Report (identical snapshots) ===",
+            "Nothing was replayed; no metrics to report.",
+        ]
+        if report.warnings:
+            lines.append("")
+            lines.append("⚠ VALIDATION WARNINGS:")
+            lines.extend(f"  - {w}" for w in report.warnings)
+        return "\n".join(lines)
     b, a = report.baseline, report.agent
     sharpe_label = (
         f"Sharpe (ann@{report.sharpe_periods_per_year:,.0f}/yr)"

@@ -16,7 +16,7 @@ from app.config import Settings
 from app.models.base import Base
 from app.models.entities import Run, Snapshot
 from app.services import comparison as comparison_module
-from app.services.comparison import run_comparison
+from app.services.comparison import format_report, run_comparison
 
 
 @pytest.fixture
@@ -73,3 +73,15 @@ def test_the_two_empty_reports_do_not_share_a_warning_list():
     second = comparison_module._empty_report("two")
     assert (first.warnings, second.warnings) == (["one"], ["two"])
     assert first.warnings is not second.warnings
+
+
+def test_the_printed_report_of_a_run_without_snapshots_shows_the_warning_not_a_zero_table(db):
+    db.add(Run(id=1, watchlist="BTC-USD", trade_symbol="BTC-USD", cash=1000.0, status="stopped"))
+    db.commit()
+
+    text = format_report(run_comparison(db, 1, Settings(anthropic_api_key="")))
+
+    assert "No snapshots for run; nothing to compare." in text
+    assert "Nothing was replayed" in text
+    assert "Total return" not in text
+    assert "Headline" not in text
