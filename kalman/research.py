@@ -247,7 +247,24 @@ def backtest(pair: PairData, z: np.ndarray, beta: np.ndarray,
     """Run one signal stream through the shared state machine + ledger.
     Returns the ledger DataFrame; with `with_decisions=True` returns
     (ledger, decisions) so `audit_table` can be built correctly."""
-    end = len(pair) if end is None else end
+    n = len(pair)
+    end = n if end is None else end
+    # a negative start would wrap to the LAST bars (and lengthen the warm-up via
+    # _seen); an end past the pair would silently truncate the slice
+    for name, v in (("start", start), ("end", end)):
+        if isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer)):
+            raise ValueError(f"backtest: {name} must be an int, got {v!r}")
+    if start < 0:
+        raise ValueError(f"backtest: start must be >= 0, got {start}")
+    if end > n:
+        raise ValueError(f"backtest: end must be <= len(pair) = {n}, got {end}")
+    if start >= end:
+        raise ValueError(f"backtest: start must be < end, got start={start}, end={end}")
+    arrays = [("z", z), ("beta", beta)] + ([] if healthy is None else [("healthy", healthy)])
+    for name, arr in arrays:
+        if len(arr) != n:
+            raise ValueError(f"backtest: {name} has {len(arr)} bars but the pair has {n}; "
+                             "signal arrays must be full-length and bar-aligned")
     sl = slice(start, end)
     idx = pair.index[sl]
     o1 = pair.p1["Open"].to_numpy(float)[sl]
