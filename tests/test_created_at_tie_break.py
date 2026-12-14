@@ -73,7 +73,7 @@ def test_trades_of_one_second_are_listed_in_id_order(api):
 
     assert resp.status_code == 200
     rows = resp.json()
-    assert {row["created_at"] for row in rows} == {"2026-01-05T12:00:00"}
+    assert {row["created_at"] for row in rows} == {"2026-01-05T12:00:00+00:00"}
     assert [row["id"] for row in rows] == [1, 2, 3]
 
 

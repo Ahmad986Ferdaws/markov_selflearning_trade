@@ -14,7 +14,7 @@ cannot tie the two rows.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -77,8 +77,8 @@ def test_trades_listing_mirrors_fields_orders_by_created_at_and_keeps_the_guard_
     rows = resp.json()
     assert len(rows) == 2
     assert [r["id"] for r in rows] == [2, 1]                # by created_at, not by id
-    assert rows[0]["created_at"] == "2024-01-01T00:00:01"
-    assert rows[1]["created_at"] == "2024-01-01T00:00:02"
+    assert rows[0]["created_at"] == "2024-01-01T00:00:01+00:00"
+    assert rows[1]["created_at"] == "2024-01-01T00:00:02+00:00"
     assert set(rows[0]) == set(TradeRecordResponse.model_fields)
 
     buy_row, guard_row = rows
@@ -97,3 +97,19 @@ def test_trades_listing_mirrors_fields_orders_by_created_at_and_keeps_the_guard_
     assert guard_row["execution_price"] == 100.0
     assert guard_row["guard_note"] == "reject SELL: no position (no shorts in v1)"
     assert api.db.query(Trade).count() == 2                 # nothing else was written
+
+
+def test_trades_listing_passes_an_aware_created_at_through_unchanged(api):
+    created = api.client.post("/runs", json={"strategy": "baseline",
+                                             "ingestion_provider": "yfinance",
+                                             "watchlist": ["BTC-USD"]}).json()
+    run = api.db.get(Run, created["id"])
+    trade = apply_trade(api.db, run, _intent("BUY", 10.0), 100.0, Settings())
+    # Flushed, not committed: the identity map keeps the aware value that a
+    # timezone-aware backend (Postgres) would return; SQLite would drop it.
+    trade.created_at = datetime(2024, 1, 1, 0, 0, 3, tzinfo=timezone(timedelta(hours=2)))
+    api.db.flush()
+
+    rows = api.client.get(f"/runs/{created['id']}/trades").json()
+
+    assert [r["created_at"] for r in rows] == ["2024-01-01T00:00:03+02:00"]
