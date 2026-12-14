@@ -14,13 +14,14 @@ Costs — charged on actually TRADED notional per leg, never on signal flips:
     commission_bps + half_spread_bps + slippage_bps  per side,
     borrow_bps_pa on short-leg notional per bar (annual rate / bars_per_year —
     exact for daily bars; set bars_per_year for other frequencies),
-    financing on negative cash (rate_bps_pa) per bar.
+    financing on negative cash (financing_bps_pa) per bar.
 
 Sizing (log-price model default): the signal implies dollar exposures
     L1 = sign * gross/(1+abs(beta)),  L2 = -beta * L1
 translated to SHARES at the fill price. Gross normalization documented:
-|L1| + |L2| = gross_target. For the level model, beta is a share ratio and is
-translated directly to shares (s2 = -beta * s1).
+|L1| + |L2| = min(gross_target, max_gross) at each fill; between fills the
+marked gross moves with prices. For the level model, beta is a share ratio and
+is translated directly to shares (s2 = -beta * s1).
 
 Hedge-management modes: FREEZE (beta fixed for the trade's life) or REHEDGE
 (re-target when |beta_now - beta_at_entry| > rehedge_threshold). Both charge
@@ -98,7 +99,8 @@ class CostConfig:
 class LedgerConfig:
     capital: float = 100_000.0
     gross_target: float = 100_000.0       # |L1| + |L2| at entry
-    max_gross: float = 200_000.0          # hard cap (2x capital default)
+    max_gross: float = 200_000.0          # caps the target gross at each fill (2x capital default);
+                                          # not re-applied as prices move
     price_model: PriceModel = PriceModel.LOG
     hedge_mode: HedgeMode = HedgeMode.FREEZE
     rehedge_threshold: float = 0.10       # |beta - beta_entry| to re-target
