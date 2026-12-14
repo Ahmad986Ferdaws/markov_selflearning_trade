@@ -261,7 +261,10 @@ def walk_forward_backtest(
     min_train: int = 60,
     mode: str = "zscore",
 ) -> BacktestResult:
-    """Re-estimate P each step using only past data; no lookahead."""
+    """Long/flat on the previous day's causal label (long only in bull); no
+    transition matrix is estimated here. Each step uses the label at t-1, which
+    depends only on returns up to t-1 (no lookahead).
+    """
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
