@@ -31,6 +31,25 @@ def test_a_history_shorter_than_the_window_is_sideways_with_a_uniform_forecast(r
     assert sum(feat.p_next.values()) == pytest.approx(1.0)
 
 
+# --- regime_feature: controls that would otherwise reach the fallback -----------
+@pytest.mark.parametrize("window", [0, 1, True])
+def test_a_window_below_two_is_refused_not_answered_with_the_uniform_fallback(window):
+    with pytest.raises(ValueError, match="regime window must be an integer >= 2"):
+        regime_feature(_closes(400), window=window)
+
+
+@pytest.mark.parametrize("k", [float("nan"), float("inf"), -1.0])
+def test_a_non_finite_or_negative_k_is_refused(k):
+    with pytest.raises(ValueError, match="regime k must be finite and non-negative"):
+        regime_feature(_closes(400), k=k)
+
+
+def test_valid_controls_on_a_short_history_still_take_the_uniform_fallback():
+    feat = regime_feature(_closes(10), window=20, k=0.5)
+    assert feat.state == "sideways"
+    assert all(p == pytest.approx(1 / 3) for p in feat.p_next.values())
+
+
 # --- fetch_daily_history: shaping the download -----------------------------------
 def _patch_download(monkeypatch, frame: pd.DataFrame) -> list[tuple]:
     calls: list[tuple] = []
