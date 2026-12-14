@@ -77,6 +77,23 @@ def test_a_constant_return_series_is_sideways_in_zscore_mode():
     assert set(states.unique()) == {"sideways"}
 
 
+@pytest.mark.parametrize("mode", ["ZSCORE", "bogus", ""])
+def test_an_unknown_mode_is_refused_not_treated_as_absolute(mode):
+    rets = pd.Series(np.random.default_rng(2).normal(0, 0.02, 60),
+                     index=pd.date_range("2024-01-01", periods=60, freq="D"))
+    with pytest.raises(ValueError, match="'zscore' or 'absolute'"):
+        define_states(rets, mode=mode)
+
+
+def test_both_known_modes_still_label():
+    rets = pd.Series(np.random.default_rng(2).normal(0, 0.02, 60),
+                     index=pd.date_range("2024-01-01", periods=60, freq="D"))
+    for mode in ("zscore", "absolute"):
+        states = define_states(rets, mode=mode)
+        assert len(states) == 41
+        assert set(states.unique()) <= set(STATE_ORDER)
+
+
 # --- estimate_transition_matrix / forecast ---------------------------------------
 def test_an_unseen_state_gets_the_documented_uniform_row():
     p = estimate_transition_matrix(pd.Series(["bull", "bull", "bull"]))

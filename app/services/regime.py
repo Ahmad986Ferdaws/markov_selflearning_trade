@@ -94,6 +94,9 @@ def _label_series(
     the whole prefix at every step (a trailing-window label at day t depends
     only on returns up to t, so the prefix and full-series labels agree).
     """
+    if mode not in ("zscore", "absolute"):
+        # the else branch below would silently treat any other string as absolute
+        raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     if mode == "zscore" and (bull_thresh, bear_thresh) != (0.02, -0.02):
         logger.warning(
             "define_states: bull_thresh/bear_thresh (%s/%s) are IGNORED in "
