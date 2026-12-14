@@ -54,3 +54,16 @@ def test_seeded_interval_is_bit_identical_to_the_pre_validation_value():
     lo, hi = sharpe_ci_block_bootstrap(RETS, n_boot=200, block=20, seed=1)
     assert lo == pytest.approx(-1.6029919237879828, abs=0)
     assert hi == pytest.approx(2.008563669204777, abs=0)
+
+
+def test_numpy_int_block_and_n_boot_match_the_plain_int_result():
+    plain = sharpe_ci_block_bootstrap(RETS, block=20, n_boot=50)
+    numpy_ints = sharpe_ci_block_bootstrap(RETS, block=np.int64(20), n_boot=np.int64(50))
+    assert numpy_ints == plain
+
+
+@pytest.mark.parametrize("kw", [dict(block=np.True_), dict(n_boot=np.True_),
+                                dict(block=2.0), dict(n_boot=2.0)])
+def test_numpy_bool_and_float_block_or_n_boot_are_still_rejected(kw):
+    with pytest.raises(ValueError, match="must be an int >= 1"):
+        sharpe_ci_block_bootstrap(RETS, **kw)

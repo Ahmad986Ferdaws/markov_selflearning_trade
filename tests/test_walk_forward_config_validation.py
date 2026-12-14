@@ -14,6 +14,7 @@ re-asserted here so the defaults cannot drift.
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from kalman.research import WalkForwardConfig
@@ -97,3 +98,16 @@ def test_a_validation_or_test_window_too_short_to_score_is_rejected(sizes):
     # average the missing Sharpe as 0.0 and print a full report and verdict
     with pytest.raises(ValueError, match="at least 3 bars"):
         WalkForwardConfig(train=400, **sizes)
+
+
+def test_numpy_int_windows_are_accepted_and_stored_as_plain_int():
+    # StrategyConfig, AdaptiveQ.window and CostConfig.bars_per_year all take
+    # np.int64, so a numpy-built grid must work here too
+    wf = WalkForwardConfig(train=np.int64(1000), validation=np.int64(250), test=np.int64(250))
+    assert (wf.train, wf.validation, wf.test) == (1000, 250, 250)
+    assert all(type(v) is int for v in (wf.train, wf.validation, wf.test))
+
+
+def test_a_numpy_bool_window_is_still_rejected():
+    with pytest.raises(ValueError, match=r"WalkForwardConfig\.train must be an int >= 1"):
+        WalkForwardConfig(train=np.True_)
