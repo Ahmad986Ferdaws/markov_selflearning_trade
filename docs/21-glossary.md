@@ -44,8 +44,10 @@ possible overfit, constant-regime window, agent acting on low-confidence forecas
 all accuracy being stay-day credit. Gates only append; they never change a number.
 
 **Uniform-row fallback.** When a state has never been left, its transition row is set to
-1/3 each. Disclosed in `estimate_transition_matrix`; on every scored day of the published
-studies this branch never fired (per-step self-probability ≥ 0.600). See docs/19.
+1/3 each. Disclosed in `estimate_transition_matrix`; on every scored day of the 28 runs in
+the logic-depth study it never fired (per-step self-probability ≥ 0.600); the one recorded
+firing is docs/16's early-BTC sub-period, where a 2-day bear class met an empty row and cost
+0.167 balanced accuracy. See docs/19.
 
 **Policy.** A function from a `PolicyContext` (today's state, yesterday's position, the
 forecast distribution, the day index) to a target exposure in [0, 1]. Baseline, buy-and-hold,
