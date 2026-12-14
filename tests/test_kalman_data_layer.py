@@ -96,3 +96,19 @@ def test_load_pair_csv_round_trips_a_synthetic_pair(tmp_path):
     assert loaded.index.equals(pair.index)
     np.testing.assert_allclose(loaded.p1["Close"].to_numpy(), pair.p1["Close"].to_numpy())
     np.testing.assert_allclose(loaded.p2["Open"].to_numpy(), pair.p2["Open"].to_numpy())
+
+
+def test_load_pair_csv_names_a_missing_date_column_instead_of_parsing_prices(tmp_path):
+    pair, _ = synthetic_pair(n=300, seed=3)
+    pair.p1.to_csv(tmp_path / "p1.csv", index=False)
+    pair.p2.to_csv(tmp_path / "p2.csv", index=False)
+    with pytest.raises(ValueError, match="no 'Date' column"):
+        load_pair_csv(tmp_path / "p1.csv", tmp_path / "p2.csv")
+
+
+def test_load_pair_csv_still_falls_back_to_a_first_column_named_timestamp(tmp_path):
+    pair, _ = synthetic_pair(n=300, seed=3)
+    pair.p1.rename_axis("timestamp").to_csv(tmp_path / "p1.csv")
+    pair.p2.rename_axis("timestamp").to_csv(tmp_path / "p2.csv")
+    loaded = load_pair_csv(tmp_path / "p1.csv", tmp_path / "p2.csv")
+    assert len(loaded) == 300
