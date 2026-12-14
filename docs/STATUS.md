@@ -40,8 +40,8 @@ Updated at the end of each dev session. New chats: read this file first—skip l
 source .venv/bin/activate   # Python 3.12 venv
 
 # Console scripts (pyproject [project.scripts])
-evaluate-cli                # daily walk-forward evaluation on the pinned snapshot, the headline; --refresh, --provider, --cache-only
-regime-cli                  # Phase 0 regime report on the pinned snapshot; --symbol, --window, --k override .env for one run
+evaluate-cli                # daily walk-forward evaluation on the pinned snapshot, the headline; --refresh, --provider, --cache-only, --symbol, --years
+regime-cli                  # Phase 0 regime report on the pinned snapshot; --symbol, --window, --k, --fee-pct, --slippage-pct, --years override .env for one run
 diagnose-cli [record.json]  # narrate a run record offline: edge vs the persistence bar, policy outcomes, every gate warning
 kalman-cli <demo|pairs|walkforward|trend|replay>   # Kalman pairs research harness (docs/20); SPY/QQQ from the 20y pins
 compare-cli <run_id>        # legacy intraday comparison of a stored run's snapshots
@@ -58,7 +58,7 @@ make test                   # the offline suite
 make lint                   # ruff check app kalman scripts tests (what CI runs)
 make site                   # serve design/ at http://localhost:8000 (PORT=... to change)
 make demo                   # scripts/record_demo.mjs -> media/ (needs Node, Google Chrome, ffmpeg)
-make clean-media            # delete the rendered png/mp4 files in media/ (keeps media/README.md)
+make clean-media            # delete the rendered png/mp4/gif files in media/ (keeps media/README.md)
 
 # Studies and the re-derivation (from the repo root; pinned snapshots, network only if one is missing)
 python scripts/robustness_study.py          # 20 assets x 3y + BTC/SPY halves -> results/robustness/ (docs/16)
