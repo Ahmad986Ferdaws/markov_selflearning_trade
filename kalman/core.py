@@ -177,6 +177,7 @@ class PairFilter:
     @classmethod
     def diffuse(cls, q_beta: float, q_alpha: float, r: float,
                 prior_scale: float = 10.0, adaptive: AdaptiveQ | None = None) -> PairFilter:
+        prior_scale = _positive(prior_scale, "prior_scale")
         return cls(q_beta, q_alpha, r, x0=np.zeros(2),
                    P0=np.diag([prior_scale, prior_scale]), adaptive=adaptive)
 

@@ -92,6 +92,14 @@ def test_the_diffuse_prior_scale_sets_both_diagonal_entries():
     assert f.P.tolist() == [[7.0, 0.0], [0.0, 7.0]]
 
 
+@pytest.mark.parametrize("bad", [0.0, -1.0, float("nan"), True])
+def test_the_diffuse_prior_scale_must_be_a_positive_finite_real(bad):
+    # 0.0 used to give P0 = 0 (a certain prior at the zero state) and -1.0 failed
+    # later as 'covariance lost positive semidefiniteness' without naming it
+    with pytest.raises(ValueError, match="prior_scale"):
+        PairFilter.diffuse(0.5, 0.25, 2.0, prior_scale=bad)
+
+
 def test_a_missing_bar_is_predict_only_and_leaves_the_filter_on_the_prior():
     f = _filter()
     rec = f.step(None, 2.0)
