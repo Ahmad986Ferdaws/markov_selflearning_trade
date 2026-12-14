@@ -70,6 +70,15 @@ def test_predicting_today_again_is_not_a_switch_attempt_even_when_the_regime_mov
     assert (acc.n_switch, acc.switch_recall) == (1, 0.0)
 
 
+def test_switch_recall_is_the_share_of_regime_changes_the_model_called():
+    d = np.array([0.1, 0.8, 0.1])                        # always predicts index 1
+    acc = _accuracy([d] * 4, actual_idx=[1, 0, 1, 2], train_freq=np.array([.4, .3, .3]),
+                    cur_idx=[0, 0, 1, 1])
+    # changes on days 0 (0->1, called) and 3 (1->2, missed); attempts on days 0 and 1
+    assert (acc.n_switch, acc.switch_recall, acc.switch_attempts) == (2, 0.5, 2)
+    assert acc.hit_rate == acc.persistence_hit_rate == 0.5
+
+
 # --- _train_freq: a region with no labels ---------------------------------------
 def test_train_freq_over_an_all_none_region_is_uniform():
     np.testing.assert_allclose(_train_freq([None] * 10, 0, 10), UNIFORM)
