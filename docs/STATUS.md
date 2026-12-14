@@ -75,8 +75,37 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
 
 ## Last session
 
+- **2026-12-08 — one hundred more one-concern pull requests (#691–#790), each closing one of
+  issues #591–#690; opened, not yet merged.** The backlog came from five read-only survey passes on
+  main at 2ce81d0 (legacy API, evaluation and regime, kalman and scripts, docs/site/CI, and a
+  mutation run over the test suite): 140 candidates, 100 kept (three adjacent settings items merged
+  into one). Issue #327 (CSP hash for the site's inline script) is closed by #711. Two items were
+  first skipped by their agents because an existing test pinned the old behaviour (#597, a negative
+  `AGENT_MAX_CALLS`; #616, the Phase 0 cost note on a never-invested run) and were redone with that
+  test updated (#787, #789). Real fixes include `AGENT_CACHE_ONLY` ignored by the legacy agent, no
+  call ceiling on the `POST /runs` agent loop, NaN settings that silently disabled the allocation
+  cap and the liquidity floor, a NaN volume discarding a valid price, a run looping forever on an
+  unimplemented provider, the comparison's max drawdown missing the first fee, a "barely beats
+  persistence" note for a model that loses to it, `REGIME_MODE` ignored by `regime-cli`, a NaN beta
+  traded unhedged in the Kalman backtest, CAGR over n instead of n-1 intervals, and site sections
+  hidden from screen readers until scrolled (`autoAlpha`). About 46 new test files. Client-visible
+  changes: `created_at` in `GET /runs/{id}/trades` ends in `+00:00`; the Phase 0 report's
+  "Return:" is "Annualized return (252 bars/yr):" and it gains a `Labelling:` line; pytest treats
+  warnings as errors; CI gains a `locked` job; `make site` binds 127.0.0.1. Automated review: Codex
+  reviewed all 100; Cursor Bugbot was out of quota for 99 of 100. One finding, real, fixed and
+  answered: #730 refused a whole window grid when only one window was oversized; oversized windows
+  are now skipped and only an all-oversized grid is refused (#742 and #760 were re-merged with
+  it). CI found one more: with warnings as errors (#710), CI's newer statsmodels raised a
+  divide-by-zero warning on the deliberately degenerate identical-legs test, which now expects it.
+  A trial merge of all 100 branches in PR-number order is conflict-free and gives 2381 passing
+  tests with no warnings (also under `-W error`). Merge notes: ten PRs are stacked on another PR and
+  must merge after it (each PR body says so in its first line): #712 after #697, #721 after #712,
+  #742 after #730, #760 after #742, #777 after #766, #778 after #700, #789 after #722, #728 after
+  #701, #774 after #755, and #711 (CSP hash) after #699. Merging in PR-number order satisfies all
+  of them; the changelog PR for this batch merges last. #483–#486, #166, #167 and #169 stay open
+  (decisions and deploy-time items); the Dependabot PRs #487–#489 are untouched.
 - **2026-11-30 → 12-01 — one hundred more one-concern pull requests (#490–#589), each closing
-  one of issues #383–#482; opened, not yet merged.** The third batch (#331–#382) and the older
+  one of issues #383–#482; merged 2026-12-07 (main: 2045 passing tests, 0 warnings).** The third batch (#331–#382) and the older
   review and Dependabot PRs were merged by 2026-11-19 (main: 1291 passing tests). This round's
   backlog came from six read-only survey passes on that tree: 144 candidates, 100 kept, four filed
   as decisions (#483–#486: the Anthropic `temperature` parameter, `regime-cli` on an unpinned
