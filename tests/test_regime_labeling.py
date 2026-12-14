@@ -62,6 +62,36 @@ def test_absolute_mode_uses_the_fixed_thresholds():
     assert "bear" in set(states)
 
 
+def _absolute_mode_returns() -> pd.Series:
+    return pd.Series(np.random.default_rng(3).normal(0, 0.01, 300),
+                     index=pd.date_range("2024-01-01", periods=300, freq="D"))
+
+
+@pytest.mark.parametrize("bull, bear", [
+    (-0.005, 0.005),               # inverted: bear would overwrite bull, no sideways day
+    (math.nan, -0.005),            # NaN fails every mask: days silently dropped
+    (0.005, math.nan),
+    (0.01, 0.01),                  # equal: no sideways band at all
+])
+def test_absolute_mode_refuses_nan_or_inverted_thresholds(bull, bear):
+    with pytest.raises(ValueError, match="finite thresholds with bear_thresh < bull_thresh"):
+        define_states(_absolute_mode_returns(), window=5, mode="absolute",
+                      bull_thresh=bull, bear_thresh=bear)
+
+
+def test_absolute_mode_with_ordered_thresholds_labels_all_three_states():
+    states = define_states(_absolute_mode_returns(), window=5, mode="absolute",
+                           bull_thresh=0.005, bear_thresh=-0.005)
+    assert set(states.unique()) == {"bull", "bear", "sideways"}
+
+
+def test_zscore_mode_still_ignores_a_nan_threshold_with_only_a_warning(caplog):
+    with caplog.at_level("WARNING", logger="app.services.regime"):
+        states = define_states(_absolute_mode_returns(), window=5, bull_thresh=math.nan)
+    assert len(states) == 296
+    assert "IGNORED in zscore mode" in caplog.text
+
+
 def test_zscore_mode_emits_exactly_one_label_per_bar_after_warmup():
     rng = np.random.default_rng(1)
     idx = pd.date_range("2024-01-01", periods=100, freq="D")
