@@ -72,10 +72,11 @@ async def get_agent_decision(
         raw = message.content[0].text
         try:
             return parse_decision(raw)
-        except Exception:
+        except Exception as error:
             if request_budget is not None and not request_budget():
                 return AgentDecision(action="HOLD", percentage=0,
                                      reasoning="agent call budget exhausted before repair (fail-closed)")
+            logger.warning("agent reply did not parse (%s); requesting one repair", error)
             repair = await client.messages.create(
                 model=settings.anthropic_model,
                 max_tokens=256,
@@ -132,10 +133,11 @@ def get_agent_decision_sync(
         raw = message.content[0].text
         try:
             return parse_decision(raw)
-        except Exception:
+        except Exception as error:
             if request_budget is not None and not request_budget():
                 return AgentDecision(action="HOLD", percentage=0,
                                      reasoning="agent call budget exhausted before repair (fail-closed)")
+            logger.warning("agent reply did not parse (%s); requesting one repair", error)
             repair = client.messages.create(
                 model=settings.anthropic_model,
                 max_tokens=256,
