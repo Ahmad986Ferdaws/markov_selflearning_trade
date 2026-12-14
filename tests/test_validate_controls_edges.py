@@ -139,3 +139,14 @@ def test_numpy_integer_controls_give_the_same_report_with_python_int_fields():
     assert type(numpy_report.train_size) is int
     assert json.dumps(dataclasses.asdict(numpy_report)) == json.dumps(
         dataclasses.asdict(python_report))
+
+
+# --- an int too large for a float is refused, not raised as OverflowError --------
+def test_a_train_frac_too_large_for_a_float_is_refused():
+    with pytest.raises(ValueError, match=r"train_frac must be finite and inside \(0, 1\)"):
+        check(train_frac=10**400)
+
+
+def test_a_fee_too_large_for_a_float_is_refused():
+    with pytest.raises(ValueError, match="cost percentages must be finite and nonnegative"):
+        check(fee_pct=10**400)

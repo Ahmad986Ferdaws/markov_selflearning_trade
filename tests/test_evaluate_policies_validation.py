@@ -10,6 +10,8 @@ default path (policies=None -> baseline + buy_hold) is unchanged.
 
 from __future__ import annotations
 
+from fractions import Fraction
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -50,3 +52,9 @@ def test_a_bad_policies_mapping_is_never_a_type_error():
 def test_the_default_policies_still_yield_baseline_and_buy_hold_rows():
     report = evaluate(_trending_history(), policies=None, **GRID)
     assert {p.name for p in report.policies} == {"baseline", "buy_hold"}
+
+
+def test_an_exposure_too_large_for_a_float_is_refused_by_name():
+    # a numbers.Real whose float() overflows: the OverflowError becomes a named ValueError
+    with pytest.raises(ValueError, match="policy 'huge' returned an invalid exposure"):
+        evaluate(_trending_history(), policies={"huge": lambda ctx: Fraction(10**400)}, **GRID)
