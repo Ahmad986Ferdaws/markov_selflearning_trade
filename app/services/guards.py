@@ -95,6 +95,8 @@ def enforce_decision(
 
 def effective_price(price: float, side: str, settings: Settings) -> tuple[float, float]:
     """Return (execution_price, fees_paid_per_unit_basis) with fee + slippage."""
+    if side not in ("BUY", "SELL"):
+        raise ValueError(f"side must be 'BUY' or 'SELL', got {side!r}")
     fee_rate = settings.fee_pct / 100.0
     slip_rate = settings.slippage_pct / 100.0
     if side == "BUY":
