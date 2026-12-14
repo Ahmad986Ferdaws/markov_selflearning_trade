@@ -76,6 +76,8 @@ def test_an_unknown_environment_variable_is_ignored(clean_env):
 
 
 def test_env_file_none_shuts_out_a_local_dot_env_that_the_default_constructor_reads(clean_env, tmp_path):
+    # conftest switches env_file off for the suite; this test is about the shipped default
+    clean_env.setitem(Settings.model_config, "env_file", ".env")
     clean_env.chdir(tmp_path)
     (tmp_path / ".env").write_text("ALLOW_LEGACY_AGENT_API=true\n", encoding="utf-8")
     assert Settings().allow_legacy_agent_api is True          # the default constructor honours .env
