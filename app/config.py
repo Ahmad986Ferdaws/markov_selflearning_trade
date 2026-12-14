@@ -72,8 +72,9 @@ class Settings(BaseSettings):
     # (ALLOW_LEGACY_AGENT_API=true in .env) re-enables them. Opted in, the
     # comparison replay now HAS a ceiling: at most agent_max_calls provider
     # requests per replay (JSON-repair requests included), HOLD past it. It
-    # still has no cache, the ceiling is per replay (each GET starts a new
-    # one), and the POST /runs agent loop is not covered by it.
+    # still has no cache and the ceiling is per replay (each GET starts a new
+    # one). The POST /runs agent loop is capped per run the same way: at most
+    # agent_max_calls provider requests per run, HOLD past it.
     allow_legacy_agent_api: bool = False
 
 
