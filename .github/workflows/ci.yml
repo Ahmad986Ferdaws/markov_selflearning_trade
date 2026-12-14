@@ -20,6 +20,28 @@ defaults:
     shell: bash
 
 jobs:
+  # The test job below runs the newest releases above the pyproject floors. This
+  # one installs the audited set a reproduction uses (requirements.lock), so the
+  # suite also runs on exactly those pins.
+  locked:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the locked set
+        run: |
+          pip install -r requirements.lock
+          pip install -e . --no-deps
+          pip check
+      - name: Lint (pyflakes rules only — unused imports, undefined names)
+        run: ruff check app kalman scripts tests
+      - name: Test suite on the locked set (fully offline)
+        run: python -m pytest -q
+
   test:
     runs-on: ubuntu-latest
     # The suite and the determinism receipt finish in about two minutes; a
