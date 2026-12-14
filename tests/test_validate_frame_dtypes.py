@@ -7,7 +7,6 @@ object-wrapped complex or bool cell is still rejected.
 
 from __future__ import annotations
 
-import time
 from decimal import Decimal
 
 import numpy as np
@@ -63,12 +62,29 @@ def test_integer_and_float_columns_skip_the_scan_and_still_validate():
     assert np.isnan(_validate_frame(df, "nan")["Close"].iloc[1])
 
 
-def test_float64_frame_of_100k_rows_validates_well_under_a_second():
+def test_only_object_column_cells_are_scanned(monkeypatch):
+    calls = []
+    real_iscomplexobj = np.iscomplexobj
+
+    def counting_iscomplexobj(value):
+        calls.append(value)
+        return real_iscomplexobj(value)
+
+    monkeypatch.setattr(np, "iscomplexobj", counting_iscomplexobj)
+
     n = 100_000
-    df = pd.DataFrame({"Open": np.linspace(10.0, 20.0, n), "Close": np.linspace(11.0, 21.0, n)},
-                      index=pd.date_range("2000-01-01", periods=n, freq="h"))
-    t0 = time.perf_counter()
-    out = _validate_frame(df, "big")
-    elapsed = time.perf_counter() - t0
+    floats = pd.DataFrame({"Open": np.linspace(10.0, 20.0, n), "Close": np.linspace(11.0, 21.0, n)},
+                          index=pd.date_range("2000-01-01", periods=n, freq="h"))
+    out = _validate_frame(floats, "big")
     assert len(out) == n and out.dtypes.tolist() == [np.float64, np.float64]
-    assert elapsed < 1.0, f"validation took {elapsed:.3f}s"
+    assert len(calls) == 0
+
+    ints = _frame(Open=np.array([10, 11, 12]), Close=np.array([11, 12, 13]))
+    assert ints["Open"].dtype == np.int64 and ints["Close"].dtype == np.int64
+    _validate_frame(ints, "ints")
+    assert len(calls) == 0
+
+    decimals = _frame(5, Open=np.array([Decimal(str(10 + i)) for i in range(5)], dtype=object))
+    assert decimals["Open"].dtype.kind == "O" and decimals["Close"].dtype == np.float64
+    _validate_frame(decimals, "decimals")
+    assert len(calls) == 5                           # one per cell of the object column only
