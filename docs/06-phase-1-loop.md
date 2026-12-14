@@ -10,7 +10,7 @@ Pluggable provider (config / run body). **Default: `yfinance`.** Optional: `dexs
 
 ### Mode: `yfinance` (default)
 
-- Poll a configured watchlist of liquid symbols at a configurable interval (default **15s**, range 15–30s).
+- Poll a configured watchlist of liquid symbols at a configurable interval (`POLL_INTERVAL_SECONDS`, default **15s**; the value is not range-checked).
 - Map each poll to a normalized `Snapshot`: symbol, `price`, volume if available, timestamp.
 - Regime feature still comes from Phase 0 history on the benchmark symbol (e.g. BTC-USD), not necessarily the traded symbol.
 
@@ -30,7 +30,7 @@ Pluggable provider (config / run body). **Default: `yfinance`.** Optional: `dexs
 
 ## `services/ledger.py`
 
-- Paper account with starting cash (default **$1,000**), positions, and a `fills` table.
+- Paper account with starting cash (default **$1,000**), positions, and a `trades` table (`app/models/entities.py::Trade`, one row per fill or guarded rejection).
 - Apply the **cost model** and **allocation cap** on every fill.
 - Track **realized** and **unrealized** PnL.
 
