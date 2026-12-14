@@ -67,6 +67,8 @@ asyncio_mode = "auto"
 # scope the async tests already assume.
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+# The suite is warning-free: a new warning fails where it is introduced; a test expecting one uses pytest.warns or a filterwarnings mark.
+filterwarnings = ["error"]
 
 [tool.ruff]
 target-version = "py311"
