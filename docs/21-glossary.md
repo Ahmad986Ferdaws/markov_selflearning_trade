@@ -65,6 +65,8 @@ surface must use it.
 
 **Call budget.** `AGENT_MAX_CALLS` (default 64): the hard ceiling on unique billed LLM calls
 per run. When it is exhausted the agent holds its prior position and the report says so.
+evaluate-cli's provider health check, made before the walk unless --cache-only, is one
+further request outside this ceiling.
 
 **Data hash.** `history_hash` of the price series a run used: sha256 over the closes rounded
 to eight decimals, each paired with its date (`app/services/data_cache.py`). Every run record

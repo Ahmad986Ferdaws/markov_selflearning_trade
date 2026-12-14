@@ -66,7 +66,8 @@ class LLMProvider:
         raise NotImplementedError
 
     def health(self) -> bool:
-        """Cheap reachability probe; returns False instead of raising."""
+        """Reachability probe: one real completion request (billed on a hosted
+        provider, not counted against max_unique_calls); returns False instead of raising."""
         try:
             self.complete("Reply with the single JSON object {\"ok\": 1}.", "{}")
             return True
