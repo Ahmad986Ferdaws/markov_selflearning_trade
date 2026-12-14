@@ -64,6 +64,8 @@ def as_run_record(rec) -> dict:
     for key in _REQUIRED_ACCURACY:
         if not _is_finite_number(acc[key]):
             raise NotARunRecord(f"run record accuracy.{key} must be a finite number, got {acc[key]!r}")
+        if not 0.0 <= acc[key] <= 1.0:
+            raise NotARunRecord(f"run record accuracy.{key} must be a rate in [0, 1], got {acc[key]!r}")
     n = acc["n"]
     # a genuine count: JSON int, not a float to truncate, not a bool, not "328"
     if isinstance(n, bool) or not isinstance(n, int):
