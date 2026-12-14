@@ -30,7 +30,9 @@ def test_invalid_costs_rejected(kwargs, message):
     ({'gross_target': np.nan}, 'gross_target must be finite and nonnegative'),
     ({'max_gross': -1}, 'max_gross must be finite and positive'),
     ({'rehedge_threshold': -1}, 'rehedge_threshold must be finite and nonnegative'),
-    ({'price_model': 'log'}, 'price_model and hedge_mode must use their enum values')])
+    ({'price_model': 'log'}, 'price_model and hedge_mode must use their enum values'),
+    ({'costs': {'commission_bps': 1}}, 'costs must be CostConfig'),
+    ({'capital': 10**400}, 'capital must be finite and positive')])
 def test_invalid_ledger_configuration(kwargs, message):
     with pytest.raises(ValueError, match=message):
         LedgerConfig(**kwargs)
@@ -58,20 +60,27 @@ def test_undefined_accounting_rejected(kind, message):
     ('reversed-index', 'timestamps must be unique and chronological'),
     ('int-target', 'decisions must have Position targets'),
     ('str-target', 'decisions must have Position targets'),
-    ('inf-open2', 'open2 contains infinite fill prices')])
+    ('inf-open2', 'open2 contains infinite fill prices'),
+    ('text-open1', 'open1 must be a real one-dimensional array'),
+    ('2d-open1', 'open1 must be a real one-dimensional array'),
+    ('object-close2', 'close2 must be a real one-dimensional array')])
 def test_run_ledger_refuses_malformed_inputs_by_message(kind, message):
     idx = pd.date_range('2020-01-01', periods=3)
     prices = np.full(3, 100.)
     o2 = prices.copy(); b = np.ones(3)
+    o1 = prices; c2 = prices
     target = Position.LONG_RESIDUAL
     if kind == 'long-betas': b = np.ones(4)
     if kind == 'reversed-index': idx = idx[::-1]
     if kind == 'int-target': target = 1
     if kind == 'str-target': target = 'LONG'
     if kind == 'inf-open2': o2[1] = np.inf
+    if kind == 'text-open1': o1 = np.array(['100'] * 3)
+    if kind == '2d-open1': o1 = prices.reshape(3, 1)
+    if kind == 'object-close2': c2 = np.array([100.] * 3, dtype=object)
     decisions = [Decision(t, target, 'test') for t in range(3)]
     with pytest.raises(ValueError, match=message):
-        run_ledger(idx, prices, o2, prices, prices, decisions, b, LedgerConfig())
+        run_ledger(idx, o1, o2, prices, c2, decisions, b, LedgerConfig())
 
 
 @pytest.mark.parametrize('bad_open', [0., -1., np.nan])
