@@ -552,6 +552,15 @@ def evaluate(
             f"{accuracy.persistence_balanced:.1%}. The transition matrix is adding little "
             "beyond regime autocorrelation — high accuracy here is mostly persistence, not skill."
         )
+    # the margin mirrors diagnose-cli's WORSE verdict (app/cli/diagnose.py)
+    if accuracy.n and accuracy.balanced_accuracy < accuracy.persistence_balanced - 0.02:
+        warnings.append(
+            f"Markov model is WORSE than persistence: balanced-acc "
+            f"{accuracy.balanced_accuracy:.1%} vs persistence {accuracy.persistence_balanced:.1%}. "
+            "On the days it departed from 'tomorrow = today' it lost accuracy - a real "
+            "negative result, not noise."
+        )
+
     if train_best_score - accuracy.balanced_accuracy > 0.10:
         warnings.append(
             f"Possible overfit: train balanced-acc {train_best_score:.1%} vs test "
