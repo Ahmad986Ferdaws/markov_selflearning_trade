@@ -44,6 +44,14 @@ The project gets renamed (away from "self-learning" — nothing learns; it's a c
 
 ## 3. Architecture
 
+> **As built:** the daily path that produces every published number is `app/services/evaluation.py`
+> (`_walk_forward` + `_policy_metrics`), not the ledger drawn below. It does not call
+> `ledger.apply_trade` or the risk guards, so there is no 20% allocation cap and no liquidity floor
+> on it. What it enforces is a long/flat exposure in [0, 1] per policy (a policy returning anything
+> else is refused, `evaluation.py` `_walk_forward`) and fee + slippage charged on turnover. The run
+> record (`results/*.json`) stores the config, the data hash and the report, not per-step regime
+> inputs. The legacy ledger guards are described in [03-risk-guards.md](03-risk-guards.md).
+
 Data flow (daily):
 
 ```
@@ -83,6 +91,10 @@ This is a laptop-class project. The ROG appearing with "nothing" is deliberate (
 ---
 
 ## 5. Hard guards & risks
+
+> **As built:** the daily engine does not apply the ledger's 20% allocation cap (or its liquidity
+> floor); it enforces fee + slippage and a long/flat exposure in [0, 1] directly. See the as-built
+> note at the top of section 3.
 
 Guards (unchanged, still non-overridable): allocation cap 20%, mandatory fee+slippage, long/flat only, no negative cash, no shorts. Plus:
 
@@ -131,7 +143,7 @@ Nothing load-bearing is blocked at ⚠️.
 - Fix the tz `as_of` day-boundary join; add a boundary test.
 - Demoable: re-running yields the same headline; cross-engine test passes.
 
-**Phase C — Provider switch + the artifact. ~4–6 hrs.∏**
+**Phase C — Provider switch + the artifact. ~4–6 hrs.**
 
 - `agent.py` → `anthropic | ollama` via env. Dev free on local Qwen; official run on Claude.
 - Replay stored decisions (no live LLM in the comparison).
