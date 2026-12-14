@@ -76,6 +76,9 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
     c1, c2 = c1[mask], c2[mask]
     if len(c1) < 4:   # the smallest sample statsmodels' coint/adfuller accept
         raise ValueError(f"qualify_pair: only {len(c1)} finite training bars; need at least 4")
+    if np.ptp(c2) == 0:
+        raise ValueError("qualify_pair: hedge leg is constant over the training window; "
+                         "the OLS hedge ratio is undefined")
     if use_log:
         c1, c2 = np.log(c1), np.log(c2)
     n = len(c1)
