@@ -22,16 +22,16 @@ A **simulation-only "honest instrument"**: a daily, causal, walk-forward evaluat
 
 **Verified strengths (the real ones):**
 - **One engine, all policies.** Every policy — buy-hold, regime baseline, LLM agent — is the same `callable[[PolicyContext], float]` flowing through one `_walk_forward` + `_policy_metrics`. No duplicated fill math. (`evaluation.py`)
-- **Honesty gates as executable code.** `evaluation.py` emits a loud warning when the model fails to clear persistence by >0.02, when a regime dominates >80%, or when metrics are non-finite. Balanced accuracy is defined so it *refuses* to reward the degenerate "always sideways" model. The harness is built to incriminate itself.
+- **Honesty gates as executable code.** `evaluation.py` emits a loud warning when the model fails to clear persistence by >0.02 or when a regime dominates >80%. It has no non-finite-metric warning: a non-finite daily report is refused when the record is written (`save_run_record` serialises with `allow_nan=False`), and the legacy comparison (`comparison._validate_report`) is the path that warns on non-finite metrics. Balanced accuracy is defined so it *refuses* to reward the degenerate "always sideways" model. The harness is built to incriminate itself.
 - **Sim-only by construction.** There is no order-execution, wallet, or key-handling code to disable — the constraint is structural. Keys come from env only; no secrets in the tree.
 - **The null is verified as a structural identity**, not a noisy estimate: 0 divergences / 5,425 held-out predictions, re-derived by hand.
 
 **Verified weaknesses (severity after my fact-check):**
 - **HIGH — Frontend CDN has no Subresource Integrity.** The 4 GSAP/Lenis/Three scripts load from cdnjs/jsdelivr with no SRI hash and no `crossorigin`. A hijacked CDN response runs arbitrary JS. *(Fixed — see §5.)*
 - **HIGH — `_parse_position` salvage bug.** When JSON parsing fails, it returns the *first* in-range number, which need not be the position; a reply like "in 2024 I'd take 0.7" salvages `0.0`-ish wrong values, and no test covered a stray-number-first reply. *(Fixed — see §5.)*
-- **MEDIUM — No version control + snapshots git-ignored.** There is no `.git`, and `.gitignore` excludes `data/snapshots/`, so a fresh clone has neither the pinned data nor history — reproducibility is local-machine-only today.
-- **MEDIUM — No version lock.** `pyproject.toml` uses `>=` ranges (numpy, pandas, yfinance); the env has already drifted to pandas 3.0.3. True byte-reproducibility needs a lockfile or pinned versions.
-- **MEDIUM — Three services have ~zero test coverage** (ingestion, parts of the API/runner) — acceptable given they're legacy/quarantined, but undocumented as such in the test suite.
+- **MEDIUM — No version control + snapshots git-ignored.** There is no `.git`, and `.gitignore` excludes `data/snapshots/`, so a fresh clone has neither the pinned data nor history — reproducibility is local-machine-only today. *(Since resolved: the repo is in git, and `data/snapshots/` and `results/` are committed; `.gitignore` says so.)*
+- **MEDIUM — No version lock.** `pyproject.toml` uses `>=` ranges (numpy, pandas, yfinance); the env has already drifted to pandas 3.0.3. True byte-reproducibility needs a lockfile or pinned versions. *(Since resolved: `requirements.lock` pins the environment.)*
+- **MEDIUM — Three services have ~zero test coverage** (ingestion, parts of the API/runner) — acceptable given they're legacy/quarantined, but undocumented as such in the test suite. *(Since resolved: `tests/test_ingestion_*.py`, `tests/test_runner_*.py` and `tests/test_runs_api_lifecycle.py` cover them.)*
 - **LOW — `regime.py` mixes labeling, estimation, and I/O** and could be split.
 
 **Correction (why fact-checking mattered):** the review flagged a **CRITICAL** — "every `.pkl` snapshot raises `NotImplementedError` on unpickle, so byte-reproducibility fails outright." **This is false.** All 20 snapshots read cleanly here; the agent asserted "pandas 2.3.3" but the actual environment is **pandas 3.0.3**. The legitimate kernel of truth — pickle is a fragile cross-version format — survives only as a MEDIUM recommendation (prefer Parquet/CSV), not a critical failure.
@@ -63,13 +63,13 @@ All four positioning lenses converged on the same read: **this is a measurement 
 
 ## 6. Prioritized recommendations (by leverage)
 
-1. **`git init` + commit** (it's untracked) — and decide deliberately whether `data/snapshots/` should be committed (needed for the byte-repro claim) or regenerated. *(High leverage, 5 min — your call to run.)*
-2. **Pin versions / add a lockfile** — the env already drifted to pandas 3.0.3; lock it.
+1. **`git init` + commit** (it's untracked) — and decide deliberately whether `data/snapshots/` should be committed (needed for the byte-repro claim) or regenerated. *(High leverage, 5 min — your call to run.)* *(Since resolved: the repo is in git with `data/snapshots/` and `results/` committed.)*
+2. **Pin versions / add a lockfile** — the env already drifted to pandas 3.0.3; lock it. *(Since resolved: `requirements.lock`.)*
 3. **Phase C live run** — the one experiment that adds new information; needs a reachable model (Ollama on the M4, or `ANTHROPIC_API_KEY`).
 4. **Switch snapshots to Parquet/CSV** — kill the pickle-portability risk for good.
-5. **Add a longer / multi-cycle history test** — the only thing that could overturn the null.
+5. **Add a longer / multi-cycle history test** — the only thing that could overturn the null. *(Since resolved: the long-history study, [docs/18](18-long-history.md).)*
 6. **Reframe the docs' "Markov model" → "observed-state Markov chain"** once, with a one-line note vs. HMMs, to pre-empt the obvious critique.
-7. **Test the three uncovered services** or explicitly mark them deprecated in the suite.
+7. **Test the three uncovered services** or explicitly mark them deprecated in the suite. *(Since resolved: ingestion, runner and runs-API tests now exist.)*
 
 ## 7. Bottom line
 
