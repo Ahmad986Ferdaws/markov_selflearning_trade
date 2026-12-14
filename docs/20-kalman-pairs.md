@@ -27,7 +27,8 @@ Velocity crossings are a *feature to test against MA baselines*, not an assumed 
 
 ## Numerical contract
 
-Joseph-form update + symmetrization + PSD guard; no matrix inversions (scalar `S`);
+Joseph-form update + symmetrization + PSD guard; no matrix inversion in the recursion
+(scalar `S`; only the OLS prior inverts a 2×2 `X'X` once);
 `S_t > 0` verified every step; non-finite inputs raise; missing observations are explicit
 predict-only steps; `q_beta` and `q_alpha` are separate (different units — `Q = qI` is not
 assumed). Init modes: diffuse or training-only OLS; both pair with a no-trade warm-up.

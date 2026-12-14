@@ -16,7 +16,9 @@ Two models:
 
 Numerical contract (enforced, not assumed):
   * Joseph-form covariance update, then symmetrization.
-  * No explicit matrix inversion anywhere (S_t is scalar in both models).
+  * No matrix inversion in the filter recursion (S_t is scalar in both models);
+    the only inverse is the one-off 2x2 (X'X)^-1 PairFilter.from_ols uses to
+    scale its training prior.
   * Every S_t is checked > 0; covariances checked symmetric PSD.
   * NaN / inf never propagate silently: a missing observation performs a
     predict-only step and is flagged; a non-finite input raises.
@@ -153,7 +155,7 @@ class AdaptiveQ:
 
 class PairFilter:
     """Dynamic-hedge Kalman filter for one pair. Scalar-observation model, so
-    every 'inversion' is a scalar division — nothing to invert."""
+    every update divides by a scalar."""
 
     def __init__(
         self,
