@@ -20,6 +20,7 @@ import pytest
 import scripts.logic_depth_study as logic_depth
 import scripts.long_history_study as long_history
 import scripts.model_logic_study as model_logic
+import scripts._verify_divergence as verify_divergence
 import scripts.robustness_study as robustness
 
 STUDIES = [
@@ -70,5 +71,42 @@ def test_the_command_line_reaches_the_parser_when_run_as_a_script(study, out_dir
     # main(None) is an in-process call with no arguments (it must not read pytest's own
     # sys.argv), so the script entry point has to hand the real command line over itself.
     source = Path(study.__file__).read_text(encoding="utf-8")
+    entry = source.rsplit('if __name__ == "__main__":', 1)[1]
+    assert "main(sys.argv[1:])" in entry
+
+
+# scripts/_verify_divergence.py reads (and, for a missing snapshot, fetches and pins)
+# 3-year data, so its parser must run before load_or_fetch is ever reached.
+def _refuse_to_load(*args, **kwargs):
+    raise AssertionError("the verifier must not load or fetch a snapshot here")
+
+
+def test_the_verifier_help_prints_and_exits_zero_without_loading_data(monkeypatch, capsys):
+    monkeypatch.setattr(verify_divergence, "load_or_fetch", _refuse_to_load)
+
+    with pytest.raises(SystemExit) as excinfo:
+        verify_divergence.main(["--help"])
+
+    assert excinfo.value.code == 0
+    text = " ".join(capsys.readouterr().out.split())
+    assert text.startswith("usage:")
+    assert "Takes no options." in text
+    assert "reads the 3-year snapshots" in text
+
+
+def test_the_verifier_rejects_an_option_with_exit_two_before_loading_data(monkeypatch, capsys):
+    monkeypatch.setattr(verify_divergence, "load_or_fetch", _refuse_to_load)
+
+    with pytest.raises(SystemExit) as excinfo:
+        verify_divergence.main(["--symbols", "BTC-USD"])
+
+    assert excinfo.value.code == 2
+    captured = capsys.readouterr()
+    assert "unrecognized arguments" in captured.err
+    assert captured.out == ""
+
+
+def test_the_verifier_hands_the_command_line_to_its_parser():
+    source = Path(verify_divergence.__file__).read_text(encoding="utf-8")
     entry = source.rsplit('if __name__ == "__main__":', 1)[1]
     assert "main(sys.argv[1:])" in entry
