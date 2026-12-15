@@ -209,7 +209,8 @@ def regime_feature(
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     # the same rules regime-cli enforces: a window below 2 labels nothing (so the
     # uniform fallback answers), and k=nan / k<0 pin every label to one state
-    if not (isinstance(window, int) and not isinstance(window, bool) and window >= 2):
+    if not (isinstance(window, (int, np.integer)) and not isinstance(window, (bool, np.bool_))
+            and window >= 2):
         raise ValueError(f"regime window must be an integer >= 2, got {window!r}")
     if not (np.isfinite(k) and k >= 0):
         raise ValueError(f"regime k must be finite and non-negative, got {k!r}")
