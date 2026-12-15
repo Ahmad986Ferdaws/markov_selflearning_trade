@@ -346,6 +346,8 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
         agent_leg_off = "the legacy agent API is disabled (fail-closed)"
     elif not settings.anthropic_api_key:
         agent_leg_off = "no ANTHROPIC_API_KEY is set"
+    elif settings.agent_cache_only:
+        agent_leg_off = "AGENT_CACHE_ONLY is set and the legacy agent has no response cache"
     if agent_leg_off:
         report.warnings.append(
             f"Agent leg did not run: {agent_leg_off}, so the agent column is a constant HOLD "
