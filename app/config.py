@@ -45,7 +45,18 @@ class Settings(BaseSettings):
     # percent per fill, bounded like the daily engine's own check: a negative
     # rate would make every simulated fill create money
     fee_pct: float = Field(default=0.3, ge=0, lt=100, allow_inf_nan=False)
-    slippage_pct: float = Field(default=0.5, ge=0, lt=100, allow_inf_nan=False)
+    slippage_pct: float = Field(default=0.5, ge=0, lt=100, allow_inf_nan=False, validate_default=True)
+
+    # The daily engine also bounds the sum: at 100% or more a sell fills at or
+    # below zero and drives cash negative. A field validator on purpose: a
+    # model-level error prints the whole input dict, API key included.
+    @field_validator("slippage_pct")
+    @classmethod
+    def _combined_cost_below_100(cls, value, info):
+        fee_pct = info.data.get("fee_pct")  # absent when FEE_PCT itself was refused
+        if fee_pct is not None and fee_pct + value >= 100:
+            raise ValueError("FEE_PCT + SLIPPAGE_PCT must be below 100 percent")
+        return value
 
     anthropic_api_key: str = Field(default="", repr=False)
     anthropic_model: str = "claude-sonnet-4-20250514"
