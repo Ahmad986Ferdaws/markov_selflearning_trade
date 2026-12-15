@@ -419,8 +419,12 @@ def run_phase0_report(
     if len(bt_cost.returns) < 2:
         # Fewer than two scored steps: walk_forward_backtest returned its
         # all-zero result. Say so, instead of printing Sharpe 0.000 and the
-        # cost NOTE (0.0 >= 0.0) for a backtest that never ran.
-        if len(returns) <= 60:
+        # cost NOTE (0.0 >= 0.0) for a backtest that never ran, or that scored
+        # a single day (one return has no standard deviation to divide by).
+        if len(bt_cost.returns) == 1:
+            lines.append("Backtest: only 1 scored day — a Sharpe and a drawdown need at least 2; "
+                         "use a longer history or a shorter window")
+        elif len(returns) <= 60:
             lines.append(f"Backtest: no scored day — {len(returns)} daily returns; "
                          "the walk-forward needs more than min_train=60")
         else:
