@@ -86,11 +86,15 @@ async def run_loop(run_id: int, settings: Settings) -> None:
             run = db.get(Run, run_id)
             if run is None or run.status != "running":
                 break
+            provider_name = run.ingestion_provider
             try:
-                provider = get_provider(run.ingestion_provider)
+                provider = get_provider(provider_name)
             except ValueError:                  # unknown provider name
                 provider = None
             watchlist = [s.strip() for s in run.watchlist.split(",") if s.strip()]
+            # hand the pooled connection back before awaiting the network: enough
+            # runs parked in poll used to drain the pool and freeze the event loop
+            db.commit()
             try:
                 snaps = None if provider is None else await provider.poll(watchlist)
             except NotImplementedError:         # a stub provider (dexscreener)
@@ -98,12 +102,13 @@ async def run_loop(run_id: int, settings: Settings) -> None:
             if snaps is None:
                 # retrying can never succeed: stop instead of erroring every poll
                 logger.error("run_loop run_id=%s: ingestion provider %r is unavailable; stopping run",
-                             run_id, run.ingestion_provider)
+                             run_id, provider_name)
                 break
             for snap in snaps:
                 persist_snapshot(db, run_id, snap)
             trade_snapshot, trade_symbol, trade_price = _select_trade_snapshot(snaps, run.trade_symbol)
             if trade_price is None:
+                db.close()                      # not held through the sleep either
                 await asyncio.sleep(settings.poll_interval_seconds)
                 continue
 
