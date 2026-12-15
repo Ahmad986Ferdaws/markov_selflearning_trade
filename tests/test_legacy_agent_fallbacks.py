@@ -35,7 +35,7 @@ def _install_fake_anthropic(monkeypatch, replies):
     """Fake `anthropic` whose clients serve `replies` in order: a str becomes
     `.content[0].text`, an exception instance is raised. Returns the log of
     constructed clients and of every create(**kwargs)."""
-    log = SimpleNamespace(constructed=[], calls=[])
+    log = SimpleNamespace(constructed=[], calls=[], max_retries=[])
     script = list(replies)
 
     def create_sync(**kwargs):
@@ -49,13 +49,15 @@ def _install_fake_anthropic(monkeypatch, replies):
         return create_sync(**kwargs)
 
     class FakeAsync:
-        def __init__(self, api_key):
+        def __init__(self, api_key, max_retries=None):
             log.constructed.append(("async", api_key))
+            log.max_retries.append(("async", max_retries))
             self.messages = SimpleNamespace(create=create_async)
 
     class FakeSync:
-        def __init__(self, api_key):
+        def __init__(self, api_key, max_retries=None):
             log.constructed.append(("sync", api_key))
+            log.max_retries.append(("sync", max_retries))
             self.messages = SimpleNamespace(create=create_sync)
 
     monkeypatch.setitem(sys.modules, "anthropic",
@@ -152,3 +154,15 @@ def test_sync_provider_error_holds_with_the_reason_and_logs_an_error(monkeypatch
     errors = [r for r in caplog.records if r.levelno == logging.ERROR]
     assert [r.getMessage() for r in errors] == ["agent sync call failed"]
     assert "RuntimeError: boom" in caplog.text
+
+
+# --- (e) one budget charge is one HTTP attempt: the SDK must not retry -------
+
+async def test_both_clients_are_built_with_sdk_retries_off(monkeypatch):
+    reply = '{"action":"HOLD","percentage":0,"reasoning":"ok"}'
+    log = _install_fake_anthropic(monkeypatch, [reply, reply])
+
+    await agent_service.get_agent_decision(METRICS, FEATURE, "BTC-USD", KEYED)
+    agent_service.get_agent_decision_sync(METRICS, FEATURE, "BTC-USD", KEYED)
+
+    assert log.max_retries == [("async", 0), ("sync", 0)]
