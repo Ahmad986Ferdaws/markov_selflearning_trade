@@ -65,7 +65,7 @@ def provider_requests(monkeypatch, scripted_replies) -> list[dict]:
         return SimpleNamespace(content=[SimpleNamespace(text=text)])
 
     class FakeAnthropic:
-        def __init__(self, api_key):
+        def __init__(self, api_key, max_retries=None):
             self.messages = SimpleNamespace(create=create)
 
     monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=FakeAnthropic))

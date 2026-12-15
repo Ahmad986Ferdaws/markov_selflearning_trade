@@ -54,7 +54,7 @@ def _install_fake_anthropic(monkeypatch):
         return SimpleNamespace(content=[SimpleNamespace(text=BUY_REPLY)])
 
     class FakeAsync:
-        def __init__(self, api_key):
+        def __init__(self, api_key, max_retries=None):
             log.constructed += 1
             self.messages = SimpleNamespace(create=create)
 

@@ -62,7 +62,8 @@ async def get_agent_decision(
     try:
         import anthropic
 
-        client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
+        # one attempt: the budget is charged once per messages.create, so the SDK must not multiply it
+        client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key, max_retries=0)
         message = await client.messages.create(
             model=settings.anthropic_model,
             max_tokens=256,
@@ -123,7 +124,8 @@ def get_agent_decision_sync(
     try:
         import anthropic
 
-        client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        # one attempt: the budget is charged once per messages.create, so the SDK must not multiply it
+        client = anthropic.Anthropic(api_key=settings.anthropic_api_key, max_retries=0)
         message = client.messages.create(
             model=settings.anthropic_model,
             max_tokens=256,

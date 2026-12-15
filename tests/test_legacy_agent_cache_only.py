@@ -44,12 +44,12 @@ def _install_fake_anthropic(monkeypatch, replies):
         return create_sync(**kwargs)
 
     class FakeAsync:
-        def __init__(self, api_key):
+        def __init__(self, api_key, max_retries=None):
             log.constructed.append(("async", api_key))
             self.messages = SimpleNamespace(create=create_async)
 
     class FakeSync:
-        def __init__(self, api_key):
+        def __init__(self, api_key, max_retries=None):
             log.constructed.append(("sync", api_key))
             self.messages = SimpleNamespace(create=create_sync)
 
