@@ -84,10 +84,15 @@ def replay() -> None:
     max_diff = 0.0
     for t in range(len(c1)):
         rec = f2.step(float(c1[t]), float(c2[t]), past_returns=rets[:t])
-        max_diff = max(max_diff, float(np.max(np.abs(rec.x_post - batch[t].x_post))))
-    print(f"[replay] one-at-a-time vs batch max |state diff| = {max_diff:.2e} "
+        # state, covariance AND the signal z; np.max / np.maximum propagate a
+        # NaN, where Python's max(0.0, nan) silently kept 0.0
+        step_diff = np.max([np.max(np.abs(rec.x_post - batch[t].x_post)),
+                            np.max(np.abs(rec.P_post - batch[t].P_post)),
+                            abs(rec.z - batch[t].z)])
+        max_diff = float(np.maximum(max_diff, step_diff))
+    print(f"[replay] one-at-a-time vs batch max |diff| = {max_diff:.2e} "
           f"({'AGREE' if max_diff < 1e-12 else 'DISAGREE'})")
-    if max_diff >= 1e-12:   # a check that is chained with `&&` must fail loudly
+    if not max_diff < 1e-12:   # a check that is chained with `&&` must fail loudly; NaN fails
         raise SystemExit(1)
 
 
