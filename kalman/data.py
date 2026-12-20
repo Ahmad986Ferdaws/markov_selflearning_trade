@@ -141,6 +141,10 @@ def load_pair_csv(path1: str | Path, path2: str | Path,
                 raise ValueError(f"{p}: no 'Date' column, and the first column is the price "
                                  f"column {df.columns[0]!r}; load_pair_csv needs a date column")
             date_col = "Date" if "Date" in df.columns else df.columns[0]
+            if pd.api.types.is_numeric_dtype(df[date_col]):
+                # to_datetime would read numbers as nanoseconds since 1970
+                raise ValueError(f"{p}: date column {date_col!r} is numeric; write dates "
+                                 "as text such as 2020-01-31")
             df[date_col] = pd.to_datetime(df[date_col])
             df = df.set_index(date_col)
         return df
