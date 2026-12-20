@@ -79,6 +79,9 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
     if np.ptp(c2) == 0:
         raise ValueError("qualify_pair: hedge leg is constant over the training window; "
                          "the OLS hedge ratio is undefined")
+    if np.ptp(c1) == 0:
+        raise ValueError("qualify_pair: first leg is constant over the training window; "
+                         "there is no relationship to test")
     if use_log:
         c1, c2 = np.log(c1), np.log(c2)
     n = len(c1)
