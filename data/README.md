@@ -12,6 +12,12 @@ long-history study; the Kalman pairs harness reads the 20-year SPY and QQQ pins 
 The test suite reads only these files, never the network. `tests/test_data_cache_pinning.py`
 monkeypatches `fetch_daily_history` to raise, so a run that reached for yfinance would fail.
 
+Known imperfections. The nine `*-USD_3y` pins each miss the calendar day before their last
+bar: `BTC-USD_3y` has no 2026-06-07, and the other eight have no 2026-06-08. Their last return
+therefore spans two days. The last bar was also pulled while its day was still open:
+`ETH-USD_3y` closes at 1661.11 on 2026-06-09, against 1637.71 for the same date in the later
+`ETH-USD_10y` pin. The pins stay as they are because every published number names their hash.
+
 ## The hash that names a run
 
 `history_hash` is the sha256 of the close series: each date paired with its close rounded to
