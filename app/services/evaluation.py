@@ -507,7 +507,14 @@ def evaluate(
             acc = _accuracy(wf["pred_probs"], wf["actual_idx"], tf)
             if acc.n == 0:
                 continue
-            n_meaningful = int((tf >= 0.10).sum())
+            # tf is a share of LABELLED days; a long window leaves warm-up days of
+            # the region unlabelled, and the 10% floor is over all train days.
+            # Compared in days, not as share-times-share: (22/200) * (200/220) is
+            # 0.0999... in floating point although 22 of 220 days is exactly 10%.
+            # Day counts are whole numbers, so 1e-9 of a day only absorbs rounding.
+            labelled = sum(s in STATE_TO_IDX for s in states[min_train:split])
+            floor_days = 0.10 * (split - min_train) - 1e-9
+            n_meaningful = int((tf * labelled >= floor_days).sum())
             candidates.append(
                 {"w": w, "k": k, "score": acc.balanced_accuracy, "max_share": float(tf.max()),
                  "n_meaningful": n_meaningful}
