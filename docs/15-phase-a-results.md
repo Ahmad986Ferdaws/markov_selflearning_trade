@@ -38,6 +38,7 @@ The project's value is an honest measurement, not a profitable bot. Phase A deli
 - One asset, one ~3-year period (≈ one market cycle). Not a general claim.
 - States come from overlapping rolling windows → consecutive days are highly correlated, which is *why* persistence is so strong.
 - The test window was net down-trending; a different period could flip the baseline-vs-buy-hold ordering. Reproduce across multiple periods before any broader statement.
+- Sharpe is annualised with √252 for every symbol, although BTC-USD trades 365 days a year. On a 365-day basis both figures scale by about 1.20 (−1.87 → −2.25, −1.17 → −1.41); their order does not change, and no number in the table above changes.
 
 ## Next
 - **Phase B:** one fill engine + reproducibility (freeze config, persist decisions).
