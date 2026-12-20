@@ -570,8 +570,9 @@ def evaluate(
         warnings.append(
             f"Markov model is WORSE than persistence: balanced-acc "
             f"{accuracy.balanced_accuracy:.1%} vs persistence {accuracy.persistence_balanced:.1%}. "
-            "On the days it departed from 'tomorrow = today' it lost accuracy - a real "
-            "negative result, not noise."
+            'The "barely beats" note above does not apply: the model scored below the '
+            "persistence bar on balanced accuracy. A few days in a rare class can move this "
+            "figure, so check the counts before reading its size."
         )
 
     if train_best_score - accuracy.balanced_accuracy > 0.10:

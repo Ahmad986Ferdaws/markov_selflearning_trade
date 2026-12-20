@@ -57,7 +57,11 @@ def test_five_points_below_persistence_warns_worse_and_keeps_the_barely_beats_ca
     worse = _hits(rep, WORSE_PREFIX)
     assert len(worse) == 1
     assert "balanced-acc 45.0% vs persistence 50.0%" in worse[0]
-    assert "a real negative result, not noise" in worse[0]
+    assert worse[0].endswith(
+        'The "barely beats" note above does not apply: the model scored below the '
+        "persistence bar on balanced accuracy. A few days in a rare class can move this "
+        "figure, so check the counts before reading its size.")
+    assert "not noise" not in worse[0]
     assert len(_hits(rep, BARELY_PREFIX)) == 1
 
 
