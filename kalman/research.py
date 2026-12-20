@@ -597,10 +597,13 @@ def format_report(res: dict, pair_name: str) -> str:
             lines.append(f"WARNING: {v} innovation z-std is {zs:.2f} (far from 1) — its "
                          "entry thresholds are not on the same scale as the baselines; "
                          "treat cross-variant comparison with suspicion.")
-    ks = res["aggregate"].get("kalman_fixed", {})
+    ks = [res["aggregate"][v].get("mean_test_sharpe", 0)
+          for v in ("kalman_fixed", "kalman_adaptive") if v in res["aggregate"]]
     cash = res["aggregate"].get("cash", {})
     lines.append("")
-    if ks and ks.get("mean_test_sharpe", 0) <= max(0.5, cash.get("mean_test_sharpe", 0)):
+    floor = max(0.5, cash.get("mean_test_sharpe", 0))
+    # `any(s > floor)`, not `not all(s <= floor)`: a NaN Sharpe beats nothing
+    if not any(s > floor for s in ks):
         lines.append("VERDICT: no robust edge after costs in this walk-forward. "
                      "The Kalman machinery is measurably correct; the EDGE is absent "
                      "— which is the honest, expected outcome for a well-known "
