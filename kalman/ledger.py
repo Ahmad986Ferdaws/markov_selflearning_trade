@@ -257,6 +257,9 @@ def run_ledger(index: pd.DatetimeIndex,
         gross = abs(s1 * c1) + abs(s2 * c2)
         if not np.isfinite([cash, equity, gross, costs, turnover]).all():
             raise ValueError(f"non-finite ledger accounting at bar {t}")
+        if equity <= 0:
+            raise ValueError(f"run_ledger: equity is {equity:.2f} at bar {t}: the account is "
+                             "wiped out and returns on a non-positive base are undefined")
         rows.append(LedgerRow(t, index[t], exec_ts, s1, s2, cash, equity,
                               gross, s1 * c1 + s2 * c2, turnover, costs, reason))
 
