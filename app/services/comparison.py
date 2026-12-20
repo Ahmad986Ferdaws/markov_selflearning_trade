@@ -2,8 +2,9 @@
 
 DEPRECATED (legacy intraday path). Superseded by app/services/evaluation.py, which
 is daily, leakage-checked, single-engine, and reproducible. Known issues retained
-here only for the legacy /runs API: it re-implements the fill math (diverges from
-ledger.apply_trade) and calls the LLM live during "replay" (non-reproducible).
+here only for the legacy /runs API: it re-implements the fill math of
+ledger.apply_trade (kept equal by tests/test_comparison_matches_ledger.py) and
+calls the LLM live during "replay" (non-reproducible).
 DO NOT wire the Phase-C agent into this module — use evaluation.py's pluggable
 policies instead. See docs/13-reframed-plan.md and docs/15-phase-a-results.md.
 """
