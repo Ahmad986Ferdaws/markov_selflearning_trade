@@ -616,7 +616,9 @@ def audit_table(recs: list[StepRecord], decisions: list[Decision],
                 led: pd.DataFrame, start: int = 0) -> pd.DataFrame:
     """Trade-level audit: prior state, innovation, signal, posterior, targets,
     fills, turnover, costs, cash and mark-to-market equity — one row per bar
-    (P&L is the equity difference; no realized-P&L column is built).
+    (P&L is the equity difference; no realized-P&L column is built). `obs_ts`
+    is the bar's own timestamp and `exec_ts` the timestamp of that bar's fill
+    (null on a bar with no fill), both as the ledger recorded them.
 
     `start` is the absolute bar index where the ledger's slice begins (the
     same `start` given to `backtest`). Filter records are absolute-indexed
@@ -649,6 +651,6 @@ def audit_table(recs: list[StepRecord], decisions: list[Decision],
             "target": d.target.name if d else None,
         })
     at = pd.DataFrame(rows)
-    led2 = led.reset_index()[["t", "s1", "s2", "cash", "equity", "turnover",
-                              "costs", "fill_reason"]]
+    led2 = led.reset_index()[["t", "obs_ts", "exec_ts", "s1", "s2", "cash", "equity",
+                              "turnover", "costs", "fill_reason"]]
     return at.merge(led2, on="t", how="left")
