@@ -267,6 +267,10 @@ def walk_forward_backtest(
     """
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
+    # each rate can pass its own check while the pair takes the whole position
+    # (or more) on one turn, which sends equity to zero or below; same rule as evaluate()
+    if not np.isfinite(fee_pct + slippage_pct) or fee_pct + slippage_pct >= 100:
+        raise ValueError("combined one-way cost must be below 100 percent")
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
     returns = closes.pct_change().dropna()
     cost_rate = (fee_pct + slippage_pct) / 100.0
