@@ -405,6 +405,8 @@ def run_phase0_report(
         f"=== Phase 0 Regime Report: {symbol} ===",
         (f"Labelling: zscore (k={k})" if mode == "zscore"
          else f"Labelling: absolute (bull>={bull_thresh}, bear<={bear_thresh})"),
+        (f"Window: {window} days  |  Costs in the with-cost run: "
+         f"{fee_pct}% fee + {slippage_pct}% slippage per fill"),
         "",
         "Transition matrix P (rows: from bull, bear, sideways):",
         np.array2string(p, precision=4),
