@@ -608,7 +608,7 @@ def evaluate(
     if accuracy.n < 30:
         warnings.append(
             f"Only {accuracy.n} held-out test prediction(s) (<30): every accuracy and trading "
-            "number below is a small-sample estimate, and a Sharpe over fewer than two days "
+            "number in this report is a small-sample estimate, and a Sharpe over fewer than two days "
             "is reported as 0."
         )
 
