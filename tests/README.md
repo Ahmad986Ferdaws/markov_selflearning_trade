@@ -50,8 +50,10 @@ explicitly. See [`test_web_surface.py`](test_web_surface.py) and
 ```bash
 .venv/bin/python -m pytest -q                               # everything
 .venv/bin/python -m pytest -q tests/test_guards.py          # one file
-.venv/bin/python -m pytest -q -W error::ResourceWarning     # an unclosed file or socket fails the test
 ```
+
+The plain run already fails on any warning, an unclosed file or socket included, because
+`pyproject.toml` sets `filterwarnings = ["error"]`; no `-W` flag is needed.
 
 Run pytest unpiped. In a pipeline such as `pytest | tail` the exit code is `tail`'s, so a
 failing suite looks green, and `set -o pipefail` has not reliably caught it either. If you
