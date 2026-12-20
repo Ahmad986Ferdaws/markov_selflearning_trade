@@ -146,4 +146,6 @@ def test_a_full_cash_buy_cannot_overdraw_by_a_rounding_ulp(db, run):
     assert trade.enforced_action == "BUY" and trade.guard_note is None
     assert run.cash == 0.0
     assert run.cash >= 0
-    assert run.position_qty > 0
+    assert run.position_qty == pytest.approx(21660.72 / exec_price, rel=1e-12)
+    assert trade.quantity == run.position_qty
+    assert trade.execution_price == pytest.approx(exec_price)
