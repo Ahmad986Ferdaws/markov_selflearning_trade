@@ -507,7 +507,10 @@ def evaluate(
             acc = _accuracy(wf["pred_probs"], wf["actual_idx"], tf)
             if acc.n == 0:
                 continue
-            n_meaningful = int((tf >= 0.10).sum())
+            # tf is a share of LABELLED days; a long window leaves warm-up days of
+            # the region unlabelled, and the 10% floor is over all train days.
+            labelled = sum(s in STATE_TO_IDX for s in states[min_train:split])
+            n_meaningful = int((tf * (labelled / (split - min_train)) >= 0.10).sum())
             candidates.append(
                 {"w": w, "k": k, "score": acc.balanced_accuracy, "max_share": float(tf.max()),
                  "n_meaningful": n_meaningful}
