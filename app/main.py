@@ -3,12 +3,13 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
 from app import __version__
 from app.api.routes import health, runs
 from app.config import get_settings
 from app.db import init_db
-from app.exceptions import ApiError, api_error_handler
+from app.exceptions import ApiError, api_error_handler, validation_error_handler
 from app.services.runner import stop_all_runs
 
 logger = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.add_exception_handler(ApiError, api_error_handler)
+    app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.include_router(health.router)
     app.include_router(runs.router)
     return app
