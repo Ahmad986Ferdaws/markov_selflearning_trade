@@ -405,7 +405,10 @@ def format_report(report: ComparisonReport) -> str:
         f"{'Total return':<26} {b.total_return:>11.2%} {a.total_return:>11.2%}",
         f"{sharpe_label:<26} {b.annual_sharpe:>12.3f} {a.annual_sharpe:>12.3f}",
         f"{'Max drawdown':<26} {b.max_drawdown:>11.2%} {a.max_drawdown:>11.2%}",
-        f"{'Win rate (per close)':<26} {b.win_rate:>11.2%} {a.win_rate:>11.2%}",
+        # no close means no win rate: 0.00% would read as "every close lost"
+        f"{'Win rate (per close)':<26} "
+        f"{(f'{b.win_rate:.2%}' if b.num_closes else 'n/a'):>11} "
+        f"{(f'{a.win_rate:.2%}' if a.num_closes else 'n/a'):>11}",
         f"{'Trades':<26} {b.num_trades:>12} {a.num_trades:>12}",
         f"{'Closes':<26} {b.num_closes:>12} {a.num_closes:>12}",
         f"{'Total costs':<26} {b.total_costs:>12.2f} {a.total_costs:>12.2f}",
