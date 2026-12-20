@@ -59,8 +59,9 @@ its static layout. That is the intended failure; do not fix it by removing the a
 The one inline `<script>` is allowed by its own hash, not by `'unsafe-inline'`: `script-src`
 in `vercel.json` lists `'sha256-...'` of the exact text between `<script>` and `</script>`.
 Any edit to the inline script changes that hash, and a stale hash makes the deployed CSP block
-the whole script (the page then falls back to static). Recompute it and update `vercel.json` in
-the same commit:
+the whole script. The text then stays readable, but the bars, charts and 3D scene stay empty,
+because the `nogsap` fallback class is itself added by that script. Recompute it and update
+`vercel.json` in the same commit:
 
 ```bash
 python -c "import re,hashlib,base64;s=re.findall(r'<script>(.*?)</script>',open('design/index.html',encoding='utf-8').read(),re.S)[0];print('sha256-'+base64.b64encode(hashlib.sha256(s.encode('utf-8')).digest()).decode())"
