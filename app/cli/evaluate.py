@@ -116,7 +116,9 @@ def main(argv: list[str] | None = None) -> None:
         _fail("--symbol must not be empty")
     # Yahoo tickers are upper-case; a lower-case spelling would only "work" on a
     # case-insensitive filesystem and then write a second record family.
-    symbol = args.symbol.strip().upper() if args.symbol is not None else s.regime_symbol
+    symbol = (args.symbol if args.symbol is not None else s.regime_symbol).strip().upper()
+    if not symbol:      # a blank flag stopped above, so this one came from .env
+        _fail("REGIME_SYMBOL must not be empty")
     # Never reach the network by accident: without --refresh the (symbol, years)
     # pair must already be pinned, whatever flags got it here.
     if not args.refresh and not snapshot_path(symbol, args.years).exists():
