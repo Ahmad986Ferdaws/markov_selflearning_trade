@@ -24,7 +24,7 @@ marked gross moves with prices. For the level model, beta is a share ratio and
 is translated directly to shares (s2 = -beta * s1).
 
 Hedge-management modes: FREEZE (beta fixed for the trade's life) or REHEDGE
-(re-target when |beta_now - beta_at_entry| > rehedge_threshold). Both charge
+(re-target when |beta_now - beta_at_last_fill| > rehedge_threshold). Both charge
 full turnover costs on every share change.
 """
 
@@ -103,7 +103,7 @@ class LedgerConfig:
                                           # not re-applied as prices move
     price_model: PriceModel = PriceModel.LOG
     hedge_mode: HedgeMode = HedgeMode.FREEZE
-    rehedge_threshold: float = 0.10       # |beta - beta_entry| to re-target
+    rehedge_threshold: float = 0.10       # |beta - beta at the last fill| to re-target
     costs: CostConfig = field(default_factory=CostConfig)
 
     def __post_init__(self) -> None:
