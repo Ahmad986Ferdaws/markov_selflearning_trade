@@ -53,7 +53,8 @@ async def create_run(
     if body.strategy == "agent" and not settings.allow_legacy_agent_api:
         raise ApiError(
             "The LLM agent is CLI-only and cannot be triggered through the web "
-            "API (it would spend the server's API key with no budget ceiling). "
+            "API (it would spend the server's API key; AGENT_MAX_CALLS caps each "
+            "run, not the number of runs). "
             "Run it via evaluate-cli, or deliberately set "
             "ALLOW_LEGACY_AGENT_API=true for local experimentation.",
             400,
