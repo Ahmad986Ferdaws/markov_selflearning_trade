@@ -156,8 +156,9 @@ def _simulate_strategy(
         states_seen.add(feat.state)
         if use_agent and not getattr(settings, "allow_legacy_agent_api", False):
             # FAIL CLOSED: this replay is reachable from an unauthenticated GET;
-            # a live per-snapshot Anthropic call here has no ceiling and no
-            # cache. Without the explicit opt-in the agent leg holds instead.
+            # a live per-snapshot Anthropic call here has no cache, and its
+            # ceiling is per replay. Without the explicit opt-in the agent leg
+            # holds instead.
             intent = TradeIntent(action="HOLD", percentage=0.0,
                                  symbol=snap_row.symbol,
                                  reasoning="legacy agent API disabled (fail-closed)")
