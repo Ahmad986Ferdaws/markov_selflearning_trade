@@ -52,7 +52,10 @@ def request_stop(run_id: int) -> None:
     _stop_flags[run_id] = True
     task = _active_tasks.get(run_id)
     if task and not task.done():
-        task.cancel()
+        # stop_run is a sync route, so FastAPI calls this from a worker thread,
+        # and asyncio.Task.cancel is not thread-safe: hand the cancel to the
+        # task's own loop, which also wakes it if it is idle in its selector
+        task.get_loop().call_soon_threadsafe(task.cancel)
 
 
 async def run_loop(run_id: int, settings: Settings) -> None:
