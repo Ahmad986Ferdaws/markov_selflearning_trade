@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from datetime import date, datetime, timezone
 
 from sqlalchemy.orm import Session
 
@@ -28,6 +29,10 @@ logger = logging.getLogger(__name__)
 
 _active_tasks: dict[int, asyncio.Task[None]] = {}
 _stop_flags: dict[int, bool] = {}
+
+
+def _utc_today() -> date:
+    return datetime.now(timezone.utc).date()
 
 
 def _select_trade_snapshot(
@@ -69,6 +74,7 @@ async def run_loop(run_id: int, settings: Settings) -> None:
         agent_calls += 1
         return True
 
+    benchmark_day = _utc_today()
     try:
         benchmark_history = await asyncio.to_thread(fetch_daily_history, settings.benchmark_symbol, years=3)
     except asyncio.CancelledError:
@@ -111,6 +117,18 @@ async def run_loop(run_id: int, settings: Settings) -> None:
                 db.close()                      # not held through the sleep either
                 await asyncio.sleep(settings.poll_interval_seconds)
                 continue
+
+            today = _utc_today()
+            if today > benchmark_day:
+                # regime_feature uses only bars before the poll's day, so the frame
+                # fetched at start never gains a bar: a long run kept its first label
+                try:
+                    benchmark_history = await asyncio.to_thread(
+                        fetch_daily_history, settings.benchmark_symbol, years=3)
+                    benchmark_day = today
+                except Exception:
+                    logger.warning("run %s: benchmark refresh failed; keeping the %s history and "
+                                   "retrying next poll", run_id, benchmark_day, exc_info=True)
 
             # k and mode are the knobs that actually move a zscore label;
             # bull/bear_thresh only matter in absolute mode. Review found the
