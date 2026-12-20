@@ -26,6 +26,16 @@ They are written by the CLIs and the study scripts, never by hand.
 Every report carries its `data_hash`, so a record can always be matched to the snapshot it
 came from.
 
+### Re-running the robustness and long-history studies
+
+The files in `robustness/` and `long_history/` were written before later additive changes to
+the engine. Running `make robust` or `scripts/long_history_study.py` on the same pins
+therefore leaves a git diff: every record gains the accuracy fields `n_switch`,
+`switch_recall` and `switch_attempts` and at least one newer warning, and the buy-and-hold
+max drawdown of `SPY:late` moves from -8.88% to -8.94%. Predictions, hit-rates and edges are
+identical. Do not commit the rewrite without saying so (see "The rule" below). The headline
+record is not affected: it reproduces exactly.
+
 ## The rule
 
 A changed number in this folder is a finding. It goes in the pull-request body and in
