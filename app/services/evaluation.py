@@ -536,6 +536,14 @@ def evaluate(
 
     w, k = best["w"], best["k"]
     train_best_score = best["score"]
+    # Windows longer than the history, or whose warm-up leaves no labelled train
+    # day for any k, dropped out of the grid above; tell the reader which.
+    skipped_windows = sorted(set(grid_windows) - {c["w"] for c in candidates})
+    if skipped_windows:
+        warnings.append(
+            f"Grid window(s) {', '.join(str(sw) for sw in skipped_windows)} produced no train "
+            "prediction and were not considered in the selection."
+        )
 
     # --- 2. report on held-out TEST with the chosen config ---
     states = causal_states(returns, w, k)
