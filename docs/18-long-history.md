@@ -52,7 +52,8 @@ Aggregate (from `results/long_history/summary.json`): **8/8 assets, 11,348 held-
 .venv/bin/python scripts/long_history_study.py
 ```
 
-Snapshots are pinned, so a re-run is deterministic. Delete a snapshot to re-pull it; the asset list
+Snapshots are pinned, so a re-run is deterministic, though it now rewrites the committed records
+with later additive fields ([results/README.md](../results/README.md#re-running-the-robustness-and-long-history-studies)). Delete a snapshot to re-pull it; the asset list
 is the `SYMBOLS` constant in the script, and a re-pull is a new data hash, so a new finding, not a
 reproduction ([data/README.md](../data/README.md)). Per-asset run records with full reports:
 `results/long_history/*.json`.
