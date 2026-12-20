@@ -25,7 +25,10 @@ acknowledgement within a week; this is a one-maintainer project.
 ## Dependencies
 
 Dependabot raises the `>=` floors in `pyproject.toml` and the GitHub Actions pins once a
-week (Monday). `requirements.lock` is the audited set: a reproduction installs from it
+week (Monday). Dependabot does not edit `requirements.lock`, so a pull request that raises a
+floor above its locked pin fails `tests/test_requirements_lock_floors.py` until the lock is
+regenerated on that branch with the command in the lock's header.
+`requirements.lock` is the audited set: a reproduction installs from it
 (commands in the [README, "Reproducibility"](README.md#reproducibility)), not
 from the floors. A vulnerable pin is reported like category 3, as an ordinary issue, unless
 exploiting it needs the API key; then use private reporting. A dependency bump cannot bring
