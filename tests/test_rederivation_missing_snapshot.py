@@ -49,4 +49,4 @@ def test_docstring_and_help_name_the_missing_case_consistently():
     assert "2  SNAPSHOT CHANGED or missing" in rederivation.__doc__
     # the argparse epilog is pinned verbatim by the subprocess test and stays as is
     parser_help = rederivation._parse_args.__code__.co_consts
-    assert "exit codes: 0 reproduced, 1 mismatch, 2 snapshot changed" in parser_help
+    assert "exit codes: 0 reproduced, 1 mismatch, 2 snapshot missing or changed" in parser_help
