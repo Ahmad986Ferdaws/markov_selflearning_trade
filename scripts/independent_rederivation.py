@@ -79,7 +79,7 @@ DEFAULT_SNAPSHOT = "data/snapshots/BTC-USD_3y.pkl"
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Re-derive the BTC-USD headline from the pinned snapshot with zero app imports.",
-        epilog="exit codes: 0 reproduced, 1 mismatch, 2 snapshot changed",
+        epilog="exit codes: 0 reproduced, 1 mismatch, 2 snapshot missing or changed",
         allow_abbrev=False,
     )
     parser.add_argument("--snapshot", default=DEFAULT_SNAPSHOT,

@@ -45,4 +45,4 @@ def test_help_names_the_flag_and_the_exit_codes():
     result = _run("--help")
     assert result.returncode == 0
     assert "--snapshot" in result.stdout
-    assert "exit codes: 0 reproduced, 1 mismatch, 2 snapshot changed" in result.stdout
+    assert "exit codes: 0 reproduced, 1 mismatch, 2 snapshot missing or changed" in result.stdout

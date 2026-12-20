@@ -65,7 +65,7 @@ python scripts/robustness_study.py          # 20 assets x 3y + BTC/SPY halves ->
 python scripts/long_history_study.py        # 8 assets, up to 20y -> results/long_history/ (docs/18)
 python scripts/model_logic_study.py         # dominance, hazards, duration model -> results/model_logic/ (docs/19)
 python scripts/logic_depth_study.py         # divergence bound, memory-2, log-loss/Brier -> results/logic_depth/ (docs/19)
-python scripts/independent_rederivation.py  # the headline with zero app imports; exit 0 reproduced, 1 mismatch, 2 snapshot changed
+python scripts/independent_rederivation.py  # the headline with zero app imports; exit 0 reproduced, 1 mismatch, 2 snapshot missing or changed
 ```
 
 ## Open decisions
