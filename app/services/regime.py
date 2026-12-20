@@ -217,7 +217,7 @@ def regime_feature(
     if as_of is not None:
         as_of_date = pd.Timestamp(as_of).date()
         closes = closes[[d < as_of_date for d in closes.index.date]]
-    returns = closes.pct_change().dropna()
+    returns = closes.pct_change(fill_method=None).dropna()
     states = define_states(returns, window=window, k=k, mode=mode,
                            bull_thresh=bull_thresh, bear_thresh=bear_thresh)
     if len(states) < 2:
@@ -268,7 +268,7 @@ def walk_forward_backtest(
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     closes = history["Close"] if "Close" in history.columns else history.squeeze()
-    returns = closes.pct_change().dropna()
+    returns = closes.pct_change(fill_method=None).dropna()
     cost_rate = (fee_pct + slippage_pct) / 100.0
 
     equity = 1.0
@@ -378,7 +378,7 @@ def run_phase0_report(
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     history, source = load_or_fetch(symbol, years=years)
     logger.info("phase0 data source: %s", source)
-    returns = history["Close"].pct_change().dropna()
+    returns = history["Close"].pct_change(fill_method=None).dropna()
     states = define_states(returns, window=window, k=k, mode=mode,
                            bull_thresh=bull_thresh, bear_thresh=bear_thresh)
     p = estimate_transition_matrix(states)
