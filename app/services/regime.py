@@ -406,6 +406,11 @@ def run_phase0_report(
         mode=mode,
     )
 
+    # a state never seen with a successor has a row of 1/3s that
+    # estimate_transition_matrix filled in, not estimated; name it under P
+    seen_from = set(states.iloc[:-1].astype(str))
+    uniform_rows = [s for s in STATE_ORDER if s not in seen_from]
+
     lines = [
         f"=== Phase 0 Regime Report: {symbol} ===",
         f"Data: {source}",
@@ -417,6 +422,8 @@ def run_phase0_report(
         "",
         "Transition matrix P (rows: from bull, bear, sideways):",
         np.array2string(p, precision=4),
+        *(["Uniform fallback rows (no observed transition out of the state; 1/3 each "
+           "by construction, not an estimate): " + ", ".join(uniform_rows)] if uniform_rows else []),
         "",
         "Stationary distribution:",
         ", ".join(f"{STATE_ORDER[i]}={pi[i]:.4f}" for i in range(len(STATE_ORDER))),
