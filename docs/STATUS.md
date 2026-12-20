@@ -85,8 +85,7 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
   settled close, the runner holding a database connection across awaits and leaving runs `running`
   at shutdown, a 500 for a `POST /runs` body with NaN or a lone surrogate, the selection's 10%
   regime floor measured over labelled days only, a wiped-out Kalman ledger reported with a positive
-  Sharpe, and the site hiding its content when the inline script is blocked. About 45 new test
-  files. Client-visible changes: invalid `.env` values are one line and exit 2 in the three app
+  Sharpe, and the site hiding its content when the inline script is blocked. About 80 new test files. Client-visible changes: invalid `.env` values are one line and exit 2 in the three app
   CLIs; `REGIME_WINDOW`, `REGIME_K` and the absolute thresholds are checked when settings load; the
   daily report gains a Sharpe-basis line and the Phase 0 report a header with window, costs, data
   source and hash. Automated review: Codex reviewed all 100; Cursor Bugbot was out of quota. One

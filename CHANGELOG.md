@@ -391,7 +391,7 @@ batch.
   expose their real value to assistive technology instead of the 0.0% count-up start (#923).
 
 ### Added (2026-12-15 batch)
-- Tests, about 45 new files. Agent: cache keys never cross provider, model or prompt (#900), the
+- Tests, about 80 new files. Agent: cache keys never cross provider, model or prompt (#900), the
   live JSON repair is refused once `AGENT_MAX_CALLS` is spent (#901), `_parse_position`'s holds
   (#904). CLIs and runner: settings forwarded from `.env` (#970), the arguments the live runner
   hands `regime_feature` (#983), `evaluate-cli`'s `--years` message (#947). Data and ledger: every
