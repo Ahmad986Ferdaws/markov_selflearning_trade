@@ -28,8 +28,10 @@ data, whatever the symbol says.
 
 ## Refreshing a pin
 
-`evaluate-cli --refresh` re-pulls the configured symbol and overwrites its pickle; deleting a
-pickle has the same effect on the next run. Either way the result is a new data hash, so a
+`evaluate-cli --refresh` re-pulls the configured symbol and overwrites its pickle; after a
+pickle is deleted, `evaluate-cli` refuses to run until it is given `--refresh`, while the study
+scripts and `regime-cli` fetch and pin a new one on their next run. Either way the result is a
+new data hash, so a
 new record under `results/`, and every doc that quotes the old numbers has to change in the
 same pull request. A refresh is a new finding, not a reproduction.
 
