@@ -52,6 +52,10 @@ firing is docs/16's early-BTC sub-period, where a 2-day bear class met an empty 
 **Policy.** A function from a `PolicyContext` (today's state, yesterday's position, the
 forecast distribution, the day index) to a target exposure in [0, 1]. Baseline, buy-and-hold,
 and the optional LLM agent are all policies through the identical fill and cost path.
+Cost is charged only when the target exposure changes, so a fractional exposure such as
+0.5 is rebalanced back to its weight every day at no cost, and a position still open on
+the last day is not charged an exit: exact for exposures of 0 and 1 apart from that open
+exit, flattering for a fractional policy such as the LLM agent.
 
 **Pinned snapshot.** A yfinance pull saved to `data/snapshots/<symbol>_<years>y.pkl` and
 committed. Runs read the pin, never the network, so the result is reproducible from a
