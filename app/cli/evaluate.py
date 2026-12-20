@@ -168,10 +168,14 @@ def main(argv: list[str] | None = None) -> None:
         )
     except ValueError as error:
         _fail(str(error))
+    finally:
+        # On every way out, Ctrl-C and a refused run included: the replies in
+        # memory were already paid for, and a re-run is only free if they are kept.
+        if agent is not None:
+            agent.cache.save()
     print(format_daily_report(report))
 
     if agent is not None:
-        agent.cache.save()
         print(f"\n[agent] unique model calls: {agent.cache.misses}  "
               f"cache hits: {agent.cache.hits}  errors: {agent.stats.errors}")
         # Decision provenance: how each agent position was actually obtained.
