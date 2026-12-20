@@ -463,6 +463,8 @@ def evaluate(
     # Python ints from here on, so DailyReport.chosen_window serialises to JSON
     min_train = int(min_train)
     grid_windows = tuple(int(w) for w in grid_windows)
+    # .item(), not float(): a Python 1 given as k stays the int the record shows
+    grid_k = tuple(k.item() if isinstance(k, np.generic) else k for k in grid_k)
     closes = _validated_closes(history)
     returns = closes.pct_change(fill_method=None).iloc[1:]
     if not np.isfinite(returns).all():
