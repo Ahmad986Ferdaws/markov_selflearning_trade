@@ -7,12 +7,15 @@ from app import __version__
 from app.api.routes import health, runs
 from app.db import init_db
 from app.exceptions import ApiError, api_error_handler
+from app.services.runner import stop_all_runs
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     init_db()
     yield
+    # an orderly shutdown (SIGTERM included) finalises the runs still polling
+    await stop_all_runs()
 
 
 DESCRIPTION = """\
