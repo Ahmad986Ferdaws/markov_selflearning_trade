@@ -185,16 +185,22 @@ async def run_loop(run_id: int, settings: Settings) -> None:
             # loop spends almost all its time: break so the run is finalised
             break
 
-    db = factory()
     try:
-        run = db.get(Run, run_id)
-        if run:
-            run.status = "stopped"
-            db.commit()
+        db = factory()
+        try:
+            run = db.get(Run, run_id)
+            if run:
+                run.status = "stopped"
+                db.commit()
+        finally:
+            db.close()
+    except Exception:
+        # a locked database used to end the task here with both registries
+        # still holding it; the row may still say "running" after this
+        logger.exception("run_loop could not mark run_id=%s stopped", run_id)
     finally:
-        db.close()
-    _active_tasks.pop(run_id, None)
-    _stop_flags.pop(run_id, None)
+        _active_tasks.pop(run_id, None)
+        _stop_flags.pop(run_id, None)
 
 
 def start_run_task(run_id: int, settings: Settings) -> asyncio.Task[None]:
