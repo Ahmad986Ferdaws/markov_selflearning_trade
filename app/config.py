@@ -18,8 +18,10 @@ class Settings(BaseSettings):
     poll_interval_seconds: int = 15
 
     regime_symbol: str = "BTC-USD"
-    regime_window: int = 20
-    regime_k: float = 0.5
+    # the bounds the regime code enforces, checked at load so a bad .env fails at
+    # startup instead of on every poll of a run
+    regime_window: int = Field(default=20, ge=2)
+    regime_k: float = Field(default=0.5, ge=0, allow_inf_nan=False)
     # validated: define_states treats anything but "zscore" as absolute mode,
     # so a typo here must fail at startup rather than silently relabel
     regime_mode: Literal["zscore", "absolute"] = "zscore"
@@ -29,8 +31,19 @@ class Settings(BaseSettings):
     def _normalise_regime_mode(cls, value):
         # REGIME_MODE=Absolute / " zscore " are the same knob; typos still fail
         return value.strip().lower() if isinstance(value, str) else value
-    regime_bull_thresh: float = 0.02
-    regime_bear_thresh: float = -0.02
+    regime_bull_thresh: float = Field(default=0.02, allow_inf_nan=False)
+    regime_bear_thresh: float = Field(default=-0.02, allow_inf_nan=False, validate_default=True)
+
+    # Only absolute mode reads the thresholds. A field validator on purpose: a
+    # model-level error prints the whole input dict, API key included.
+    @field_validator("regime_bear_thresh")
+    @classmethod
+    def _bear_below_bull_in_absolute_mode(cls, value, info):
+        bull = info.data.get("regime_bull_thresh")  # absent when it was itself refused
+        if info.data.get("regime_mode") == "absolute" and bull is not None and value >= bull:
+            raise ValueError("REGIME_BEAR_THRESH must be below REGIME_BULL_THRESH in absolute mode")
+        return value
+
     benchmark_symbol: str = "BTC-USD"
 
     # Phase A evaluation
