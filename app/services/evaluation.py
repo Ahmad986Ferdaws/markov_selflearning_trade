@@ -324,6 +324,14 @@ def _accuracy(
 
 
 def _policy_metrics(name: str, positions: list[float], market_rets: list[float], cost_rate: float) -> PolicyResult:
+    """Net-of-cost metrics for one policy's daily positions.
+
+    `positions` are target weights. Cost is charged on |pos - prev| only, so a
+    weight held at e.g. 0.5 is implicitly rebalanced back to 0.5 every bar for
+    free, and a position still open on the last day is not charged an exit.
+    This is exact for exposures of 0 and 1 (baseline, buy_hold) apart from the
+    open exit; it flatters a fractional policy such as the LLM agent.
+    """
     if not positions:
         return PolicyResult(name, 0.0, 0.0, 0.0, 0, 0.0)
     equity = 1.0
