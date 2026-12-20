@@ -175,9 +175,14 @@ def format_diagnosis(rec: dict) -> str:
         if rets and max(rets) < 0:
             lines.append("  -> Every policy lost money net of costs on this window.")
 
-    warns = rec.get("warnings", [])
-    lines += ["", f"-- Honesty gates ({len(warns)} fired) --"]
-    lines += [f"  ! {w}" for w in warns] if warns else ["  (none)"]
+    if "warnings" not in rec:
+        # absent is not empty: "(0 fired)" would be a verdict the record never gave
+        lines += ["", "-- Honesty gates (not recorded) --",
+                  "  this record has no warnings field; whether a gate fired is unknown"]
+    else:
+        warns = rec["warnings"]
+        lines += ["", f"-- Honesty gates ({len(warns)} fired) --"]
+        lines += [f"  ! {w}" for w in warns] if warns else ["  (none)"]
 
     lines += [
         "",
