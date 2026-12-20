@@ -25,7 +25,8 @@ acknowledgement within a week; this is a one-maintainer project.
 ## Dependencies
 
 Dependabot raises the `>=` floors in `pyproject.toml` and the GitHub Actions pins once a
-week (Monday). `requirements.lock` is the audited set: a reproduction installs from it, not
+week (Monday). `requirements.lock` is the audited set: a reproduction installs from it
+(commands in the [README, "Reproducibility"](README.md#reproducibility)), not
 from the floors. A vulnerable pin is reported like category 3, as an ordinary issue, unless
 exploiting it needs the API key; then use private reporting. A dependency bump cannot bring
 an exchange or wallet SDK into the code path: `tests/test_scope_tripwires.py` fails on any
