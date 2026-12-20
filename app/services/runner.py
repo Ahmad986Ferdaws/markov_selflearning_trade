@@ -199,3 +199,16 @@ def start_run_task(run_id: int, settings: Settings) -> asyncio.Task[None]:
     task = asyncio.create_task(run_loop(run_id, settings))
     _active_tasks[run_id] = task
     return task
+
+
+async def stop_all_runs() -> None:
+    """Stop every run still looping and wait until each one is finalised.
+
+    Called when the web app shuts down. On SIGTERM uvicorn runs the lifespan
+    shutdown and then re-raises the signal before asyncio cancels the tasks,
+    so without this the rows stayed "running" after an orderly stop.
+    """
+    tasks = {run_id: task for run_id, task in _active_tasks.items() if not task.done()}
+    for run_id in tasks:
+        request_stop(run_id)
+    await asyncio.gather(*tasks.values(), return_exceptions=True)
