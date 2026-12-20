@@ -88,7 +88,7 @@ def _symmetrize(P: np.ndarray) -> np.ndarray:
     P = 0.5 * P + 0.5 * P.T
     # PSD guard: clip tiny negative eigenvalues from floating-point drift.
     w, V = np.linalg.eigh(P)
-    if w.min() < -1e-9 * max(1.0, abs(w.max())):
+    if w.min() < -1e-9 * np.abs(w).max():
         raise ValueError(f"covariance lost positive semidefiniteness: min eig {w.min():.3e}")
     if w.min() < 0:
         P = V @ np.diag(np.clip(w, 0.0, None)) @ V.T
