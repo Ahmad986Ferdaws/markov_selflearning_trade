@@ -105,6 +105,10 @@ commission 1bp + half-spread 2bp + slippage 2bp per side · borrow 25bp/yr · ne
   | kalman_adaptive | −0.27 | [−0.63, 0.15] | −5.6% | 37 | 0.61 |
   | cash | 0.00 | — | 0.0% | 0 | — |
 
+  The two Sharpe columns are different statistics: *mean test Sharpe* is the average of the
+  15 per-fold Sharpes; the CI is a block bootstrap of the Sharpe of the pooled test returns
+  (all folds concatenated), so it is not centred on the first column.
+
   Every CI straddles or sits below zero: **no robust edge after costs**, now with interval
   evidence rather than a bare point estimate. The z-std column discloses that the Kalman
   innovations run at ~0.55 realized std (its S_t over-estimates), so its fixed z-thresholds
