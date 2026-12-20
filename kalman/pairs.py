@@ -116,6 +116,8 @@ def qualify_pair(pair: PairData, train_end: int, use_log: bool = True,
     drift = abs(b1 - b2)
 
     notes = []
+    if n < min_overlap:
+        notes.append(f"only {n} training bars, fewer than the {min_overlap} required")
     if collinear:
         notes.append("legs are (almost) perfectly collinear: "
                      "the Engle-Granger p-value is not reliable")
