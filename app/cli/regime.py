@@ -17,7 +17,9 @@ import math
 import sys
 from collections.abc import Sequence
 
-from app.config import get_settings
+from pydantic import ValidationError
+
+from app.config import get_settings, settings_error_text
 from app.services.regime import run_phase0_report
 
 
@@ -59,9 +61,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     # on a symbol nobody asked for) or name a snapshot path "   _3y.pkl".
     if args.symbol is not None and not args.symbol.strip():
         parser.error("--symbol must not be blank")
-    s = get_settings()
-    # The same range checks for a value that comes from .env instead of a flag
-    # (pydantic only checks its type, so REGIME_K=nan and FEE_PCT=-5 load fine).
+    try:
+        s = get_settings()
+    except ValidationError as error:
+        parser.error(f"invalid setting in the environment: {settings_error_text(error)}")
+    # The same range checks for a value that comes from .env instead of a flag.
+    # Settings bounds the costs when it loads, so a real FEE_PCT=-5 already
+    # stopped above; these checks do not rely on that.
     # The message names the variable, since there is no flag to point at.
     if args.window is None and s.regime_window < 2:
         parser.error("REGIME_WINDOW must be at least 2 (a rolling mean needs two bars)")

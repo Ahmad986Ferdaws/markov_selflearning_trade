@@ -6,7 +6,9 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from app.config import get_settings
+from pydantic import ValidationError
+
+from app.config import get_settings, settings_error_text
 from app.db import get_session_factory, init_db
 from app.services.comparison import BenchmarkUnavailableError, format_report, run_comparison
 
@@ -19,8 +21,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     parser.add_argument("run_id", type=int, help="Run ID with stored snapshots")
     args = parser.parse_args(argv)
+    # before init_db(), which reads the settings too
+    try:
+        settings = get_settings()
+    except ValidationError as error:
+        parser.error(f"invalid setting in the environment: {settings_error_text(error)}")
     init_db()
-    settings = get_settings()
     db = get_session_factory()()
     try:
         try:
