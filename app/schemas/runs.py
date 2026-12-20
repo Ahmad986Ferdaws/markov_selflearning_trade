@@ -21,6 +21,9 @@ class CreateRunRequest(BaseModel):
             symbol = entry.strip()
             if not symbol:
                 raise ValueError("watchlist entries must not be blank")
+            if not symbol.isprintable():
+                # a NUL polled forever and a lone surrogate was a 500 at the insert
+                raise ValueError(f"watchlist entry {symbol!a} must contain only printable characters")
             if "," in symbol:
                 # the watchlist is stored comma-joined and split on read
                 raise ValueError(f"watchlist entry {symbol!r} must not contain a comma")
@@ -37,6 +40,8 @@ class CreateRunRequest(BaseModel):
         symbol = value.strip()
         if not symbol:
             raise ValueError("trade_symbol must not be blank")
+        if not symbol.isprintable():
+            raise ValueError(f"trade_symbol {symbol!a} must contain only printable characters")
         if "," in symbol:
             raise ValueError(f"trade_symbol {symbol!r} must not contain a comma")
         return symbol
