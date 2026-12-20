@@ -170,6 +170,10 @@ Sharpe not implemented (the block-bootstrap CI now appears in every report); Kal
 mismatch (z-std ≈ 0.55) is disclosed but not re-calibrated away. None of these affect the
 causality or accounting contracts, which are test-enforced.
 
+Fold boundaries: each test fold starts flat with fresh capital, and a position still open on
+its last bar is marked at the close, not liquidated, so its exit costs are not charged. This
+flatters the net results of any fold that ends invested, slightly.
+
 ## Reproduce
 
 ```bash
