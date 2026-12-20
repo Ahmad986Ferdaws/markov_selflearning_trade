@@ -46,17 +46,20 @@ def test_a_combined_cost_just_below_100_percent_still_runs():
     assert bt.returns.min() < free.returns.min()
 
 
-def test_regime_cli_turns_the_refusal_into_one_line_and_exit_1(monkeypatch, capsys):
-    frame = _history()
-    monkeypatch.setattr(data_cache, "load_or_fetch",
-                        lambda symbol, years=3, **kw: (frame, "synthetic"))
+def test_regime_cli_refuses_the_combined_cost_before_any_data_is_loaded(monkeypatch, capsys):
+    # regime-cli now checks the sum itself (argparse error, exit 2), so the
+    # backtest's own refusal is the second line of defence for other callers.
+    def _loader(symbol, years=3, **kw):
+        raise AssertionError("the loader must not be reached")
+
+    monkeypatch.setattr(data_cache, "load_or_fetch", _loader)
     monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None))
 
     with pytest.raises(SystemExit) as exc:
         cli.main(["--fee-pct", "60", "--slippage-pct", "60"])
 
-    assert exc.value.code == 1
+    assert exc.value.code == 2
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert MESSAGE in captured.err
-    assert len(captured.err.strip().splitlines()) == 1
+    assert "fee and slippage together must be below 100 percent" in captured.err
+    assert "Traceback" not in captured.err

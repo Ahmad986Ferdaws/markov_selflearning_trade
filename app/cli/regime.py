@@ -77,6 +77,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         value = getattr(s, name)
         if getattr(args, name) is None and not (math.isfinite(value) and 0 <= value < 100):
             parser.error(f"{name.upper()} must be a finite percentage in [0, 100)")
+    # Each rate is in range, but together they can still take a whole fill (the
+    # daily engine refuses that too); a flag and a setting are summed alike.
+    fee_pct = s.fee_pct if args.fee_pct is None else args.fee_pct
+    slippage_pct = s.slippage_pct if args.slippage_pct is None else args.slippage_pct
+    if fee_pct + slippage_pct >= 100:
+        parser.error("fee and slippage together must be below 100 percent")
     # Only forwarded when given, so the report keeps its own default (3 years).
     years = {} if args.years is None else {"years": args.years}
     symbol = args.symbol.strip() if args.symbol is not None else s.regime_symbol
@@ -90,8 +96,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             k=s.regime_k if args.k is None else args.k,
             bull_thresh=s.regime_bull_thresh,
             bear_thresh=s.regime_bear_thresh,
-            fee_pct=s.fee_pct if args.fee_pct is None else args.fee_pct,
-            slippage_pct=s.slippage_pct if args.slippage_pct is None else args.slippage_pct,
+            fee_pct=fee_pct,
+            slippage_pct=slippage_pct,
             mode=s.regime_mode,
             **years,
         )
