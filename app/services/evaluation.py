@@ -535,6 +535,14 @@ def evaluate(
     wf = _walk_forward(returns, states, split, n, fee_pct, slippage_pct, policies=policies)
     train_freq = _train_freq(states, min_train, split)
     accuracy = _accuracy(wf["pred_probs"], wf["actual_idx"], train_freq, wf["cur_idx"])
+    # train_size reports the whole region; a long window labels only its tail.
+    unlabelled = sum(s is None for s in states[min_train:split])
+    if unlabelled > 0:
+        warnings.append(
+            f"Only {split - min_train - unlabelled} of {split - min_train} train days could be "
+            f"labelled with window={w}: the selection score comes from those days only and is "
+            "not comparable with shorter windows scored on all of them."
+        )
 
     policy_results = [
         _policy_metrics(name, wf["positions"][name], wf["market_rets"], wf["cost_rate"])
