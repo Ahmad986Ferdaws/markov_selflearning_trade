@@ -372,7 +372,7 @@ def run_phase0_report(
     """
     # lazy import: data_cache imports fetch_daily_history from this module,
     # so a top-level import here would be circular
-    from app.services.data_cache import load_or_fetch
+    from app.services.data_cache import history_hash, load_or_fetch
 
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
@@ -403,6 +403,8 @@ def run_phase0_report(
 
     lines = [
         f"=== Phase 0 Regime Report: {symbol} ===",
+        f"Data: {source}",
+        f"Data hash: {history_hash(history)[:12]}",
         (f"Labelling: zscore (k={k})" if mode == "zscore"
          else f"Labelling: absolute (bull>={bull_thresh}, bear<={bear_thresh})"),
         "",
