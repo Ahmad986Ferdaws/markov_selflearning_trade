@@ -21,7 +21,9 @@ import argparse
 import sys
 from typing import NoReturn
 
-from app.config import get_settings
+from pydantic import ValidationError
+
+from app.config import get_settings, settings_error_text
 from app.services.data_cache import load_or_fetch, save_run_record, snapshot_path
 from app.services.evaluation import (
     DEFAULT_POLICIES,
@@ -104,7 +106,10 @@ def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     if args.years < 1:
         _fail("--years must be a positive integer")
-    s = get_settings()
+    try:
+        s = get_settings()
+    except ValidationError as error:
+        _fail(f"invalid setting in the environment: {settings_error_text(error)}")
     if args.provider:
         s = s.model_copy(update={"llm_provider": args.provider})
     # The flag asks for an agent replay; with no provider there is no agent, and

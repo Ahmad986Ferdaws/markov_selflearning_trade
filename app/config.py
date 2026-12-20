@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -107,3 +107,12 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def settings_error_text(error: ValidationError) -> str:
+    """One line naming each refused variable and why, for a CLI's error message.
+
+    Never the input value: a variable can hold a key."""
+    return "; ".join(f"{'.'.join(map(str, entry['loc'])).upper()}: {entry['msg']}"
+                     for entry in error.errors(include_url=False, include_context=False,
+                                               include_input=False))
