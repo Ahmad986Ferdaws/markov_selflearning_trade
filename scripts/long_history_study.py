@@ -3,7 +3,7 @@
 docs/16 closes with: "one ~3-year window per asset; a longer multi-cycle history
 is the next test." This runs the EXACT same honest evaluation (same grid, same
 costs, same 70/30 split — protocol identical to scripts/robustness_study.py) on
-the longest history Yahoo will give per asset: ~11y of BTC, ~20y of SPY/GLD/TLT
+the longest history Yahoo will give per asset: almost 12y of BTC, ~20y of SPY/GLD/TLT
 (which spans the 2008 crisis, the 2010s bull, COVID, and the 2022 bear).
 
 If the null result — zero edge over persistence — survives multiple full market
@@ -36,7 +36,7 @@ OUT = Path("results/long_history")
 
 # (symbol, years requested) — years capped by Yahoo's actual coverage per asset.
 SYMBOLS = [
-    ("BTC-USD", 12),   # ~2014+ (Yahoo's full BTC history): two halvings, 2018 + 2022 bears
+    ("BTC-USD", 12),   # ~2014+ (Yahoo's full BTC history): three halvings (2016, 2020, 2024), 2018 + 2022 bears
     ("ETH-USD", 10),   # ~2017+
     ("SPY", 20),       # ~2006+: includes the 2008 crisis, COVID, 2022
     ("QQQ", 20),
