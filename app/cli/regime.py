@@ -31,7 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--symbol", help="ticker to report on (default: REGIME_SYMBOL)")
     parser.add_argument("--window", type=int, help="trailing window in days (default: REGIME_WINDOW)")
-    parser.add_argument("--k", type=float, help="z-score multiple for bull/bear (default: REGIME_K)")
+    parser.add_argument("--k", type=float,
+                        help="z-score multiple for bull/bear (default: REGIME_K); refused when "
+                             "REGIME_MODE=absolute, where it has no effect")
     parser.add_argument("--fee-pct", type=float, help="one-way fee in percent (default: FEE_PCT)")
     parser.add_argument("--slippage-pct", type=float,
                         help="one-way slippage in percent (default: SLIPPAGE_PCT)")
@@ -65,6 +67,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         s = get_settings()
     except ValidationError as error:
         parser.error(f"invalid setting in the environment: {settings_error_text(error)}")
+    # A flag that cannot act is refused, not ignored: absolute mode never reads k.
+    # REGIME_K from .env stays inert there, as .env.example documents.
+    if args.k is not None and s.regime_mode == "absolute":
+        parser.error("--k has no effect when REGIME_MODE=absolute "
+                     "(labels use REGIME_BULL_THRESH / REGIME_BEAR_THRESH)")
     # The same range checks for a value that comes from .env instead of a flag.
     # Settings bounds the costs when it loads, so a real FEE_PCT=-5 already
     # stopped above; these checks do not rely on that.
