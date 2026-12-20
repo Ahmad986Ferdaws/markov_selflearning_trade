@@ -75,8 +75,33 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
 
 ## Last session
 
+- **2026-12-15 → 12-19 — one hundred more one-concern pull requests (#892–#991), each closing one of
+  issues #792–#891; opened, not yet merged.** The backlog came from five read-only survey passes on
+  main at 4093702 (legacy API, evaluation and regime, kalman, docs and site, and a regression pass
+  over the previous batch). The first ten PRs were opened on 2026-12-15 before the session stopped;
+  the other ninety on 2026-12-19 from the same issues, with no item skipped. Real fixes include a
+  combined fee and slippage of 100% or more loading as valid settings (a ledger could then go to
+  negative cash), SDK retries escaping `AGENT_MAX_CALLS`, today's unfinished daily bar pinned as a
+  settled close, the runner holding a database connection across awaits and leaving runs `running`
+  at shutdown, a 500 for a `POST /runs` body with NaN or a lone surrogate, the selection's 10%
+  regime floor measured over labelled days only, a wiped-out Kalman ledger reported with a positive
+  Sharpe, and the site hiding its content when the inline script is blocked. About 80 new test files. Client-visible changes: invalid `.env` values are one line and exit 2 in the three app
+  CLIs; `REGIME_WINDOW`, `REGIME_K` and the absolute thresholds are checked when settings load; the
+  daily report gains a Sharpe-basis line and the Phase 0 report a header with window, costs, data
+  source and hash. Automated review: Codex reviewed all 100; Cursor Bugbot was out of quota. One
+  finding, real, fixed and answered: #918 compared share times share against 10%, which dropped a
+  regime holding exactly 10% of train days when warm-up days were unlabelled; it now compares days.
+  A trial merge of all 100 branches in PR-number order is conflict-free and gives 2774 passing tests
+  with no warnings. One pair failed only when combined (#908's CLI test against #916's earlier
+  refusal) and was resolved by stacking. Merge notes: five PRs are stacked on another PR and must
+  merge after it (each PR body says so in its first line): #916 after #908, #924 after #907, #959
+  after #949, #984 after #980, and #990 after #920. Merging in PR-number order satisfies all of
+  them; the changelog PR for this batch merges last. Not re-checked in a browser this round: the
+  three site PRs (#909, #915, #923) are covered by tests on the markup, stylesheet and script only.
+  #930 changes a public claim on the site (disclosure 01) and deserves one read. #483–#486, #166,
+  #167 and #169 stay open; the Dependabot PRs #487–#489 are untouched.
 - **2026-12-08 — one hundred more one-concern pull requests (#691–#790), each closing one of
-  issues #591–#690; opened, not yet merged.** The backlog came from five read-only survey passes on
+  issues #591–#690; merged 2026-12-13 (main: 2381 passing tests, 0 warnings).** The backlog came from five read-only survey passes on
   main at 2ce81d0 (legacy API, evaluation and regime, kalman and scripts, docs/site/CI, and a
   mutation run over the test suite): 140 candidates, 100 kept (three adjacent settings items merged
   into one). Issue #327 (CSP hash for the site's inline script) is closed by #711. Two items were

@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); the project is a portfolio /
 research artifact rather than a released package, so versions are snapshots.
 
-## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, and a fifth of one hundred
+## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, a fifth of one hundred, and a sixth of one hundred
 
 The first set of small pull requests (one concern each) was opened 2026-11-02; the second,
 one hundred pull requests #174–#273 each closing one of issues #64–#173, was opened 2026-11-07
@@ -12,7 +12,9 @@ and merged 2026-11-09; the third, fifty pull requests #331–#381 each closing o
 #277–#326, was opened 2026-11-09 on the merged tree and merged by 2026-11-19; the fourth, one
 hundred pull requests #490–#589 each closing one of issues #383–#482, was opened 2026-11-30 and
 merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing one of issues
-#591–#690, was opened 2026-12-08. Entries below are grouped by batch.
+#591–#690, was opened 2026-12-08 and merged 2026-12-13; the sixth, one hundred pull requests #892–#991 each
+closing one of issues #792–#891, was opened 2026-12-15 and 2026-12-19. Entries below are grouped by
+batch.
 
 ### Fixed
 - The yfinance provider turned a reported volume of `0.0` into `None` ("not reported")
@@ -277,7 +279,7 @@ merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing
   or inverted absolute thresholds (#744), a window below 2 or a negative or non-finite k (#754), and
   a negative or fractional `forecast` step count (#761).
 - Evaluation: a model whose held-out balanced accuracy is more than two points below persistence
-  gets its own warning instead of the "barely beats persistence" note (#708). A grid window longer
+  gets its own warning in addition to the "barely beats persistence" note (#708). A grid window longer
   than the history is skipped before pandas sees it, and only a grid where every window is oversized
   is refused, with the cause named, instead of an `OverflowError` (#730); numpy integers are
   accepted for the grid windows and `min_train` (#742). `evaluate-cli` checks `EVAL_TRAIN_FRAC`, the
@@ -340,6 +342,90 @@ merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing
   docs/13 (#773), `walk_forward_backtest` and docs/05 (#778), docs/17's resolved findings (#780),
   the one uniform-row fallback in the glossary (#782), `audit_table`'s columns (#788).
 - Issues #591–#690 record every item of this round.
+
+### Fixed (2026-12-15 batch)
+- Settings and CLIs: `FEE_PCT` plus `SLIPPAGE_PCT` of 100% or more is refused when settings load
+  (#892), as are a `REGIME_WINDOW` below 2, a negative or non-finite `REGIME_K` and inverted
+  absolute thresholds (#899); both use field validators so an error never prints the API key.
+  `evaluate-cli`, `regime-cli` and `compare-cli` report an invalid `.env` value as one line, exit 2,
+  instead of a traceback (#907). `regime-cli` refuses a combined cost of 100% or more (#916) and
+  `--k` in absolute mode, where it was silently ignored (#924), and upper-cases its symbol (#931);
+  `evaluate-cli` normalises `REGIME_SYMBOL` as it does `--symbol` (#941), saves the agent's response
+  cache when a run is interrupted or fails (#949), and records in the run's warnings how many agent
+  decisions were held (#959).
+- Legacy web app and runner: the runner releases its database connection before it awaits a poll or
+  sleeps (#896), refetches the benchmark history when the UTC day changes (#906), and clears its
+  registries even when the finalising write fails (#963); active runs are finalised at shutdown
+  instead of staying `running` (#920); the stop route cancels a run's task through its event loop
+  (#952); the app warns once at startup when `ALLOW_LEGACY_AGENT_API` is on (#977). A symbol with
+  unprintable characters is refused (#986), and an invalid `POST /runs` body holding NaN or a lone
+  surrogate gets 422, not 500 (#990). The Anthropic clients are built with `max_retries=0`, so
+  `AGENT_MAX_CALLS` also bounds SDK retries (#895).
+- Data pins: today's unfinished daily bar is no longer pinned as a settled close (#925).
+- Comparison and diagnose: the comparison warns that the agent leg did not run when
+  `AGENT_CACHE_ONLY` holds the replay (#897) and prints win rate as n/a when a strategy closed no
+  trade (#914); the `POST /runs` refusal no longer says the legacy agent has no budget ceiling
+  (#902). `diagnose-cli` says the honesty gates were not recorded when a record has no warnings
+  field (#935) and prints a missing trade count as n/a (#939).
+- Phase 0 report and regime code: `walk_forward_backtest` refuses a combined cost of 100% or more,
+  as `evaluate()` does (#908); `regime_feature` accepts a numpy integer window again (#898);
+  `pct_change` is called with `fill_method=None` (#917). The report says one day was scored instead
+  of "no scored day" (#894), prints the data source and hash (#928), names the window and costs in
+  its header (#936), and flags zero-evidence uniform rows of the transition matrix (#943).
+- Evaluation gates: a policy that never took a position is warned about, so its 0.00% is not read as
+  beating buy-and-hold (#910); the 10% regime floor of the selection is measured over all train
+  days, not only the days a window labels (#918), and a chosen window that leaves train days
+  unlabelled is warned about (#927); grid windows `evaluate()` skipped are listed in the warnings
+  (#946); a numpy `grid_k` value is stored as a plain number so the record can be saved (#966).
+  Wording: the WORSE-than-persistence warning no longer claims "not noise" (#937), and the
+  small-sample warning no longer points at numbers "below" (#958).
+- Kalman pairs: a wiped-out ledger is refused instead of being accounted on to a positive Sharpe
+  (#905); `kalman_adaptive` can reach `format_report`'s verdict (#913); `load_pair_csv` rejects a
+  numeric date column (#922); `kalman-cli replay` compares the signal and covariance and fails on
+  NaN (#932); the verdict says when a pair was qualified on fewer bars than `min_overlap` (#940);
+  the covariance PSD guard scales with the matrix (#950); `audit_table` carries the bar and
+  execution timestamps (#960); an unusable pinned pair is one line, not a traceback (#972);
+  `qualify_pair` rejects a constant first leg (#982).
+- Site: content stays readable when the inline script is blocked or fails (#909); the page keeps
+  animating without a WebGL context, with the CSP hash updated (#915); the three hit-rate lanes
+  expose their real value to assistive technology instead of the 0.0% count-up start (#923).
+
+### Added (2026-12-15 batch)
+- Tests, about 80 new files. Agent: cache keys never cross provider, model or prompt (#900), the
+  live JSON repair is refused once `AGENT_MAX_CALLS` is spent (#901), `_parse_position`'s holds
+  (#904). CLIs and runner: settings forwarded from `.env` (#970), the arguments the live runner
+  hands `regime_feature` (#983), `evaluate-cli`'s `--years` message (#947). Data and ledger: every
+  `_require_pinnable` refusal (#942), the full-cash BUY clamp's quantity (#957). Comparison and
+  evaluation: the run's own capital and the baseline subtraction (#926), selection ignoring prices
+  after the train region (#956), every column of the daily report (#967), `evaluate()`'s control
+  types (#985). Phase 0: the no-cost line and 252-bar annualisation (#953), the cost NOTE on a run
+  that holds a position (#962). Kalman: the training-only reference volatility (#912), rolling
+  folds' train start (#921), the validation-Sharpe choice (#933), per-fold diagnostics (#948),
+  `audit_table` values (#961), `calibrate`'s ties (#968), inclusive argument edges (#989),
+  `kalman-cli pairs` offline on the pinned SPY/QQQ snapshots (#991). Studies: the re-derivation's
+  mismatch exit (#919), each study's `main()` rebuilding its committed summary byte for byte (#929),
+  `run_one`'s file and protocol (#938), a planted-cycle positive control for the duration and
+  memory-2 models (#945), the logic-depth checkpoints (#955), `_verify_divergence` on pinned data
+  (#964), the robustness flags (#971). CI: the workflow's read-only token, shell, lint paths and
+  receipt strings (#944).
+
+### Changed (2026-12-15 batch)
+- Client-visible: the daily report gains a line saying the Sharpe uses 252 bars a year, also for
+  7-day crypto (#973); the Phase 0 report gains the header and data-source lines above; `--window`
+  and `--k` can no longer rescue a bad `REGIME_WINDOW` or `REGIME_K` in `.env`, as was already true
+  of `FEE_PCT`.
+- Docs now match the code: the comparison's fills match the ledger (#893); data/README on the crypto
+  pins that skip a day and end on an unsettled bar (#934) and on a deleted pin being refused, not
+  re-pulled (#951); fractional exposure is rebalanced daily at no cost (#979); the ledger's REHEDGE
+  reference is the last fill (#978); docs/20 on the Sharpe and its CI being different statistics
+  (#976), folds restarting flat (#981) and the health gate and entry grid actually used (#987);
+  scripts/README's exit codes (#903, #911); the long-history BTC span, almost 12 years and three
+  halvings (#975); site disclosure 01 on the early-BTC sub-period (#930); re-running the robustness
+  and long-history studies rewrites their records (#954); docs/16 on cost per flip and sideways
+  stickiness (#965); the glossary's newer honesty gates (#969); the docs index on what
+  `ALLOW_LEGACY_AGENT_API` gates (#974); installing from `requirements.lock` (#980); Dependabot
+  floor bumps and the lock (#984); warnings already being errors (#988).
+- Issues #792–#891 record every item of this round.
 
 ## [0.4.1] — 2026-09-08 — deep review: 24 verified findings fixed
 
