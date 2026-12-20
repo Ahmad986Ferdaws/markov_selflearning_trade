@@ -103,6 +103,11 @@ def test_a_mixed_grid_skips_the_oversized_window_and_keeps_the_usable_one():
     mixed = evaluate(history, grid_windows=(10, 2**63), grid_k=(0.5,))
     plain = evaluate(history, grid_windows=(10,), grid_k=(0.5,))
     assert mixed.chosen_window == 10
+    # the skipped window is named in one extra warning; everything else is identical
+    skipped = [w for w in mixed.warnings if w.startswith("Grid window(s) ")]
+    assert skipped == [f"Grid window(s) {2**63} produced no train prediction and were not "
+                       "considered in the selection."]
+    mixed.warnings.remove(skipped[0])
     assert dataclasses.asdict(mixed) == dataclasses.asdict(plain)
 
 
