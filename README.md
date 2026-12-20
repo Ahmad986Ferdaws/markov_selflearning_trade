@@ -125,7 +125,7 @@ than writing a duplicate; different reports on the same price history remain
 separate. The older data-hash filenames are retained as historical evidence and
 are never overwritten by new runs.
 
-- **Locked deps** — `requirements.lock` pins the exact version of every package in the reference environment, transitive dependencies included.
+- **Locked deps** — `requirements.lock` pins the exact version of every package in the reference environment, transitive dependencies included. To install that set, as CI does, run `pip install -r requirements.lock` and then `pip install -e . --no-deps`; the pins need Python 3.11.5 or newer. The quick start's `pip install -e ".[dev]"` takes the newest releases above the `pyproject.toml` floors instead.
 
 Both `data/snapshots/` and `results/` are committed for this reason. `make robust` regenerates the
 robustness set (edge +0.000 on 20/20; the rewritten files now differ from the committed ones in additive fields, see [results/README.md](results/README.md#re-running-the-robustness-and-long-history-studies)); `python scripts/_verify_divergence.py` recounts the
