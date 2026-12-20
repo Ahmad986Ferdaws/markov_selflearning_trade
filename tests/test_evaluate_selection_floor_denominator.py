@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.services import evaluation
 from app.services.evaluation import causal_states, evaluate
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -55,3 +56,26 @@ def test_alone_in_the_grid_that_window_is_reported_as_single_regime():
 
     assert rep.chosen_window == 400
     assert len([w for w in rep.warnings if w.startswith(FALLBACK_PREFIX)]) == 1
+
+
+def test_a_regime_at_exactly_ten_percent_of_train_days_counts_with_unlabelled_warm_up(monkeypatch):
+    # 220 train days, 20 of them unlabelled warm-up, 22 bear: 22/220 is exactly
+    # 10% and must count, although (22/200) * (200/220) < 0.10 in floating point.
+    assert (22 / 200) * (200 / 220) < 0.10
+
+    def _states(returns, window, k):
+        states = [None] * len(returns)
+        labels = ["bear"] * 22 + ["bull"] * 178
+        for offset, label in enumerate(labels):
+            states[MIN_TRAIN + 20 + offset] = label
+        split = MIN_TRAIN + 220
+        for i in range(split, len(returns)):
+            states[i] = "bull" if i % 2 else "bear"
+        return states
+
+    monkeypatch.setattr(evaluation, "causal_states", _states)
+    history = _history().iloc[: 401]  # 400 returns -> split 280 = MIN_TRAIN + 220
+
+    rep = evaluate(history, grid_windows=(10,), grid_k=(0.05,))
+
+    assert not any(w.startswith(FALLBACK_PREFIX) for w in rep.warnings)
