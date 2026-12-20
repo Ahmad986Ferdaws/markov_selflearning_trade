@@ -22,8 +22,9 @@ you want the evidence, and [STATUS.md](STATUS.md) if you want to know what is do
 
 ## Legacy (pre-reframe build docs)
 
-These describe the original 15-second intraday paper-trading loop, now quarantined behind
-`ALLOW_LEGACY_AGENT_API` and kept only for the `/runs` API.
+These describe the original 15-second intraday paper-trading loop, now quarantined: kept only
+for the `/runs` API, where baseline runs still start the loop. `ALLOW_LEGACY_AGENT_API` (off by
+default) gates only its LLM-agent strategy.
 
 | Doc | What it holds |
 |---|---|
