@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -5,13 +6,19 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.api.routes import health, runs
+from app.config import get_settings
 from app.db import init_db
 from app.exceptions import ApiError, api_error_handler
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     init_db()
+    if get_settings().allow_legacy_agent_api:
+        logger.warning("ALLOW_LEGACY_AGENT_API=true: POST /runs and GET /runs/{id}/comparison "
+                       "can spend ANTHROPIC_API_KEY; keep this server local")
     yield
 
 
