@@ -13,6 +13,7 @@ import os
 import re
 import uuid
 from dataclasses import asdict
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -66,6 +67,11 @@ def _require_pinnable(history: pd.DataFrame, symbol: str) -> None:
     raise ValueError(f"refusing to pin the pull for {symbol}: {problem}")
 
 
+def _utc_today() -> date:
+    """Today's UTC date: the first day whose daily bar is not settled yet."""
+    return datetime.now(timezone.utc).date()
+
+
 def load_or_fetch(
     symbol: str,
     years: int = 3,
@@ -76,6 +82,10 @@ def load_or_fetch(
 
     Pin once, reuse forever — so the "official" result is reproducible. Pass
     refresh=True (or delete the snapshot) to re-pull fresh data.
+
+    A new pin ends at the last completed UTC day: a bar dated today or later is
+    still moving, so it is dropped before the pull is written. A pull with no
+    settled bar is refused. Cached reads are returned as they were pinned.
     """
     cache_dir = Path(cache_dir)
     path = snapshot_path(symbol, years, cache_dir)
@@ -83,6 +93,14 @@ def load_or_fetch(
         return pd.read_pickle(path), f"cache:{path}"
     history = fetch_daily_history(symbol, years=years)
     _require_pinnable(history, symbol)
+    # The dates are increasing, so the last row decides. Slice only when it is
+    # unsettled: a settled pull is pickled exactly as it was fetched. (Read the
+    # last date from .array: index[-1] fills a cache that changes the pickle.)
+    today = _utc_today()
+    if history.index.array[-1].date() >= today:
+        history = history.loc[[stamp.date() < today for stamp in history.index]]
+        if history.empty:
+            raise ValueError(f"refusing to pin the pull for {symbol}: no settled daily bar")
     cache_dir.mkdir(parents=True, exist_ok=True)
     # Same shape as atomic_write_text below: write next to the pin, rename onto
     # it. An interrupted write leaves the old pin, never a truncated pickle.

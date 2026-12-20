@@ -27,6 +27,10 @@ pickle has the same effect on the next run. Either way the result is a new data 
 new record under `results/`, and every doc that quotes the old numbers has to change in the
 same pull request. A refresh is a new finding, not a reproduction.
 
+A new pin ends at the last completed UTC day. `load_or_fetch` drops any bar dated today (UTC)
+or later before it writes the pickle, because that day's close is still moving, and refuses a
+pull that has no settled bar at all. A pin that is read back from disk is never trimmed.
+
 ## `agent_cache/`
 
 `data/agent_cache/` is git-ignored. It holds the LLM agent's responses keyed by a hash of the
