@@ -638,7 +638,8 @@ function setActive(i){
   const M={bull:{bull:.88,side:.12,bear:0},side:{bull:.03,side:.94,bear:.02},bear:{bull:0,side:.18,bear:.82}};
   const labelTxt={bull:'BULL',side:'SIDE',bear:'BEAR'};
 
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }catch(e){ return; }
   renderer.setClearColor(0x000000,0);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(38,1,0.1,100);
