@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 import numpy as np
 
@@ -134,6 +135,9 @@ def main(argv: list[str] | None = None) -> None:
             COMMANDS[args.command](*args.symbols)
         except FileNotFoundError as error:   # pairs are read from pinned snapshots only
             parser.error(f"no pinned snapshot for that pair ({error}); nothing is fetched live")
+        except (ValueError, OSError) as error:   # a pin that loads but cannot be used
+            print(f"kalman-cli: could not run {args.command}: {error}", file=sys.stderr)
+            raise SystemExit(1) from error
     else:
         if args.symbols:
             parser.error(f"`{args.command}` takes no symbols, got {args.symbols}")
