@@ -173,6 +173,18 @@ def main(argv: list[str] | None = None) -> None:
         # memory were already paid for, and a re-run is only free if they are kept.
         if agent is not None:
             agent.cache.save()
+    # The provenance counters below are only printed; the saved record would
+    # show an agent row with no caveat. Held decisions go into the report's own
+    # warnings, so the record and anything that reads it carry them too.
+    if agent is not None and agent.stats.decisions:
+        st = agent.stats
+        held = st.unparseable_hold + st.errors + st.budget_holds + st.cache_only_holds
+        if held:
+            report.warnings.append(
+                f"Agent row: {held} of {st.decisions} decisions held the prior position "
+                f"instead of using a model reply (unparseable {st.unparseable_hold}, "
+                f"error {st.errors}, budget {st.budget_holds}, "
+                f"cache-only {st.cache_only_holds}); treat the agent row accordingly.")
     print(format_daily_report(report))
 
     if agent is not None:
