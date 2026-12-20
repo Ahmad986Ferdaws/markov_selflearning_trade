@@ -588,6 +588,16 @@ def evaluate(
             "is reported as 0."
         )
 
+    # A policy that never left cash shows a flat 0.00% row; beside a falling
+    # buy-and-hold that reads as a win, so say it is not a result.
+    if accuracy.n > 0:
+        for p in policy_results:
+            if p.num_trades == 0:
+                warnings.append(
+                    f"Policy '{p.name}' never took a position on the test window: its 0.00% "
+                    "return, 0 Sharpe and 0 drawdown are 0 by construction, not a result."
+                )
+
     # Gate 7 — all accuracy is stay-day credit. The only days any predictor can
     # beat persistence are the days the regime actually changes; a model whose
     # switch recall is zero has, by construction, no skill over persistence no
