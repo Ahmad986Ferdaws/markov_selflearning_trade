@@ -47,12 +47,15 @@ def test_an_impossible_cost_is_refused_when_it_comes_from_the_environment(monkey
 @pytest.mark.parametrize("field", FIELDS)
 @pytest.mark.parametrize("value", GOOD)
 def test_a_cost_inside_the_range_loads(field, value):
-    assert getattr(Settings(_env_file=None, **{field: value}), field) == value
+    rates = {**dict.fromkeys(FIELDS, 0), field: value}      # the sum must stay below 100 too
+    assert getattr(Settings(_env_file=None, **rates), field) == value
 
 
 @pytest.mark.parametrize("field", FIELDS)
 @pytest.mark.parametrize("raw, expected", [("0", 0.0), ("0.3", 0.3), ("99.9", 99.9)])
 def test_a_cost_inside_the_range_loads_from_the_environment(monkeypatch, field, raw, expected):
+    for name in FIELDS:
+        monkeypatch.setenv(name.upper(), "0")               # the sum must stay below 100 too
     monkeypatch.setenv(field.upper(), raw)
     assert getattr(Settings(_env_file=None), field) == expected
 
