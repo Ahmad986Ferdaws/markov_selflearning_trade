@@ -63,8 +63,11 @@ mixed.
 
 Hysteretic state machine (`exit_z < entry_z` validated), emergency stop, max holding,
 cooldown, warm-up; gates for warm-up, stale data, invalid signal, extreme beta, and relationship
-health. Health monitoring is unit-aware and causal — NIS windows, lagged |z| CUSUM, beta
-uncertainty ratio — never the raw covariance trace (mixed units, price-scale dependent).
+health. Health monitoring is unit-aware and causal, never the raw covariance trace (mixed
+units, price-scale dependent). The walk-forward's gate is `health_from_signal`: a trailing
+mean z² window plus a lagged |z| CUSUM, identical for every variant. `health_series` is the
+record-based form for Kalman output (an NIS window in place of z², the same CUSUM, plus a
+beta-uncertainty ratio); the walk-forward does not use it.
 
 ## Walk-forward protocol
 
@@ -82,6 +85,10 @@ conditional on correct specification and **does not establish a trading edge**.
 SPY/QQQ daily from this repo's pinned 20-year snapshots (offline, reproducible) · $100k
 capital · gross target $100k, cap 2× · entry z 2.0 / exit 0.5 / stop 4.0 · warm-up 60 ·
 commission 1bp + half-spread 2bp + slippage 2bp per side · borrow 25bp/yr · next-open fills.
+
+Entry z 2.0 / exit 0.5 are `StrategyConfig`'s defaults. The walk-forward does not trade them
+as given: it chooses (entry, exit) per fold and variant on the validation window from the
+predeclared grid (1.5, 0.5), (2.0, 0.5), (2.5, 1.0).
 
 ## Findings (honest)
 
