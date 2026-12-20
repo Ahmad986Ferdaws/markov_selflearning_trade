@@ -169,7 +169,7 @@ def format_diagnosis(rec: dict) -> str:
         for p in pols:
             lines.append(
                 f"  {p['name']:<12} return {float(p['total_return']):+8.1%}   "
-                f"sharpe {float(p['sharpe']):+6.2f}   trades {p.get('num_trades', 0)}"
+                f"sharpe {float(p['sharpe']):+6.2f}   trades {p.get('num_trades', 'n/a')}"
             )
         rets = [float(p["total_return"]) for p in pols]
         if rets and max(rets) < 0:
