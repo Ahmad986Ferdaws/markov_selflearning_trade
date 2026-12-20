@@ -89,7 +89,8 @@ class AnthropicProvider(LLMProvider):
         import anthropic
 
         if self._client is None:
-            self._client = anthropic.Anthropic(api_key=self._api_key)
+            # one attempt: the budget is charged once per messages.create, so the SDK must not multiply it
+            self._client = anthropic.Anthropic(api_key=self._api_key, max_retries=0)
         msg = self._client.messages.create(
             model=self.model,
             max_tokens=200,
