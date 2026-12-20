@@ -73,7 +73,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             parser.error(f"{name.upper()} must be a finite percentage in [0, 100)")
     # Only forwarded when given, so the report keeps its own default (3 years).
     years = {} if args.years is None else {"years": args.years}
-    symbol = args.symbol.strip() if args.symbol is not None else s.regime_symbol
+    symbol = (args.symbol if args.symbol is not None else s.regime_symbol).strip().upper()
     # The load can fail in ways the checks above cannot see (an unknown ticker,
     # a truncated pickle); one line, not a traceback. Exception, not
     # BaseException: Ctrl-C still interrupts.
