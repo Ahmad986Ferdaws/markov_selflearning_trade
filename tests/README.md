@@ -32,7 +32,7 @@ the files in this folder; this page only writes it down.
 |---|---|---|
 | Scope | [`test_scope_tripwires.py`](test_scope_tripwires.py) | No exchange, wallet or chain SDK imported anywhere; no credential-shaped literal committed; every `docs/` link in README resolves. |
 | Web surface | [`test_web_surface.py`](test_web_surface.py) | The OpenAPI inventory is exactly the legacy `/runs` routes plus `/health`. |
-| Agent invariants | [`test_agent_invariants.py`](test_agent_invariants.py) | The agent stays CLI-only and credentials never travel as function arguments. |
+| Agent invariants | [`test_agent_invariants.py`](test_agent_invariants.py) | The agent stays CLI-only and neither agent entry point (`make_provider`, `build_agent_policy`) accepts a credential argument. |
 | Version | [`test_version_consistency.py`](test_version_consistency.py) | `app.__version__`, `pyproject.toml` and the newest CHANGELOG heading agree. |
 | Committed evidence | [`test_committed_results_records.py`](test_committed_results_records.py), [`test_instrument_validation.py`](test_instrument_validation.py) | The run records say what README and docs/16, 18 and 19 quote; the harness detects planted structure (positive controls) and reproduces the zero on sticky synthetic data. |
 
