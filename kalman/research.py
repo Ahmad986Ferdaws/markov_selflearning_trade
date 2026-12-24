@@ -573,7 +573,8 @@ def format_report(res: dict, pair_name: str) -> str:
              ""]
     for fr in res["folds"][:1]:
         lines.append(f"fold 0 diagnostics (train only): {fr['diagnostics']}")
-        lines.append(f"fold 0 calibration: {fr['calibrated']}")
+        lines.append("fold 0 calibration: "
+                     + ", ".join(f"{k}={v:g}" for k, v in fr["calibrated"].items()))
         lines.append("")
     if not res["aggregate"]:
         # No fold fitted -> no variant was ever run. Say so instead of falling
