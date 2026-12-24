@@ -23,7 +23,8 @@ Run:  python scripts/independent_rederivation.py [--snapshot PATH]
 Exit codes:
   0  REPRODUCED: every expected number matched
   1  MISMATCH: the snapshot is the pinned one but the numbers differ (engine or rule bug)
-  2  SNAPSHOT CHANGED or missing: the pickle is not the pinned data (or does not exist); re-pin before re-deriving
+  2  SNAPSHOT CHANGED or missing, or UNREADABLE: the pickle is not the pinned data (or does not exist,
+     or cannot be loaded as a pandas frame); re-pin before re-deriving
 """
 
 from __future__ import annotations
@@ -96,7 +97,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SNAPSHOT MISSING — {args.snapshot} does not exist; re-pin it "
               "(evaluate-cli --refresh) before re-deriving.")
         return 2
-    closes = hist["Close"] if "Close" in hist.columns else hist.squeeze()
+    except Exception as error:
+        # a truncated, foreign or non-pickle file (or a directory) is wrong data on
+        # disk, not a rule bug: same exit code as SNAPSHOT MISSING / CHANGED
+        print(f"SNAPSHOT UNREADABLE — {args.snapshot}: {type(error).__name__} while "
+              "loading the pickle; re-pin it (evaluate-cli --refresh) before re-deriving.")
+        return 2
+    if not isinstance(hist, (pd.DataFrame, pd.Series)):
+        print(f"SNAPSHOT UNREADABLE — {args.snapshot}: {type(hist).__name__} is not a "
+              "pandas DataFrame or Series; re-pin it (evaluate-cli --refresh) before "
+              "re-deriving.")
+        return 2
+    is_frame_with_close = isinstance(hist, pd.DataFrame) and "Close" in hist.columns
+    closes = hist["Close"] if is_frame_with_close else hist.squeeze()
     digest = snapshot_hash(closes)
     print(f"snapshot={args.snapshot}  rows={len(closes)}  hash={digest[:12]}")
     if digest != EXPECTED_HASH:
