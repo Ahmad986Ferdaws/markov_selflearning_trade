@@ -172,7 +172,13 @@ def main(argv: list[str] | None = None) -> None:
         # On every way out, Ctrl-C and a refused run included: the replies in
         # memory were already paid for, and a re-run is only free if they are kept.
         if agent is not None:
-            agent.cache.save()
+            # A failed save must not cost the finished run its report and record,
+            # nor replace the Ctrl-C or the refusal already on its way out.
+            try:
+                agent.cache.save()
+            except OSError as error:
+                print(f"[agent] WARNING: could not save the response cache ({error}); "
+                      "a re-run will pay for these replies again", file=sys.stderr)
     # The provenance counters below are only printed; the saved record would
     # show an agent row with no caveat. Held decisions go into the report's own
     # warnings, so the record and anything that reads it carry them too.
