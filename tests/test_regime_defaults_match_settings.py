@@ -5,9 +5,6 @@ notebooks, the replay's regime_feature) rely on the function defaults. If a
 literal in app/services/regime.py drifts from app/config.py, those callers
 silently change behaviour with no failing test. These assertions tie every
 regime default to the Settings field it mirrors.
-
-evaluate() is deliberately left out: its grid_k default differs from
-Settings today and is a separate fix.
 """
 
 import inspect
