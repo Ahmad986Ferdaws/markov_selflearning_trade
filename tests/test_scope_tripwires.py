@@ -64,9 +64,24 @@ def test_no_exchange_wallet_or_chain_sdk_is_imported_anywhere():
     assert not offenders, f"out-of-scope SDK imported: {offenders}"
 
 
+_NOT_A_CHECKOUT = "not a git checkout: tracked files unknown"
+
+
 def _tracked_files() -> list[Path]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True)
-    return [ROOT / p for p in out.stdout.decode("utf-8").split("\0") if p]
+    """Every file git tracks. Skips the calling test only where git cannot say
+    (no git binary, or a source export with no .git); inside a checkout a
+    failing git still fails the test, and so does an empty listing."""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True)
+    except OSError:
+        pytest.skip(_NOT_A_CHECKOUT)
+    except subprocess.CalledProcessError:
+        if (ROOT / ".git").exists():
+            raise
+        pytest.skip(_NOT_A_CHECKOUT)
+    files = [ROOT / p for p in out.stdout.decode("utf-8").split("\0") if p]
+    assert files, "git ls-files listed nothing inside a checkout"
+    return files
 
 
 def _text_of(path: Path) -> str | None:
@@ -123,7 +138,10 @@ def test_no_env_file_is_tracked_except_the_example_and_dot_env_is_ignored():
         if p.name == ".env" or (p.name.startswith(".env.") and p.name != ".env.example")
     ]
     assert env_like == [], f".env files must never be tracked: {env_like}"
-    ignored = subprocess.run(["git", "check-ignore", "-q", ".env"], cwd=ROOT, check=False)
+    try:
+        ignored = subprocess.run(["git", "check-ignore", "-q", ".env"], cwd=ROOT, check=False)
+    except OSError:
+        pytest.skip(_NOT_A_CHECKOUT)
     assert ignored.returncode == 0, ".env must be git-ignored"
 
 
