@@ -174,7 +174,15 @@ def load_pair_csv(path1: str | Path, path2: str | Path,
                 # to_datetime would read numbers as nanoseconds since 1970
                 raise ValueError(f"{p}: date column {date_col!r} is numeric; write dates "
                                  "as text such as 2020-01-31")
-            df[date_col] = pd.to_datetime(df[date_col])
+            try:
+                df[date_col] = pd.to_datetime(df[date_col])
+            except (ValueError, TypeError) as error:
+                # pandas' own message is a multi-line hint naming neither; keep
+                # its first line, without the dangling lead-in to the hint
+                reason = (str(error).splitlines() or [type(error).__name__])[0]
+                reason = reason.removesuffix("You might want to try:").rstrip()
+                raise ValueError(f"{p}: date column {date_col!r} holds a value that "
+                                 f"is not a date ({reason})") from error
             df = df.set_index(date_col)
         return df
     return align_pair(_read(path1), _read(path2), name1, name2)
