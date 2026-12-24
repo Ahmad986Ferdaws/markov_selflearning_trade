@@ -28,11 +28,17 @@ def _history(rows: int = 400) -> pd.DataFrame:
                         index=pd.date_range("2020-01-01", periods=rows, freq="D"))
 
 
-@pytest.mark.parametrize("fee_pct, slippage_pct", [
-    (60, 60), (50, 50), (float("nan"), 0.5), (0.3, float("inf")),
-])
+@pytest.mark.parametrize("fee_pct, slippage_pct", [(60, 60), (50, 50)])
 def test_a_combined_cost_of_100_percent_or_more_is_refused(fee_pct, slippage_pct):
     with pytest.raises(ValueError, match=MESSAGE):
+        walk_forward_backtest(_history(), fee_pct=fee_pct, slippage_pct=slippage_pct)
+
+
+@pytest.mark.parametrize("fee_pct, slippage_pct", [(float("nan"), 0.5), (0.3, float("inf"))])
+def test_a_non_finite_rate_is_refused_by_the_per_rate_check(fee_pct, slippage_pct):
+    # still refused; since the per-rate check was added it answers first, with
+    # evaluate()'s message, before the sum is looked at
+    with pytest.raises(ValueError, match="cost percentages must be finite and nonnegative"):
         walk_forward_backtest(_history(), fee_pct=fee_pct, slippage_pct=slippage_pct)
 
 
