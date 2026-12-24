@@ -76,6 +76,9 @@ def _train_window(n: int, train_start: int, train_end: int, name: str) -> None:
 def signals_static_ols(y: np.ndarray, x: np.ndarray, train_end: int,
                        z_window: int = 60, train_start: int = 0,
                        ) -> tuple[np.ndarray, np.ndarray]:
+    if len(y) != len(x):
+        raise ValueError(f"signals_static_ols: y and x must align, got {len(y)} and "
+                         f"{len(x)} bars")
     _train_window(len(y), train_start, train_end, "signals_static_ols")
     ys, xs = y[train_start:train_end], x[train_start:train_end]
     A = np.column_stack([xs, np.ones(len(xs))])
@@ -86,6 +89,9 @@ def signals_static_ols(y: np.ndarray, x: np.ndarray, train_end: int,
 
 def signals_rolling_ols(y: np.ndarray, x: np.ndarray, window: int = 120,
                         z_window: int = 60) -> tuple[np.ndarray, np.ndarray]:
+    if len(y) != len(x):
+        raise ValueError(f"signals_rolling_ols: y and x must align, got {len(y)} and "
+                         f"{len(x)} bars")
     n = len(y)
     # below 3 bars the fit is empty or exactly determined; a window as long as
     # the series never fits at all and the variant would be silently flat
@@ -108,6 +114,9 @@ def signals_ew_ols(y: np.ndarray, x: np.ndarray, lam: float = 0.99,
                    z_window: int = 60) -> tuple[np.ndarray, np.ndarray]:
     """Exponentially weighted recursive least squares (forgetting factor lam).
     The bar-t residual uses the state fitted through t-1 (prediction error)."""
+    if len(y) != len(x):
+        raise ValueError(f"signals_ew_ols: y and x must align, got {len(y)} and "
+                         f"{len(x)} bars")
     # the covariance is divided by lam each bar: 0 divides by zero, > 1 makes
     # it grow without bound, < 0 flips its sign
     if (isinstance(lam, (bool, np.bool_))
