@@ -172,6 +172,7 @@ class ResponseCache:
         self._d: dict[str, str] = {}
         self.hits = 0
         self.misses = 0
+        self._unreadable = False    # the file exists but could not be loaded
         if self.path and self.path.exists():
             try:
                 loaded = json.loads(self.path.read_text())
@@ -183,6 +184,7 @@ class ResponseCache:
             except Exception as error:  # noqa: BLE001 - corrupt cache shouldn't kill a run
                 logger.warning("response cache %s unreadable (%s); starting empty", self.path, error)
                 self._d = {}
+                self._unreadable = True
 
     def contains(self, key: str) -> bool:
         return key in self._d
@@ -201,6 +203,15 @@ class ResponseCache:
     def save(self) -> None:
         if not self.path:
             return
+        if self._unreadable:
+            # The file on disk was never loaded: writing over it would destroy
+            # replies that may still be recoverable by hand. Keep it aside, once.
+            self._unreadable = False
+            if self.path.exists():
+                kept = self.path.with_name(self.path.name + ".unreadable")
+                self.path.replace(kept)
+                logger.warning("unreadable response cache kept as %s; saving a new %s",
+                               kept, self.path)
         # atomic rename, umask-respecting mode (not tempfile's 0o600)
         atomic_write_text(self.path, json.dumps(self._d, indent=2, sort_keys=True))
 
