@@ -50,8 +50,10 @@ they never change a number. The authoritative list is the code in
 [`app/services/evaluation.py`](../app/services/evaluation.py) and, for the last one,
 [`app/cli/evaluate.py`](../app/cli/evaluate.py).
 
-**Uniform-row fallback.** When a state has never been left, its transition row is set to
-1/3 each. Disclosed in `estimate_transition_matrix`; on every scored day of the 28 runs in
+**Uniform-row fallback.** When no transition out of a state has been counted yet (the state
+has not appeared as an origin day; a self-transition counts), its transition row is set to
+1/3 each; a state that has been occupied and never left has a row of 1.0 on itself, not the
+fallback. Disclosed in `estimate_transition_matrix`; on every scored day of the 28 runs in
 the logic-depth study it never fired (per-step self-probability ≥ 0.600); the one recorded
 firing is docs/16's early-BTC sub-period, where a 2-day bear class met an empty row and cost
 0.167 balanced accuracy. See docs/19.
