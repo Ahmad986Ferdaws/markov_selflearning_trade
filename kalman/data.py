@@ -8,6 +8,10 @@ never forward/backward filled here, and backward filling is banned everywhere.
 Real data enters through `load_pair_from_snapshots` (this repo's pinned
 yfinance pickles — reproducible offline) or `load_pair_csv` (documented
 adapter: two CSV/Parquet files with a datetime index and Open/Close columns).
+CSV works out of the box; a .parquet/.pq file needs pyarrow or fastparquet,
+which are not project dependencies. Both loaders need the two legs to share at
+least 250 timestamps (`align_pair`'s default `min_overlap`, which neither
+loader lets the caller change), otherwise 'pair overlap too short: N < 250'.
 
 Synthetic generators are SEEDED and return their ground truth so tests can
 verify recovery instead of eyeballing it. Synthetic results are never
@@ -132,7 +136,11 @@ def load_pair_from_snapshots(sym1: str, sym2: str, years: int = 20,
 def load_pair_csv(path1: str | Path, path2: str | Path,
                   name1: str = "P1", name2: str = "P2") -> PairData:
     """CSV/Parquet adapter. Files need a datetime index column named 'Date'
-    (or the first column) and Open/Close columns."""
+    (or the first column) and Open/Close columns. A .parquet/.pq file needs
+    pyarrow or fastparquet, which this project does not install; CSV works out
+    of the box. The two files must share at least 250 timestamps
+    (`align_pair`'s default `min_overlap`, not adjustable here), otherwise the
+    load fails with 'pair overlap too short: N < 250'."""
     def _read(p: str | Path) -> pd.DataFrame:
         p = Path(p)
         df = pd.read_parquet(p) if p.suffix in (".parquet", ".pq") else pd.read_csv(p)
