@@ -402,13 +402,13 @@ def format_report(report: ComparisonReport) -> str:
         f"baseline={b.regimes_seen} agent={a.regimes_seen}",
         "",
         f"{'Metric':<26} {'Baseline':>12} {'Agent':>12}",
-        f"{'Total return':<26} {b.total_return:>11.2%} {a.total_return:>11.2%}",
+        f"{'Total return':<26} {b.total_return:>12.2%} {a.total_return:>12.2%}",
         f"{sharpe_label:<26} {b.annual_sharpe:>12.3f} {a.annual_sharpe:>12.3f}",
-        f"{'Max drawdown':<26} {b.max_drawdown:>11.2%} {a.max_drawdown:>11.2%}",
+        f"{'Max drawdown':<26} {b.max_drawdown:>12.2%} {a.max_drawdown:>12.2%}",
         # no close means no win rate: 0.00% would read as "every close lost"
         f"{'Win rate (per close)':<26} "
-        f"{(f'{b.win_rate:.2%}' if b.num_closes else 'n/a'):>11} "
-        f"{(f'{a.win_rate:.2%}' if a.num_closes else 'n/a'):>11}",
+        f"{(f'{b.win_rate:.2%}' if b.num_closes else 'n/a'):>12} "
+        f"{(f'{a.win_rate:.2%}' if a.num_closes else 'n/a'):>12}",
         f"{'Trades':<26} {b.num_trades:>12} {a.num_trades:>12}",
         f"{'Closes':<26} {b.num_closes:>12} {a.num_closes:>12}",
         f"{'Total costs':<26} {b.total_costs:>12.2f} {a.total_costs:>12.2f}",
