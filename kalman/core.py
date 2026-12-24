@@ -215,7 +215,7 @@ class PairFilter:
         p2 = _finite_real(p2, "p2")
         if y is not None:
             y = _finite_real(y, "y")
-        self._t += 1
+        t = self._t + 1          # committed only if the step is accepted
 
         Qt = self.Q
         if self.adaptive is not None:
@@ -227,8 +227,8 @@ class PairFilter:
         P_prior = _symmetrize(self.P + Qt)
 
         if y is None:
-            self.x, self.P = x_prior, P_prior
-            return StepRecord(self._t, False, x_prior, P_prior, None, None, None,
+            self.x, self.P, self._t = x_prior, P_prior, t
+            return StepRecord(t, False, x_prior, P_prior, None, None, None,
                               None, self.x.copy(), self.P.copy(), None, None)
 
         _assert_finite("y", y)
@@ -248,7 +248,8 @@ class PairFilter:
         self.P = _symmetrize(IKH @ P_prior @ IKH.T + np.outer(K, K) * self.R)
 
         ll = -0.5 * (math.log(2.0 * math.pi * S) + e * e / S)
-        return StepRecord(self._t, True, x_prior, P_prior, e, S, z,
+        self._t = t
+        return StepRecord(t, True, x_prior, P_prior, e, S, z,
                           K.copy(), self.x.copy(), self.P.copy(), ll, e * e / S)
 
 
@@ -287,7 +288,7 @@ class TrendFilter:
         dt = _positive(dt, "dt")
         if y is not None:
             y = _finite_real(y, "y")
-        self._t += 1
+        t = self._t + 1          # committed only if the step is accepted
         mult = 1.0
         if self.adaptive is not None:
             mult = self.adaptive.multiplier(
@@ -298,8 +299,8 @@ class TrendFilter:
         P_prior = _symmetrize(F @ self.P @ F.T + self._Q(dt, mult))
 
         if y is None:
-            self.x, self.P = x_prior, P_prior
-            return StepRecord(self._t, False, x_prior, P_prior, None, None, None,
+            self.x, self.P, self._t = x_prior, P_prior, t
+            return StepRecord(t, False, x_prior, P_prior, None, None, None,
                               None, self.x.copy(), self.P.copy(), None, None)
 
         _assert_finite("y", y)
@@ -314,7 +315,8 @@ class TrendFilter:
         IKH = np.eye(2) - np.outer(K, H)
         self.P = _symmetrize(IKH @ P_prior @ IKH.T + np.outer(K, K) * self.R)
         ll = -0.5 * (math.log(2.0 * math.pi * S) + e * e / S)
-        return StepRecord(self._t, True, x_prior, P_prior, e, S, z,
+        self._t = t
+        return StepRecord(t, True, x_prior, P_prior, e, S, z,
                           K.copy(), self.x.copy(), self.P.copy(), ll, e * e / S)
 
 
