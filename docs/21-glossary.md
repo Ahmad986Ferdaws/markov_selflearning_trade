@@ -9,6 +9,11 @@ standard deviation, bear when it is below `-k` times it, sideways otherwise. The
 lives in one function, `label_state` in `app/services/regime.py`, and is causal by
 construction: the window ends at the day being labelled.
 
+**Observed-state Markov chain.** The model here: the three regime labels are computed
+directly from trailing returns and the transition matrix is counted from those visible
+labels (`estimate_transition_matrix`). It is not a hidden Markov model: there is no latent
+state, no emission distribution and no EM/Baum-Welch fit.
+
 **Walk-forward.** The evaluation loop in `app/services/evaluation.py`. At each day *t*
 the transition matrix is estimated from states up to and including *t*, a prediction is
 made for *t + 1*, and every policy chooses its position for *t + 1* from the same

@@ -68,7 +68,7 @@ All four positioning lenses converged on the same read: **this is a measurement 
 3. **Phase C live run** — the one experiment that adds new information; needs a reachable model (Ollama on the M4, or `ANTHROPIC_API_KEY`).
 4. **Switch snapshots to Parquet/CSV** — kill the pickle-portability risk for good.
 5. **Add a longer / multi-cycle history test** — the only thing that could overturn the null. *(Since resolved: the long-history study, [docs/18](18-long-history.md).)*
-6. **Reframe the docs' "Markov model" → "observed-state Markov chain"** once, with a one-line note vs. HMMs, to pre-empt the obvious critique.
+6. **Reframe the docs' "Markov model" → "observed-state Markov chain"** once, with a one-line note vs. HMMs, to pre-empt the obvious critique. *(Since resolved: the glossary entry in [docs/21](21-glossary.md).)*
 7. **Test the three uncovered services** or explicitly mark them deprecated in the suite. *(Since resolved: ingestion, runner and runs-API tests now exist.)*
 
 ## 7. Bottom line
