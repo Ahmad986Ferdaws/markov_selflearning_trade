@@ -428,7 +428,8 @@ def run_phase0_report(
         "Stationary distribution:",
         ", ".join(f"{STATE_ORDER[i]}={pi[i]:.4f}" for i in range(len(STATE_ORDER))),
         "",
-        f"Current regime feature: state={feat.state}, p_next={feat.p_next}",
+        (f"Current regime feature: state={feat.state}, p_next: "
+         + ", ".join(f"{s}={feat.p_next[s]:.4f}" for s in STATE_ORDER)),
         "",
         "--- Backtest (walk-forward, no lookahead) ---",
     ]
@@ -454,7 +455,7 @@ def run_phase0_report(
     lines.extend([
         f"No cost  — Sharpe: {bt_no_cost.annual_sharpe:.3f}, Annualized return (252 bars/yr): {bt_no_cost.annual_return:.2%}, MaxDD: {bt_no_cost.max_drawdown:.2%}",
         f"With cost — Sharpe: {bt_cost.annual_sharpe:.3f}, Annualized return (252 bars/yr): {bt_cost.annual_return:.2%}, MaxDD: {bt_cost.max_drawdown:.2%}",
-        f"Regime mix: {bt_cost.regime_mix}",
+        "Regime mix: " + ", ".join(f"{s}={share:.1%}" for s, share in bt_cost.regime_mix.items()),
         "",
     ])
     if bt_cost.sparse_warnings:
