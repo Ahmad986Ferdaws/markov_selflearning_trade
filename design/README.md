@@ -7,7 +7,7 @@ One page, served as-is. Nothing in this folder is built; what is here is what is
 | [index.html](index.html) | The whole site: markup, CSS and JS in one file. The equity chart is drawn from real held-out engine output, not a generated series. |
 | [favicon.svg](favicon.svg) | The tab icon. |
 | [robots.txt](robots.txt) | Allows everything; it is one public page. |
-| [vercel.json](vercel.json) | Response headers: the Content-Security-Policy, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a one-week cache for the favicon. |
+| [vercel.json](vercel.json) | Response headers: the Content-Security-Policy, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and a one-week cache for the favicon. |
 | [philosophy.md](philosophy.md) | The original design notes and the record of the refinement pass. |
 
 `.vercel/`, the project link Vercel writes locally, is git-ignored.
