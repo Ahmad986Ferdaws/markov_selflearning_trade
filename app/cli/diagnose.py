@@ -74,6 +74,8 @@ def as_run_record(rec) -> dict:
         raise NotARunRecord("run record has no held-out predictions (accuracy.n = 0); nothing to diagnose")
     if "symbol" in rec and not isinstance(rec["symbol"], str):
         raise NotARunRecord("run record 'symbol' must be a string")
+    if "data_hash" in rec and not isinstance(rec["data_hash"], str):
+        raise NotARunRecord("run record 'data_hash' must be a string")
     pols = rec.get("policies", [])
     if not isinstance(pols, list) or any(not isinstance(p, dict) for p in pols):
         raise NotARunRecord("run record 'policies' must be a list of objects")
@@ -142,7 +144,8 @@ def format_diagnosis(rec: dict) -> str:
 
     lines = [
         f"=== Diagnosis: {rec.get('symbol', '?')} "
-        f"(data {str(rec.get('data_hash', ''))[:12]}, n={n} held-out days) ===",
+        # absent (or empty) is not a hash: "data ," read as one that was cut off
+        f"(data {(rec.get('data_hash') or 'n/a')[:12]}, n={n} held-out days) ===",
         "",
         "-- The persistence bar --",
         f"  model hit-rate       {hit:7.1%}",
