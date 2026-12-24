@@ -415,15 +415,31 @@ def _validate_controls(
                 isinstance(value, (int, np.integer)))
     if not integer(min_train) or min_train < 2:
         raise ValueError("min_train must be an integer >= 2")
-    if not grid_windows or any(not integer(w) or w < 2
-                               for w in grid_windows):
+    def iterable(value: object) -> bool:
+        # a bare 20 is refused as a bad grid below, not with a TypeError
+        try:
+            iter(value)
+        except TypeError:
+            return False
+        return True
+    if not iterable(grid_windows) or not grid_windows or any(not integer(w) or w < 2
+                                                             for w in grid_windows):
         raise ValueError("grid_windows must contain integers >= 2")
-    if not grid_k or any(not finite(k) or k < 0 for k in grid_k):
+    if not iterable(grid_k) or not grid_k or any(not finite(k) or k < 0 for k in grid_k):
         raise ValueError("grid_k must contain finite nonnegative values")
     if any(not finite(c) or c < 0 for c in (fee_pct, slippage_pct)):
         raise ValueError("cost percentages must be finite and nonnegative")
     if float(fee_pct) + float(slippage_pct) >= 100:
         raise ValueError("combined one-way cost must be below 100 percent")
+
+
+def _materialised_grid(grid: object) -> object:
+    if isinstance(grid, (str, bytes)):
+        return grid
+    try:
+        return tuple(grid)
+    except TypeError:
+        return grid
 
 
 def _validate_policies(policies: dict[str, Policy]) -> None:
@@ -463,6 +479,10 @@ def evaluate(
     buy_hold; Phase C injects the LLM agent here without touching the engine.
     """
     policies = policies if policies is not None else DEFAULT_POLICIES
+    # An ndarray cannot be truth-tested and a generator is spent by one pass, so
+    # each grid is held as a tuple first. A str stays whole and a non-iterable
+    # stays as given: _validate_controls refuses both with the grid's message.
+    grid_windows, grid_k = (_materialised_grid(g) for g in (grid_windows, grid_k))
     _validate_controls(train_frac, grid_windows, grid_k, fee_pct, slippage_pct, min_train)
     _validate_policies(policies)
     _validate_symbol(symbol)
