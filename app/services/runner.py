@@ -123,6 +123,9 @@ async def run_loop(run_id: int, settings: Settings) -> None:
 
             today = _utc_today()
             if today > benchmark_day:
+                # persist_snapshot and run.trade_symbol checked a connection out
+                # again: hand it back before this network await too
+                db.commit()
                 # regime_feature uses only bars before the poll's day, so the frame
                 # fetched at start never gains a bar: a long run kept its first label
                 try:
