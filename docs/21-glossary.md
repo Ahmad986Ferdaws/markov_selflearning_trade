@@ -42,9 +42,13 @@ published total is 0 across 16,773 held-out predictions.
 report when it fires: regime-mix imbalance, no edge over naive, no edge over persistence,
 worse than persistence, possible overfit, constant-regime window, fewer than 30 held-out
 predictions, every grid configuration effectively single-regime, agent acting on
-low-confidence forecasts, and all accuracy being stay-day credit. Gates only append; they
-never change a number. The authoritative list is the code in
-[`app/services/evaluation.py`](../app/services/evaluation.py).
+low-confidence forecasts, all accuracy being stay-day credit, a policy that never took a
+position, a chosen window that leaves train days unlabelled, and grid windows that produced
+no train prediction. One more is appended by `evaluate-cli` rather than the engine: agent
+decisions that held the prior position instead of using a model reply. Gates only append;
+they never change a number. The authoritative list is the code in
+[`app/services/evaluation.py`](../app/services/evaluation.py) and, for the last one,
+[`app/cli/evaluate.py`](../app/cli/evaluate.py).
 
 **Uniform-row fallback.** When a state has never been left, its transition row is set to
 1/3 each. Disclosed in `estimate_transition_matrix`; on every scored day of the 28 runs in
