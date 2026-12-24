@@ -679,8 +679,7 @@ def audit_table(recs: list[StepRecord], decisions: list[Decision],
                          "ledger; pass the decisions backtest returned with it")
     recs = recs[start:start + len(led)]
     rows = []
-    for i, rec in enumerate(recs):
-        d = decisions[i] if i < len(decisions) else None
+    for i, (rec, d) in enumerate(zip(recs, decisions, strict=True)):
         rows.append({
             "t": i,                    # slice-local: the ledger/decision index
             "t_abs": rec.t,            # absolute filter step, for cross-reference
@@ -689,8 +688,8 @@ def audit_table(recs: list[StepRecord], decisions: list[Decision],
             "nis": rec.nis, "loglik": rec.loglik,
             "beta_post": float(rec.x_post[0]), "alpha_post": float(rec.x_post[1]),
             "beta_sd": math.sqrt(max(rec.P_post[0, 0], 0.0)),
-            "decision": d.reason if d else None,
-            "target": d.target.name if d else None,
+            "decision": d.reason,
+            "target": d.target.name,
         })
     at = pd.DataFrame(rows)
     led2 = led.reset_index()[["t", "obs_ts", "exec_ts", "s1", "s2", "cash", "equity",
