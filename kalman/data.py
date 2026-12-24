@@ -2,8 +2,11 @@
 
 Validation is fail-loud: unsorted, duplicated, non-positive, or misaligned
 price data is REJECTED before it can reach a filter. Missing interior values
-are surfaced explicitly (the filter handles them as predict-only steps) —
-never forward/backward filled here, and backward filling is banned everywhere.
+are surfaced explicitly — never forward/backward filled here, and backward
+filling is banned everywhere. Consumers differ on a missing close:
+`run_pair_filter` treats a NaN close on the first (y) leg as a predict-only
+step and `qualify_pair` drops the bar, while `walk_forward` and the ledger
+(`run_ledger`, so `backtest` too) refuse a pair that has one.
 
 Real data enters through `load_pair_from_snapshots` (this repo's pinned
 yfinance pickles — reproducible offline) or `load_pair_csv` (documented
@@ -89,7 +92,9 @@ def _validate_frame(df: pd.DataFrame, name: str) -> pd.DataFrame:
 def align_pair(p1: pd.DataFrame, p2: pd.DataFrame, name1: str, name2: str,
                min_overlap: int = 250) -> PairData:
     """Validate both legs and inner-join on timestamps. Interior NaNs survive
-    (explicitly handled downstream); rows missing from one leg entirely are
+    and are never filled here: `run_pair_filter` takes a NaN first-leg close as
+    a predict-only step and `qualify_pair` drops the bar, while `walk_forward`
+    and the ledger refuse the pair. Rows missing from one leg entirely are
     dropped by the join — that is calendar alignment, not imputation."""
     a = _validate_frame(p1, name1)
     b = _validate_frame(p2, name2)
