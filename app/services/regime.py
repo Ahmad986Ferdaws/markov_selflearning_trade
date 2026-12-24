@@ -188,6 +188,17 @@ def sparse_cell_warnings(states: pd.Series, min_count: int = 20) -> list[str]:
     return warnings
 
 
+def _close_series(history: pd.DataFrame) -> pd.Series:
+    """The close series of a daily history: its Close column, or its only column."""
+    closes = history["Close"] if "Close" in history.columns else history.squeeze()
+    # squeeze() hands a multi-column frame back unchanged, and a per-ticker
+    # (MultiIndex) frame keeps one Close column per ticker; the labelling code
+    # would then walk column labels instead of prices
+    if not isinstance(closes, pd.Series):
+        raise ValueError("history needs one Close column (or a single-column frame), not one per ticker")
+    return closes
+
+
 def regime_feature(
     history: pd.DataFrame,
     window: int = 20,
@@ -214,7 +225,7 @@ def regime_feature(
         raise ValueError(f"regime window must be an integer >= 2, got {window!r}")
     if not (np.isfinite(k) and k >= 0):
         raise ValueError(f"regime k must be finite and non-negative, got {k!r}")
-    closes = history["Close"] if "Close" in history.columns else history.squeeze()
+    closes = _close_series(history)
     if as_of is not None:
         as_of_date = pd.Timestamp(as_of).date()
         closes = closes[[d < as_of_date for d in closes.index.date]]
@@ -272,7 +283,7 @@ def walk_forward_backtest(
     # (or more) on one turn, which sends equity to zero or below; same rule as evaluate()
     if not np.isfinite(fee_pct + slippage_pct) or fee_pct + slippage_pct >= 100:
         raise ValueError("combined one-way cost must be below 100 percent")
-    closes = history["Close"] if "Close" in history.columns else history.squeeze()
+    closes = _close_series(history)
     returns = closes.pct_change(fill_method=None).dropna()
     cost_rate = (fee_pct + slippage_pct) / 100.0
 
