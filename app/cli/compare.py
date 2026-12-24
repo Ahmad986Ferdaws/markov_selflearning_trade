@@ -21,6 +21,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     parser.add_argument("run_id", type=int, help="Run ID with stored snapshots")
     args = parser.parse_args(argv)
+    # SQLite's INTEGER key is signed 64-bit; the driver raises OverflowError past it
+    if not -(2**63) <= args.run_id <= 2**63 - 1:
+        parser.error(f"run_id {args.run_id} is outside the signed 64-bit range of a run id")
     # before init_db(), which reads the settings too
     try:
         settings = get_settings()
