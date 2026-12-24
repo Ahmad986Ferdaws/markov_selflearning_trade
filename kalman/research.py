@@ -568,6 +568,8 @@ def walk_forward(pair: PairData, wf: WalkForwardConfig,
                 "trades": int(np.sum([m.get("trades", 0) for m in ms])),
                 "gated_bars": int(np.sum([m.get("gated_bars", 0) for m in ms])),
                 "mean_z_std": float(np.mean(zs)) if zs else None,
+                # a fold with no trade scores Sharpe 0.0 and dilutes the mean above
+                "flat_folds": int(sum(1 for m in ms if m.get("trades", 0) == 0)),
             }
     results["aggregate"] = agg
     results.pop("test_returns")     # arrays served their purpose; keep result JSON-able
@@ -598,6 +600,10 @@ def format_report(res: dict, pair_name: str) -> str:
                      f"{a['total_test_return']:>9.1%} {a['trades']:>7} "
                      f"{a['gated_bars']:>6} {(f'{zs:.2f}' if zs is not None else 'n/a'):>6} "
                      f"{a['total_costs']:>9.0f}")
+    for v, a in res["aggregate"].items():
+        if v != "cash" and a.get("flat_folds", 0) > 0:
+            lines.append(f"NOTE: {v} placed no trade in {a['flat_folds']} of {a['folds']} "
+                         "test folds; each of those counts as Sharpe 0.00 in its mean.")
     for v in ("kalman_fixed", "kalman_adaptive"):
         zs = res["aggregate"].get(v, {}).get("mean_z_std")
         if zs is not None and not (0.5 <= zs <= 2.0):
