@@ -76,7 +76,15 @@ class Settings(BaseSettings):
 
     # Phase C — LLM agent policy (provider switch). Default "none" so evaluate-cli
     # is unchanged unless explicitly enabled. Keys come from the environment only.
-    llm_provider: str = "none"  # "anthropic" | "ollama" | "none"
+    # validated: make_provider treats any other name as "agent disabled", so a
+    # typo ran a whole evaluation without the agent that was asked for
+    llm_provider: Literal["none", "anthropic", "ollama"] = "none"
+
+    @field_validator("llm_provider", mode="before")
+    @classmethod
+    def _normalise_llm_provider(cls, value):
+        # LLM_PROVIDER=Ollama / " none " are the same knob; typos still fail
+        return value.strip().lower() if isinstance(value, str) else value
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
     agent_temperature: float = 0.0
