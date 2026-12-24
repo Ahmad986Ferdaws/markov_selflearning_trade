@@ -501,12 +501,19 @@ def walk_forward(pair: PairData, wf: WalkForwardConfig,
                      "test_returns": {v: [] for v in VARIANTS}}
     for fi, (tr0, tr1, va1, te1) in enumerate(folds):
         diag = qualify_pair(pair, tr1, use_log=use_log, train_start=tr0)
-        qb, qa, r, _surface = calibrate(y[tr0:tr1], x[tr0:tr1])
+        qb, qa, r, surface = calibrate(y[tr0:tr1], x[tr0:tr1])
         sigma_ref = float(np.std(np.diff(y[tr0:tr1]), ddof=1))
+        # a chosen value on the min or max of its grid says the likelihood was
+        # still rising at the boundary: the optimum may lie outside the grid
+        at_edge = [] if surface is None else [
+            name for name, val in (("q_beta", qb), ("r", r))
+            if surface[name].nunique() >= 2
+            and val in (surface[name].min(), surface[name].max())]
 
         fold_rec = {"fold": fi, "train": (tr0, tr1), "validation": (tr1, va1),
                     "test": (va1, te1), "diagnostics": diag.summary(),
-                    "calibrated": {"q_beta": qb, "q_alpha": qa, "r": r}}
+                    "calibrated": {"q_beta": qb, "q_alpha": qa, "r": r},
+                    "calibration_at_grid_edge": at_edge}
 
         for v in VARIANTS:
             z, beta, recs = _variant_signals(v, y, x, tr1, qb, qa, r, sigma_ref,
@@ -597,6 +604,13 @@ def format_report(res: dict, pair_name: str) -> str:
             lines.append(f"WARNING: {v} innovation z-std is {zs:.2f} (far from 1) — its "
                          "entry thresholds are not on the same scale as the baselines; "
                          "treat cross-variant comparison with suspicion.")
+    edges = [fr.get("calibration_at_grid_edge", []) for fr in res["folds"]]
+    flagged = [e for e in edges if e]
+    if flagged:
+        names = ", ".join(sorted(set().union(*flagged)))
+        lines.append(f"WARNING: likelihood calibration chose a grid-edge value in "
+                     f"{len(flagged)} of {len(edges)} folds ({names}) — the optimum may "
+                     "lie outside the predeclared grid.")
     ks = [res["aggregate"][v].get("mean_test_sharpe", 0)
           for v in ("kalman_fixed", "kalman_adaptive") if v in res["aggregate"]]
     cash = res["aggregate"].get("cash", {})
