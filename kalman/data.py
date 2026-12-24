@@ -16,6 +16,7 @@ presented as empirical performance.
 
 from __future__ import annotations
 
+import pickle
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -109,6 +110,21 @@ def align_pair(p1: pd.DataFrame, p2: pd.DataFrame, name1: str, name2: str,
     return PairData(a.loc[idx], b.loc[idx], name1, name2)
 
 
+def _read_pinned_frame(f: Path) -> pd.DataFrame:
+    """Unpickle one pinned snapshot; a damaged or non-frame file is a ValueError
+    that names the file, so callers report it like any other unusable pin."""
+    try:
+        obj = pd.read_pickle(f)
+    except (pickle.UnpicklingError, EOFError, AttributeError, ImportError,
+            IndexError) as error:
+        raise ValueError(f"{f}: not a readable pinned snapshot "
+                         f"({type(error).__name__}: {error})") from error
+    if not isinstance(obj, pd.DataFrame):
+        raise ValueError(f"{f}: pinned snapshot holds a {type(obj).__name__}, "
+                         "not a DataFrame")
+    return obj
+
+
 def load_pair_from_snapshots(sym1: str, sym2: str, years: int = 20,
                              snap_dir: str | Path = "data/snapshots") -> PairData:
     """Load a pair from this repo's pinned snapshots (offline, reproducible)."""
@@ -126,7 +142,7 @@ def load_pair_from_snapshots(sym1: str, sym2: str, years: int = 20,
     if missing:
         # name every missing file at once, so one re-run fixes both
         raise FileNotFoundError(f"pinned snapshot(s) missing: {', '.join(missing)}")
-    return align_pair(pd.read_pickle(f1), pd.read_pickle(f2), sym1, sym2)
+    return align_pair(_read_pinned_frame(f1), _read_pinned_frame(f2), sym1, sym2)
 
 
 def load_pair_csv(path1: str | Path, path2: str | Path,
