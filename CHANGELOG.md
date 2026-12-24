@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); the project is a portfolio /
 research artifact rather than a released package, so versions are snapshots.
 
-## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, a fifth of one hundred, and a sixth of one hundred
+## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, a fifth of one hundred, a sixth of one hundred, and a seventh of ninety-three
 
 The first set of small pull requests (one concern each) was opened 2026-11-02; the second,
 one hundred pull requests #174–#273 each closing one of issues #64–#173, was opened 2026-11-07
@@ -13,8 +13,9 @@ and merged 2026-11-09; the third, fifty pull requests #331–#381 each closing o
 hundred pull requests #490–#589 each closing one of issues #383–#482, was opened 2026-11-30 and
 merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing one of issues
 #591–#690, was opened 2026-12-08 and merged 2026-12-13; the sixth, one hundred pull requests #892–#991 each
-closing one of issues #792–#891, was opened 2026-12-15 and 2026-12-19. Entries below are grouped by
-batch.
+closing one of issues #792–#891, was opened 2026-12-15 and 2026-12-19 and merged 2026-12-20; the
+seventh, ninety-three pull requests #1086–#1178 each closing one of issues #993–#1085, was opened
+2026-12-24. Entries below are grouped by batch.
 
 ### Fixed
 - The yfinance provider turned a reported volume of `0.0` into `None` ("not reported")
@@ -426,6 +427,89 @@ batch.
   `ALLOW_LEGACY_AGENT_API` gates (#974); installing from `requirements.lock` (#980); Dependabot
   floor bumps and the lock (#984); warnings already being errors (#988).
 - Issues #792–#891 record every item of this round.
+
+### Fixed (2026-12-24 batch)
+- Regressions from the 2026-12-15 batch: `evaluate-cli` prints its report and saves the record when
+  the agent cache cannot be saved, and a failed save no longer replaces a Ctrl-C (#1088); the runner
+  releases its database connection before the day-change benchmark refetch (#1087) and before it
+  awaits the legacy agent's reply (#1109); `kalman-cli` reports a truncated, empty or non-frame pin
+  as one line instead of a traceback (#1090); `diagnose-cli` no longer calls a
+  WORSE-than-persistence edge "a real negative result" beside the engine's own caveat (#1160).
+- Agent path: `evaluate-cli --cache-only` with the anthropic provider and no API key is refused
+  instead of saving a baseline-only record (#1097); an unknown `LLM_PROVIDER` is refused when
+  settings load (#1134); an opted-in `POST /runs` agent run with no key, or with `AGENT_CACHE_ONLY`,
+  is refused instead of starting a run that only holds (#1117); the response cache is keyed by
+  temperature when it is not 0 (#1124), and an unreadable cache file is moved aside instead of being
+  overwritten on save (#1116).
+- Regime code and Phase 0 report: `walk_forward_backtest` refuses a negative or non-finite fee or
+  slippage (#1092) and a negative or non-integer `min_train` (#1098); `define_states` and the
+  backtest refuse a window below 2 and a NaN or negative k (#1107); a multi-column frame is refused
+  by name (#1133); `regime-cli` refuses a blank `REGIME_SYMBOL` (#1152). The ignored-threshold
+  warning prints once per report, not four times (#1120), and the regime mix and next-state forecast
+  print as rounded figures (#1143).
+- Evaluation and diagnose: `evaluate()`'s default `grid_k` is the `EVAL_GRID_K` default (#1094); a
+  multi-ticker Close frame is refused instead of an `AttributeError` (#1103); an array or generator
+  grid is accepted (#1114); `history_hash` hashes integer and float32 closes as the float64 prices
+  the engine uses, with every committed hash unchanged (#1174); the daily report's policy rows line
+  up with their header (#1089); `diagnose-cli` prints a missing data hash as n/a and refuses one
+  that is not a string (#1169).
+- Legacy web app and comparison: an open position is marked to a 0.0 quote instead of reporting no
+  unrealized loss (#1125); the comparison warns when the snapshots' median spacing is far from
+  `POLL_INTERVAL_SECONDS`, the basis of its Sharpe (#1091), and its percentage rows line up with
+  their header (#1096); `compare-cli` reports a run id outside the 64-bit range as a usage error
+  (#1150).
+- Kalman pairs: the walk-forward flags a fold whose calibrated `q_beta` or `r` sits on the edge of
+  its grid (#1100) and reports how many test folds each variant never traded in (#1110); the Sharpe
+  CI of a constant return series is undefined instead of `[0.0, 0.0]` (#1119); the OLS signal
+  producers refuse misaligned legs (#1128); `train_loglik` validates `init` (#1137); the report
+  prints the fold-0 calibration with `%g` (#1146); `load_pair_csv` names the file and column of an
+  unparseable date (#1122); `kalman-cli` upper-cases its pair symbols (#1136); a filter step
+  rejected after validation no longer advances the step counter (#1148).
+- Scripts, site and CI: the re-derivation exits 2 with `SNAPSHOT UNREADABLE` for an unreadable or
+  non-frame snapshot instead of exit 1, its MISMATCH code (#1131); the site hides the empty chart
+  and its "hover, drag, or press" hint when JavaScript is off (#1099); CI no longer cancels a run on
+  main when the next pull request merges, each main run having its own concurrency group (#1086);
+  the two git-backed scope tripwires skip outside a git checkout (#1138).
+
+### Added (2026-12-24 batch)
+- Tests, about 75 new files, most from mutations that survived the whole suite. Agent:
+  `AnthropicProvider.complete` offline (#1135), the exact prompt text and cache key (#1141), the
+  labelled-prose clamp (#1149), a JSON reply without a position key (#1156), a multi-line legacy
+  decision (#1166), `--cache-only` reaching the policy builder (#1104), the first cache save
+  creating its directory (#1163). Regime and evaluation: absolute-mode inclusive edges (#1161),
+  `regime-cli` refusing abbreviated flags (#1168), a uniform fallback row for a state first seen on
+  the last day (#1173), the Phase 0 history length reaching the loader (#1176), k = 0 accepted
+  (#1178), the single-regime fallback's tie (#1123), the WORSE gate's two-point edge (#1130), Close
+  dtype refusals (#1142), `diagnose-cli`'s IDENTICAL needing both edges (#1151), the settings
+  threshold-order guard (#1140). Legacy app: an empty intraday history not stopping later symbols
+  (#1159), a break-even close not counted as a win (#1112), the dust flatten (#1118). Kalman:
+  `run_ledger` re-validating its config (#1158) and refusing duplicate timestamps and an overflowing
+  account (#1165), `perf_metrics` sums (#1170), the pooled Sharpe CI (#1164), the defaults the
+  published walk-forward depends on (#1175), report table cells (#1171), `innovation_diagnostics`
+  (#1093), `health_from_signal`'s half-window rule (#1101), `signals_kalman`'s pre-update z and
+  posterior beta (#1106), `beta_split_drift` (#1111), filter argument refusals (#1113). Studies: the
+  robustness aggregate and exit code (#1144), the long-history aggregate (#1153) and identity
+  configuration (#1157), `_verify_divergence`'s early half (#1167), the logic-depth aggregate
+  (#1172).
+
+### Changed (2026-12-24 batch)
+- Client-visible: a misspelt `LLM_PROVIDER` in `.env` now stops the CLIs and the web app at load
+  (#1134); the Phase 0 report prints its regime mix and forecast as rounded figures (#1143); the
+  Kalman walk-forward report gains grid-edge and flat-fold lines, and prints `n/a` for the CI of
+  cash and never-traded variants (#1100, #1110, #1119); the comparison report can carry a cadence
+  warning (#1091).
+- Removed without a behaviour change: the comparison replay's write-only `realized` accumulator
+  (#1102), `audit_table`'s unreachable missing-decision branch (#1154), and the one wall-clock bound
+  in the verify-divergence import test (#1145).
+- Docs and docstrings now match the code: the glossary's four newest honesty gates (#1126), its
+  uniform-row entry (#1132) and an observed-state chain versus HMM entry (#1139); `.env.example` on
+  the values refused at load (#1147); CONTRIBUTING on what the env-only key test covers (#1155) and
+  a repaired sentence (#1162); docs/02's as-built note (#1108) and DEX Screener status (#1115);
+  design/README's header list (#1121); STATUS's open decision issues (#1127); docs/20's results
+  table with gated bars, costs, flat folds and the calibration floor (#1177); the state machine
+  entering beyond `stop_z`, pinned (#1129); `kalman/data.py` on which consumers accept a missing
+  close (#1095) and what `load_pair_csv` needs (#1105).
+- Issues #993–#1085 record every item of this round.
 
 ## [0.4.1] — 2026-09-08 — deep review: 24 verified findings fixed
 
