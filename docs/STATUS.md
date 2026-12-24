@@ -75,8 +75,33 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
 
 ## Last session
 
+- **2026-12-24 — ninety-three more one-concern pull requests (#1086–#1178), each closing one of
+  issues #993–#1085; opened, not yet merged.** The backlog came from six read-only survey passes on
+  main at 5a2d728 (legacy API, evaluation and regime, kalman, docs and site, a mutation run of about
+  1,300 single-line mutants over the code, and a regression pass over the previous batch): 99
+  verified candidates, 93 kept; the round is smaller than the earlier ones because the surveys were
+  told not to pad. Real fixes include four regressions from the previous batch (`evaluate-cli`
+  losing its report when the agent cache cannot be saved, the runner holding a database connection
+  across the day-change benchmark refetch and across the legacy agent's reply, `kalman-cli` still
+  tracing back on a damaged pin, `diagnose-cli` contradicting the engine's reworded WORSE warning),
+  `evaluate-cli --cache-only` silently dropping the agent when no key is set, a misspelt
+  `LLM_PROVIDER` running without the agent, `walk_forward_backtest` accepting a negative fee, an
+  open position at a 0.0 quote reported with no unrealized loss, and a re-derivation that exited
+  with its MISMATCH code on an unreadable snapshot. About 75 new test files, most pinning behaviour
+  a surviving mutant showed was untested. Client-visible changes: an unknown `LLM_PROVIDER` fails at
+  load; the Kalman walk-forward report gains grid-edge and flat-fold lines and prints `n/a` for an
+  undefined Sharpe CI; the Phase 0 report prints rounded figures; CI keeps every run on main.
+  Automated review: Codex reviewed all 93; Cursor Bugbot did not run. Two findings, both real, fixed
+  and answered: #1086 still let a pending main run be cancelled (main runs now have a concurrency
+  group each), and #1091 took the upper middle gap instead of the median. CI found one more: #1148's
+  test provoked a numpy overflow warning on Linux only, now allowed for that module. A trial merge
+  of all 93 branches in PR-number order is conflict-free and gives 3183 passing tests with no
+  warnings; no PR is stacked. Not re-checked in a browser: the site PR #1099 (one CSS rule in the
+  existing noscript block; the CSP hash is unchanged). Not filed: `POLL_INTERVAL_SECONDS` accepts 0
+  and negative values (a bound would touch about fifteen test files). #483–#486, #166, #167 and #169
+  stay open; the Dependabot PRs #487–#489 are untouched.
 - **2026-12-15 → 12-19 — one hundred more one-concern pull requests (#892–#991), each closing one of
-  issues #792–#891; opened, not yet merged.** The backlog came from five read-only survey passes on
+  issues #792–#891; merged 2026-12-20 (main: 2774 passing tests, 0 warnings).** The backlog came from five read-only survey passes on
   main at 4093702 (legacy API, evaluation and regime, kalman, docs and site, and a regression pass
   over the previous batch). The first ten PRs were opened on 2026-12-15 before the session stopped;
   the other ninety on 2026-12-19 from the same issues, with no item skipped. Real fixes include a
