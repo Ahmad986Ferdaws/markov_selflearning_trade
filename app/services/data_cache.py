@@ -32,7 +32,7 @@ def history_hash(history: pd.DataFrame) -> str:
         # squeeze() hands a multi-column frame back unchanged; zipping a frame
         # walks its column LABELS, so the hash would cover no price at all.
         raise ValueError("history_hash needs a Close column or a single-column frame")
-    closes = closes.round(8)
+    closes = closes.astype(float).round(8)
     blob = "|".join(f"{d}:{v}" for d, v in zip(closes.index.astype(str), closes.astype(str)))
     return hashlib.sha256(blob.encode()).hexdigest()
 
