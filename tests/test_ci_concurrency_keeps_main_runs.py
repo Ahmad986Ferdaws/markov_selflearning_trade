@@ -51,3 +51,13 @@ def test_cancel_in_progress_is_an_expression_that_spares_main():
     assert expression, f"cancel-in-progress is not a single expression: {value!r}"
     assert re.fullmatch(r"github\.ref\s*!=\s*'refs/heads/main'", expression.group(1)), value
 
+
+
+def test_each_run_on_main_gets_a_concurrency_group_of_its_own():
+    # In one shared group a pending main run is cancelled by the next merge even
+    # when cancel-in-progress is off; a per-run group cannot be superseded.
+    group = _concurrency_block()["group"]
+
+    assert re.search(
+        r"github\.ref\s*==\s*'refs/heads/main'\s*&&\s*github\.run_id\s*\|\|\s*github\.ref\b", group
+    ), group
