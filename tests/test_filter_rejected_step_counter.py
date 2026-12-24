@@ -14,6 +14,12 @@ import pytest
 
 from kalman.core import PairFilter, TrendFilter
 
+# The rejected steps below are provoked with 1e200 and 1e308. Depending on the
+# BLAS numpy was built with, the products overflow inside matmul with a
+# RuntimeWarning (Linux CI) or silently (macOS) before the filter's own check
+# refuses the step; the suite turns warnings into errors, so allow that one.
+pytestmark = pytest.mark.filterwarnings("ignore:overflow encountered:RuntimeWarning")
+
 
 def _rejected_pair_filter() -> tuple[PairFilter, np.ndarray, np.ndarray]:
     f = PairFilter(1e-5, 1e-6, 0.05)
