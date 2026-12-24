@@ -379,9 +379,14 @@ def sharpe_ci_block_bootstrap(rets: np.ndarray, n_boot: int = 500,
             or n_boot < 1):
         raise ValueError(f"sharpe_ci_block_bootstrap: n_boot must be an int >= 1, got {n_boot!r}")
     block, n_boot = int(block), int(n_boot)
+    rets = np.asarray(rets, dtype=float)
+    if rets.ndim != 1 or not np.isfinite(rets).all():
+        raise ValueError("sharpe_ci_block_bootstrap: rets must be a one-dimensional "
+                         "array of finite returns")
     rng = np.random.default_rng(seed)
     n = len(rets)
-    if n < block * 2:
+    # a series with no variation has an undefined Sharpe, not one known exactly
+    if n < block * 2 or np.ptp(rets) == 0:
         return (float("nan"), float("nan"))
     k = int(np.ceil(n / block))             # blocks per resample; loop-invariant
     sharpes = []
