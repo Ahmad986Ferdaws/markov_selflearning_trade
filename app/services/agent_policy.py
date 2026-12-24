@@ -157,6 +157,9 @@ def make_provider(settings: Any) -> LLMProvider | None:
 class ResponseCache:
     """Prompt-keyed cache. Optionally persisted to a JSON file on disk.
 
+    The key covers the provider id, the model, the system prompt, a non-default
+    temperature and the prompt.
+
     Contamination invariant: this is a PURE map from a hash of the prompt to the
     reply, and nothing else. The key depends only on prompt *content*
     (`_format_context` — today's regime + bucketed forecast + bucketed position),
@@ -360,9 +363,13 @@ def build_agent_policy(provider: LLMProvider, cache: ResponseCache | None = None
 
     def policy(ctx: Any) -> float:
         user = json.dumps(_format_context(ctx), sort_keys=True)
-        key = hashlib.sha256(
-            f"{provider.id}|{provider.model}|{system}|{user}".encode()
-        ).hexdigest()
+        identity = f"{provider.id}|{provider.model}|{system}|{user}"
+        # Appended only when non-zero: every key written at the default 0.0
+        # stays byte-identical, so existing caches remain valid.
+        temperature = float(getattr(provider, "temperature", 0.0))
+        if temperature != 0.0:
+            identity += f"|temperature={temperature}"
+        key = hashlib.sha256(identity.encode()).hexdigest()
         if not cache.contains(key):
             if cache_only:
                 stats.cache_only_holds += 1
