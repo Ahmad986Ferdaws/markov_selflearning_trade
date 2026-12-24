@@ -725,8 +725,8 @@ def format_daily_report(r: DailyReport) -> str:
     ]
     for p in r.policies:
         lines.append(
-            f"  {p.name:<12} {p.total_return:>9.2%} {p.sharpe:>8.2f} "
-            f"{p.max_drawdown:>7.2%} {p.num_trades:>7} {p.total_cost:>7.2%}"
+            f"  {p.name:<12} {p.total_return:>10.2%} {p.sharpe:>8.2f} "
+            f"{p.max_drawdown:>8.2%} {p.num_trades:>7} {p.total_cost:>8.2%}"
         )
     lines.append("  (Sharpe is annualised at 252 bars a year for every symbol, including 7-day crypto)")
     if r.warnings:
