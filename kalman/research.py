@@ -164,6 +164,10 @@ def train_loglik(y: np.ndarray, x: np.ndarray, q_beta: float, q_alpha: float,
     x0/P0 on the whole window and then scored that same window, biasing the
     grid toward stiff small-q filters.)"""
     n = len(y)
+    # a negative init wraps (the prior is fitted on y[:-5] and 5 bars are scored)
+    if init is not None and (isinstance(init, (bool, np.bool_))
+                             or not isinstance(init, (int, np.integer)) or init < 0):
+        raise ValueError(f"train_loglik: init must be a non-negative int, got {init!r}")
     i0 = init if init is not None else max(60, n // 5)
     if i0 >= n - 10:
         return -np.inf
