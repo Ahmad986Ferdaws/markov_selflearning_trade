@@ -11,10 +11,6 @@ file calls main() in-process on a path that does not exist.
 
 from __future__ import annotations
 
-import pickle
-
-import pytest
-
 import scripts.independent_rederivation as rederivation
 
 
@@ -38,11 +34,16 @@ def test_missing_snapshot_is_reported_before_any_hash_or_scoring_line(tmp_path, 
     assert out.strip().startswith("SNAPSHOT MISSING")
 
 
-def test_only_a_missing_file_is_caught_other_read_errors_still_propagate(tmp_path):
+def test_only_a_missing_file_is_called_missing_other_read_errors_are_unreadable(tmp_path, capsys):
+    # this used to pin that the UnpicklingError propagated (exit 1, the MISMATCH
+    # code); it is now its own exit-2 verdict, still distinct from SNAPSHOT MISSING
     not_a_pickle = tmp_path / "garbage.pkl"
     not_a_pickle.write_bytes(b"this is not a pickle")
-    with pytest.raises(pickle.UnpicklingError):
-        rederivation.main(["--snapshot", str(not_a_pickle)])
+    rc = rederivation.main(["--snapshot", str(not_a_pickle)])
+    out = capsys.readouterr().out
+    assert rc == 2
+    assert "SNAPSHOT UNREADABLE" in out and "UnpicklingError" in out
+    assert "SNAPSHOT MISSING" not in out
 
 
 def test_docstring_and_help_name_the_missing_case_consistently():
