@@ -335,6 +335,21 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
         sharpe_periods_per_year=periods_per_year,
     )
     report.warnings = _validate_report(report)
+    # HONESTY: the Sharpe is annualised at the CURRENT poll cadence setting,
+    # which need not be the cadence this run was recorded at
+    gaps = sorted(
+        (later.created_at - earlier.created_at).total_seconds()
+        for earlier, later in zip(trade_snapshots, trade_snapshots[1:])
+    )
+    if len(gaps) >= 2:
+        median = gaps[len(gaps) // 2]
+        interval = max(1, settings.poll_interval_seconds)
+        if median > 0 and not 0.5 <= median / interval <= 2:
+            report.warnings.append(
+                f"Snapshots are a median {median:.0f} s apart but POLL_INTERVAL_SECONDS is "
+                f"{interval}: the Sharpe is annualised at the configured cadence "
+                f"({periods_per_year:,.0f}/yr), not the recorded one."
+            )
     if budget.holds:
         report.warnings.append(
             f"Agent call budget ({budget.limit}) exhausted after {budget.calls} live requests; "
