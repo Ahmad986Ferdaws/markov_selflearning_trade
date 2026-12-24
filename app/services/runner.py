@@ -157,6 +157,9 @@ async def run_loop(run_id: int, settings: Settings) -> None:
                                "disabled); using baseline decision", run_id)
                 intent = baseline_decision(feat, trade_symbol)
             elif run.strategy == "agent":
+                # the model call is a network await too: hand the connection back
+                # first, as before the poll (run.strategy just checked one out)
+                db.commit()
                 decision = await agent_service.get_agent_decision(
                     trade_snapshot.truncated_metrics() if trade_snapshot else {},
                     feat,
