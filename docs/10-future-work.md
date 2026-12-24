@@ -43,6 +43,6 @@ For just *visualizing* what the agent did, we only need pieces 1 and 2 plus char
 
 ## Other deferred items
 
-- **Postgres swap** — already designed for via the repository interface; flip when SQLite gets painful.
+- **Postgres swap** — the repository interface it was designed around was never built (see [stack and layout](02-stack-and-layout.md), As built): routes and services use the SQLAlchemy session directly, so the swap would touch them. Flip when SQLite gets painful.
 - **Multi-token portfolios** — v1 ledger is single-token-per-run by default; generalize when comparison harness is stable.
 - **On-chain execution** — explicitly out per [scope](01-scope.md). Not a roadmap item without a separate, deliberate decision.
