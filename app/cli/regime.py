@@ -93,6 +93,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Only forwarded when given, so the report keeps its own default (3 years).
     years = {} if args.years is None else {"years": args.years}
     symbol = (args.symbol if args.symbol is not None else s.regime_symbol).strip().upper()
+    if not symbol:      # a blank flag stopped above, so this one came from .env
+        parser.error("REGIME_SYMBOL must not be empty")
     # The load can fail in ways the checks above cannot see (an unknown ticker,
     # a truncated pickle); one line, not a traceback. Exception, not
     # BaseException: Ctrl-C still interrupts.
