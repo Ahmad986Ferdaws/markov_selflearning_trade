@@ -1,5 +1,7 @@
 # Stack & target layout
 
+> **Status:** the `dexscreener` mode described below was never built. The provider is a stub (`app/services/ingestion.py`) and `POST /runs` refuses it with a 400; yfinance is the only working ingestion path. See [STATUS](STATUS.md), Open decisions. The tree below is the original target layout: `tests/` lives at the repository root, not inside `app/`.
+
 ## Stack
 
 - **Python 3.11+**
