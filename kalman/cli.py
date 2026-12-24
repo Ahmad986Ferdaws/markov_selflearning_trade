@@ -123,6 +123,9 @@ def main(argv: list[str] | None = None) -> None:
         for sym in args.symbols:   # a symbol becomes part of a snapshot file path
             if not SYMBOL_PATTERN.fullmatch(sym):
                 parser.error(f"not a valid symbol: {sym!r}")
+        # the pinned files are upper-case (SPY_20y.pkl); evaluate-cli and
+        # regime-cli normalise the same way, so `pairs spy qqq` works on Linux too
+        args.symbols = [sym.upper() for sym in args.symbols]
         if len(args.symbols) > 2:
             parser.error(f"`{args.command}` takes at most two symbols, got {args.symbols}")
         # one symbol used to be paired with the default second leg (`pairs QQQ`
