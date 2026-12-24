@@ -95,7 +95,7 @@ def get_run(
     if not run:
         raise ApiError(f"Run {run_id} not found", 404)
     last_price = _last_price(db, run)
-    unrealized = mark_to_market(run, last_price) if last_price else 0.0
+    unrealized = mark_to_market(run, last_price) if last_price is not None else 0.0
     return _run_to_response(run, unrealized)
 
 
@@ -139,7 +139,7 @@ def stop_run(
     db.commit()
     db.refresh(run)
     last_price = _last_price(db, run)
-    unrealized = mark_to_market(run, last_price) if last_price else 0.0
+    unrealized = mark_to_market(run, last_price) if last_price is not None else 0.0
     return _run_to_response(run, unrealized)
 
 
@@ -167,7 +167,7 @@ def get_comparison(
     )
 
 
-def _last_price(db: Session, run: Run) -> float:
+def _last_price(db: Session, run: Run) -> float | None:
     snap = (
         db.query(Snapshot)
         .filter(Snapshot.run_id == run.id, Snapshot.symbol == run.trade_symbol)
@@ -176,8 +176,9 @@ def _last_price(db: Session, run: Run) -> float:
     )
     # No fallback to another symbol's snapshot: marking a BTC position to an
     # ETH price is the same cross-symbol mixing the runner and the comparison
-    # replay already refuse. 0.0 means "no price" to every caller.
-    return snap.price if snap else 0.0
+    # replay already refuse. None means "no snapshot of the trade symbol";
+    # 0.0 is a real quote, and the position is marked to it.
+    return snap.price if snap else None
 
 
 def _run_to_response(run: Run, unrealized: float) -> RunStatusResponse:
