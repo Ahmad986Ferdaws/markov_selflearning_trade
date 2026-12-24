@@ -388,19 +388,23 @@ def run_phase0_report(
                            bull_thresh=bull_thresh, bear_thresh=bear_thresh)
     p = estimate_transition_matrix(states)
     pi = stationary_distribution(p)
+    # zscore mode never reads the thresholds, and define_states above has already
+    # warned about custom ones; the three calls below get the defaults so that
+    # one report carries that warning once, not four times
+    bull_fwd, bear_fwd = (0.02, -0.02) if mode == "zscore" else (bull_thresh, bear_thresh)
     feat = regime_feature(history, window=window, k=k, mode=mode,
-                          bull_thresh=bull_thresh, bear_thresh=bear_thresh)
+                          bull_thresh=bull_fwd, bear_thresh=bear_fwd)
 
     bt_no_cost = walk_forward_backtest(
-        history, window=window, k=k, bull_thresh=bull_thresh,
-        bear_thresh=bear_thresh, fee_pct=0, slippage_pct=0, mode=mode,
+        history, window=window, k=k, bull_thresh=bull_fwd,
+        bear_thresh=bear_fwd, fee_pct=0, slippage_pct=0, mode=mode,
     )
     bt_cost = walk_forward_backtest(
         history,
         window=window,
         k=k,
-        bull_thresh=bull_thresh,
-        bear_thresh=bear_thresh,
+        bull_thresh=bull_fwd,
+        bear_thresh=bear_fwd,
         fee_pct=fee_pct,
         slippage_pct=slippage_pct,
         mode=mode,
