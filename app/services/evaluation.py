@@ -444,7 +444,7 @@ def evaluate(
     symbol: str = "BTC-USD",
     train_frac: float = 0.7,
     grid_windows: tuple[int, ...] = (10, 20, 30),
-    grid_k: tuple[float, ...] = (0.3, 0.5, 0.75),
+    grid_k: tuple[float, ...] = (0.2, 0.35, 0.5, 0.75),
     fee_pct: float = 0.3,
     slippage_pct: float = 0.5,
     min_train: int = 60,
