@@ -384,6 +384,8 @@ def _validated_closes(history: pd.DataFrame) -> pd.Series:
     if "Close" not in history.columns:
         raise ValueError("history must contain a Close column")
     closes = history["Close"]
+    if not isinstance(closes, pd.Series):
+        raise ValueError("Close must be one column, not one per ticker; flatten the columns first")
     if closes.dtype.kind not in "iuf":
         raise ValueError("Close prices must be real numeric values")
     closes = closes.astype(float)
