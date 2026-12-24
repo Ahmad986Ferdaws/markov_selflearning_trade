@@ -16,6 +16,10 @@ a bug here cannot silently leak same-bar fills.
 States: FLAT -> LONG_RESIDUAL (z <= -entry) or SHORT_RESIDUAL (z >= +entry);
 exit on |z| <= exit (hysteresis: exit < entry), emergency stop on |z| >= stop,
 max holding period, cooldown after any exit, and a no-trade warm-up.
+The stop is an EXIT rule only: a flat machine enters on any |z| >= entry,
+including |z| >= stop, and the stop is first checked on the next bar. A signal
+that stays beyond the stop is therefore a one-bar round trip that pays costs
+twice.
 
 Gates (any -> forced flat / no entry), in evaluation order, each with the
 exact reason string it emits:
