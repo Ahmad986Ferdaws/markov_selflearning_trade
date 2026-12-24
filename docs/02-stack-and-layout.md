@@ -42,3 +42,13 @@ app/
 |-- schemas/           # Pydantic models, incl. the AgentDecision contract
 `-- tests/
 ```
+
+## As built
+
+The stack, conventions and layout above are the original spec and stay as written. The code differs from them in five places:
+
+1. **There is no repository interface.** Routes and services use the SQLAlchemy `Session` directly: `app/api/routes/runs.py` calls `db.get`, `db.query`, `db.add` and `db.commit`, and `app/services/ledger.py` adds and commits rows on the session it is given. A Postgres swap would touch those files.
+2. **`app/dependencies.py` provides two things only:** the settings (`get_settings_dep`) and the DB session (`get_db_dep`). There is no http-client or agent-client provider. The Anthropic client is built inside the code that calls it (`app/services/agent.py`).
+3. **Tests override `get_db_dep` and `get_settings_dep`,** the two dependencies the routes declare, not `get_db` (which lives in `app/db.py` and is what `get_db_dep` wraps).
+4. **The tests live in the repository-root `tests/` directory,** not in `app/tests/`.
+5. **The layout omits what was added later:** `app/db.py` (engine, session factory, `get_db`), `app/cli/` (the command-line entry points), and in `app/services/` the modules `runner.py`, `evaluation.py`, `agent_policy.py` and `data_cache.py`.
