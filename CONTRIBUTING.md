@@ -41,13 +41,14 @@ whole study. Run the suite unpiped so a failure stops you:
 .venv/bin/python -m pytest -q
 ```
 
-One file; and the lint the
-project accepts, pyflakes only (`pip install ruff`). Files you add or change must be clean under it:
+To run one file, and the lint the project enforces (the pyflakes rules only):
 
 ```bash
 .venv/bin/python -m pytest -q tests/test_guards.py
 ruff check app kalman scripts tests   # unused imports, undefined names
 ```
+
+ruff is installed by `pip install -e ".[dev]"` above. Files you add or change must be clean under it.
 
 The plain run already fails on any warning, unclosed files and sockets included, because
 pyproject.toml sets `filterwarnings = ["error"]`. A test that expects a warning uses `pytest.warns`.
