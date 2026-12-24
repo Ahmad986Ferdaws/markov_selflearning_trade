@@ -117,6 +117,12 @@ def main(argv: list[str] | None = None) -> None:
     # the flag is a request: AGENT_CACHE_ONLY alone stays a standing safety switch.
     if args.cache_only and (s.llm_provider or "").strip().lower() in ("none", ""):
         _fail("--cache-only replays the agent and needs a provider (--provider or LLM_PROVIDER)")
+    # Same hole one step on: anthropic with no key builds no provider either
+    # (make_provider returns None), and the replay became a baseline record.
+    if (args.cache_only and (s.llm_provider or "").strip().lower() == "anthropic"
+            and not (s.anthropic_api_key or "")):
+        _fail("--cache-only with the anthropic provider needs ANTHROPIC_API_KEY set "
+              "(it is not used: a replay makes no call)")
     if args.symbol is not None and not args.symbol.strip():
         _fail("--symbol must not be empty")
     # Yahoo tickers are upper-case; a lower-case spelling would only "work" on a
