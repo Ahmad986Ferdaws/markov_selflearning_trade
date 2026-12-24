@@ -34,7 +34,7 @@ _UNKNOWN_RUN = {404: {"model": ErrorResponse, "description": "Unknown run id"}}
 _REFUSED = {400: {
     "model": ErrorResponse,
     "description": "Refused: the dexscreener provider is deferred, or strategy "
-                   '"agent" without ALLOW_LEGACY_AGENT_API',
+                   '"agent" without ALLOW_LEGACY_AGENT_API, or an opted-in agent run with no key',
 }}
 _BENCHMARK_UNAVAILABLE = {503: {
     "model": ErrorResponse,
@@ -59,6 +59,12 @@ async def create_run(
             "ALLOW_LEGACY_AGENT_API=true for local experimentation.",
             400,
         )
+    if body.strategy == "agent" and (not settings.anthropic_api_key or settings.agent_cache_only):
+        # the legacy agent HOLDs on every poll without a key, or in cache-only
+        # mode (it has no cache): refuse instead of reporting a running agent
+        reason = ("no ANTHROPIC_API_KEY is set" if not settings.anthropic_api_key
+                  else "AGENT_CACHE_ONLY is set and the legacy agent has no response cache")
+        raise ApiError(f"strategy 'agent' cannot run: {reason}, so every decision would be HOLD.", 400)
     trade_symbol = body.trade_symbol or body.watchlist[0]
     run = Run(
         strategy=body.strategy,
