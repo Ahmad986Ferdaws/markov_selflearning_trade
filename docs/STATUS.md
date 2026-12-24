@@ -72,6 +72,12 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
 
 - **DEX Screener provider:** stub only; implement after Phase 1 sign-off if memecoin mode needed.
 - **Regime `window`:** default 20; tune via `REGIME_WINDOW` in `.env`.
+- **Default `anthropic_model` (#167):** which current model id replaces the `claude-sonnet-4-20250514` default in `app/config.py`, and where that choice is documented.
+- **`og:url` / canonical URL (#169):** which public URL the static site records in `og:url` and `<link rel="canonical">`; it is not settled until the deployed URL is.
+- **`temperature` on the hosted agent (#483):** whether `AnthropicProvider` stops passing `temperature` to the Anthropic SDK, which gives up the temperature-0 setting for hosted-agent decisions.
+- **`regime-cli` and unpinned symbols (#484):** whether it refuses a symbol with no pinned snapshot, as `evaluate-cli` does, or keeps fetching and pinning it.
+- **Orphaned `running` rows (#485):** whether the legacy app marks them stopped at start-up; that assumes one process per database.
+- **Watchlist bound (#486):** whether `POST /runs` caps the watchlist, and at how many symbols (25 is the proposed number, not one derived from the code).
 
 ## Last session
 
