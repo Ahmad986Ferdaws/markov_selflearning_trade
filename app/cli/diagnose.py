@@ -156,10 +156,13 @@ def format_diagnosis(rec: dict) -> str:
     elif bal > pbal + 0.02:      # the engine gate's own comparison, negated
         lines.append("  -> Positive edge over persistence — verify pointwise before believing it.")
     elif bal < pbal - 0.02:
-        # a large negative edge is not "noise": the model diverged from the
-        # trivial bar and lost (docs/16 records early-BTC at -0.167 this way)
-        lines.append("  -> WORSE than persistence: the model diverged from the trivial bar and lost")
-        lines.append("     accuracy doing so. Verify pointwise; this is a real negative result.")
+        # the engine's WORSE gate words it this way too: the model is below the
+        # bar, but a rare class of a few days can make the gap look large
+        # (docs/16 records early-BTC at -0.167 on a two-day bear class)
+        lines.append("  -> WORSE than persistence: the model scored below the trivial bar "
+                     "on balanced accuracy.")
+        lines.append("     A few days in a rare class can move this figure; "
+                     "check the counts before reading its size.")
     else:
         lines.append("  -> No meaningful edge over persistence (within noise).")
 
