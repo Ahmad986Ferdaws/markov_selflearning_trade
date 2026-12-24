@@ -103,18 +103,28 @@ predeclared grid (1.5, 0.5), (2.0, 0.5), (2.5, 1.0).
   under the now-truly-identical engine (β-weighted LOG sizing, symmetric signal-health
   gate, no per-fold warm-up re-blanking, predictive-likelihood calibration):
 
-  | variant | mean test Sharpe | 90% CI (block bootstrap) | total test ret | trades | z-std |
-  |---|---:|---:|---:|---:|---:|
-  | static_ols | −0.01 | [−0.18, 0.57] | +3.1% | 75 | 1.32 |
-  | rolling_ols | −0.77 | [−1.17, −0.42] | −18.8% | 64 | 1.37 |
-  | ew_ols | −0.30 | [−0.56, 0.19] | −4.7% | 61 | 1.38 |
-  | kalman_fixed | −0.08 | [−0.33, 0.35] | +0.3% | 23 | 0.55 |
-  | kalman_adaptive | −0.27 | [−0.63, 0.15] | −5.6% | 37 | 0.61 |
-  | cash | 0.00 | — | 0.0% | 0 | — |
+  | variant | mean test Sharpe | 90% CI (block bootstrap) | total test ret | trades | gated | z-std | costs ($) |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | static_ols | −0.01 | [−0.18, 0.57] | +3.1% | 75 | 1100 | 1.32 | 7,812 |
+  | rolling_ols | −0.77 | [−1.17, −0.42] | −18.8% | 64 | 1013 | 1.37 | 6,644 |
+  | ew_ols | −0.30 | [−0.56, 0.19] | −4.7% | 61 | 1028 | 1.38 | 6,434 |
+  | kalman_fixed | −0.08 | [−0.33, 0.35] | +0.3% | 23 | 47 | 0.55 | 2,339 |
+  | kalman_adaptive | −0.27 | [−0.63, 0.15] | −5.6% | 37 | 27 | 0.61 | 3,704 |
+  | cash | 0.00 | — | 0.0% | 0 | 0 | — | 0 |
+
+  *gated* is the number of health-gated test bars, out of 3,750 (15 folds × 250 bars).
 
   The two Sharpe columns are different statistics: *mean test Sharpe* is the average of the
   15 per-fold Sharpes; the CI is a block bootstrap of the Sharpe of the pooled test returns
   (all folds concatenated), so it is not centred on the first column.
+
+  The health gate is the same rule for every variant but does not bite equally: it held the
+  three OLS baselines flat on 27–29% of test bars and the Kalman variants on about 1%,
+  because the rule is on z² and the baselines' z runs at std ~1.3 against ~0.55–0.61.
+  kalman_fixed placed no trade in 7 of the 15 test folds and kalman_adaptive in 5; each such
+  fold counts as Sharpe 0.00 in the mean, so −0.08 averages 8 traded folds with 7 zeros.
+  The likelihood calibration chose r = 1e-05, the smallest value on its grid, in all 15
+  folds, so the optimum may lie below the grid.
 
   Every CI straddles or sits below zero: **no robust edge after costs**, now with interval
   evidence rather than a bare point estimate. The z-std column discloses that the Kalman
@@ -174,7 +184,9 @@ corporate-action adjustment beyond yfinance auto-adjust; no market-impact model 
 linear bps; matplotlib report plots not generated (text report + audit table);
 level-model sizing is share-based without a separate residual-dollar translation; deflated
 Sharpe not implemented (the block-bootstrap CI now appears in every report); Kalman z-scale
-mismatch (z-std ≈ 0.55) is disclosed but not re-calibrated away. None of these affect the
+mismatch (z-std ≈ 0.55) is disclosed but not re-calibrated away; the likelihood calibration
+chose r = 1e-05, the smallest value on its grid, in all 15 folds, so the optimum may lie
+below the grid. None of these affect the
 causality or accounting contracts, which are test-enforced.
 
 Fold boundaries: each test fold starts flat with fresh capital, and a position still open on
