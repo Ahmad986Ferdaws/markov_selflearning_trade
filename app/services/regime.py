@@ -268,6 +268,10 @@ def walk_forward_backtest(
     """
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
+    # a negative rate pays the strategy on every turn, and the sum below can hide
+    # one (150 with -60 adds up to 90); same rule and message as evaluate()
+    if any(not np.isfinite(rate) or rate < 0 for rate in (fee_pct, slippage_pct)):
+        raise ValueError("cost percentages must be finite and nonnegative")
     # each rate can pass its own check while the pair takes the whole position
     # (or more) on one turn, which sends equity to zero or below; same rule as evaluate()
     if not np.isfinite(fee_pct + slippage_pct) or fee_pct + slippage_pct >= 100:
