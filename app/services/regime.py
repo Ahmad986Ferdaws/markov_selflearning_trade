@@ -266,6 +266,11 @@ def walk_forward_backtest(
     transition matrix is estimated here. Each step uses the label at t-1, which
     depends only on returns up to t-1 (no lookahead).
     """
+    # range(min_train, ...) below indexes by position: a negative start wraps to
+    # the tail and scores the last days twice, ahead of every other day
+    if not (isinstance(min_train, (int, np.integer)) and not isinstance(min_train, (bool, np.bool_))
+            and min_train >= 0):
+        raise ValueError(f"min_train must be a non-negative integer, got {min_train!r}")
     if mode not in ("zscore", "absolute"):
         raise ValueError(f"regime mode must be 'zscore' or 'absolute', got {mode!r}")
     # each rate can pass its own check while the pair takes the whole position
