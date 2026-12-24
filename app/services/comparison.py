@@ -342,7 +342,9 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
         for earlier, later in zip(trade_snapshots, trade_snapshots[1:])
     )
     if len(gaps) >= 2:
-        median = gaps[len(gaps) // 2]
+        mid = len(gaps) // 2
+        # an even number of gaps has two middle values: the median is their mean
+        median = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
         interval = max(1, settings.poll_interval_seconds)
         if median > 0 and not 0.5 <= median / interval <= 2:
             report.warnings.append(

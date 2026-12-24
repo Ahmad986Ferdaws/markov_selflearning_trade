@@ -122,3 +122,31 @@ def test_the_metrics_are_those_of_a_replay_without_the_check(db, interval):
     assert report.headline_agent_minus_baseline == (
         report.agent.total_return - report.baseline.total_return)
     assert report.sharpe_periods_per_year == 365 * 24 * 60 * 60 / interval
+
+
+def _three_snapshot_run(db, run_id: int, second_gap: int) -> None:
+    db.add(Run(id=run_id, watchlist="BTC-USD", trade_symbol="BTC-USD", cash=1000.0,
+               starting_cash=1000.0, status="stopped"))
+    for i, offset in enumerate((0, 15, 15 + second_gap)):
+        db.add(Snapshot(run_id=run_id, symbol="BTC-USD", price=100.0 + i, volume=1.0,
+                        source="test", created_at=START + timedelta(seconds=offset)))
+    db.commit()
+
+
+def test_two_gaps_use_the_mean_of_both_as_the_median(db):
+    # gaps 15 s and 60 s: the median is 37.5 s, under half of 90 s. Taking the
+    # upper middle value (60 s) would have stayed inside the tolerance.
+    _three_snapshot_run(db, 10, second_gap=60)
+
+    warnings = _cadence_warnings(run_comparison(db, 10, _settings(90)))
+
+    assert len(warnings) == 1
+    assert warnings[0].startswith("Snapshots are a median 38 s apart")
+
+
+def test_two_gaps_whose_mean_is_inside_the_tolerance_are_not_warned_about(db):
+    # gaps 15 s and 90 s: the median is 52.5 s, inside [15, 60] for a 30 s
+    # setting. The upper middle value (90 s) would have warned.
+    _three_snapshot_run(db, 11, second_gap=90)
+
+    assert _cadence_warnings(run_comparison(db, 11, _settings(30))) == []
