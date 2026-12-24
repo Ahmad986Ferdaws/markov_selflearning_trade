@@ -135,7 +135,6 @@ def _simulate_strategy(
     cash = starting_cash
     qty = 0.0
     avg_entry = 0.0
-    realized = 0.0
     equities: list[float] = []
     returns: list[float] = []
     wins = 0
@@ -205,7 +204,6 @@ def _simulate_strategy(
             exec_p = price * (1 - fee_rate)
             proceeds = sell_qty * exec_p
             fee = sell_qty * price - proceeds
-            realized += proceeds - sell_qty * avg_entry
             cash += proceeds
             qty -= sell_qty
             costs += abs(fee)
