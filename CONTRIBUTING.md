@@ -28,8 +28,9 @@ touch; nothing in the suite may call yfinance or an LLM provider.
   under `results/`. A changed headline number is a finding that belongs in the PR body and
   in `CHANGELOG.md`, not a silent diff in a JSON file.
 - **Simulation only.** No broker, wallet, private key, on-chain call, or exchange API.
-  Credentials come from `.env` and are never function arguments
-  (`tests/test_agent_invariants.py` checks this).
+  The key is read from settings (`.env`) inside `make_provider`; neither `make_provider`
+  nor `build_agent_policy` takes a key, token, secret or password parameter, which is what
+  `tests/test_agent_invariants.py` checks.
 
 ## Tests
 
