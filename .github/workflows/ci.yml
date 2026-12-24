@@ -9,10 +9,13 @@ on:
 permissions:
   contents: read
 
-# A new push to the same branch supersedes the run in flight.
+# A new push to a pull-request branch supersedes the run in flight. Each run on
+# main gets a group of its own (its run id): in a shared group GitHub would still
+# cancel a PENDING main run when the next merge arrives, even with
+# cancel-in-progress off, so every merged commit keeps its own result.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # An explicit shell makes GitHub run `bash -eo pipefail`, so `cmd | tee` fails when cmd fails.
 defaults:
