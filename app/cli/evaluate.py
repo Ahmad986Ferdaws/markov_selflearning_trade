@@ -225,7 +225,12 @@ def main(argv: list[str] | None = None) -> None:
             print("[agent] WARNING: some calls failed mid-run and held the prior position; "
                   "treat the agent row with caution.")
 
-    path = save_run_record(report)
+    # The last step outside a handler: a read-only results/ or an existing record
+    # whose bytes differ ended a finished run in a traceback. One line, exit 2.
+    try:
+        path = save_run_record(report)
+    except (OSError, ValueError) as error:
+        _fail(f"could not save the run record: {error}")
     print(f"\n[record] saved -> {path}")
 
 
