@@ -51,7 +51,7 @@ def _assert_finite(name: str, *vals: float) -> None:
             raise ValueError(f"non-finite value reached the filter: {name}")
 
 
-def _finite_real(value, name: str) -> float:
+def _finite_real(value: object, name: str) -> float:
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
         raise ValueError(f"{name} must be a finite real number")
     try:
@@ -63,7 +63,7 @@ def _finite_real(value, name: str) -> float:
     return number
 
 
-def _positive(value, name: str) -> float:
+def _positive(value: object, name: str) -> float:
     value = _finite_real(value, name)
     if value <= 0:
         raise ValueError(f"{name} must be positive")
