@@ -123,6 +123,12 @@ def main(argv: list[str] | None = None) -> None:
             and not (s.anthropic_api_key or "")):
         _fail("--cache-only with the anthropic provider needs ANTHROPIC_API_KEY set "
               "(it is not used: a replay makes no call)")
+    # The live flag had the same hole: no key, no provider, and the run was saved
+    # as a plain baseline record. Only the flag is a request; LLM_PROVIDER from
+    # .env with no key keeps running the baseline (make_provider warns).
+    if args.provider == "anthropic" and not args.cache_only and not (s.anthropic_api_key or ""):
+        _fail("--provider anthropic needs ANTHROPIC_API_KEY set; "
+              "without it the run would be saved without the agent")
     if args.symbol is not None and not args.symbol.strip():
         _fail("--symbol must not be empty")
     # Yahoo tickers are upper-case; a lower-case spelling would only "work" on a
