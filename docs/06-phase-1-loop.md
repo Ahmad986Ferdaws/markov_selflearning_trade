@@ -10,7 +10,7 @@ Pluggable provider (config / run body). **Default: `yfinance`.** Optional: `dexs
 
 ### Mode: `yfinance` (default)
 
-- Poll a configured watchlist of liquid symbols at a configurable interval (`POLL_INTERVAL_SECONDS`, default **15s**; the value is not range-checked).
+- Poll a configured watchlist of liquid symbols at a configurable interval (`POLL_INTERVAL_SECONDS`, default **15s**; the web app refuses to start when it is below 1).
 - Map each poll to a normalized `Snapshot`: symbol, `price`, volume if available, timestamp.
 - Regime feature still comes from Phase 0 history on the benchmark symbol (e.g. BTC-USD), not necessarily the traded symbol.
 
