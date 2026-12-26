@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); the project is a portfolio /
 research artifact rather than a released package, so versions are snapshots.
 
-## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, a fifth of one hundred, a sixth of one hundred, and a seventh of ninety-three
+## [Unreleased] — repository hygiene, three small fixes, and a test-coverage batch, then a second batch of one hundred one-concern pull requests, a third batch of fifty, a fourth of one hundred, a fifth of one hundred, a sixth of one hundred, a seventh of ninety-three, and an eighth of sixty-five
 
 The first set of small pull requests (one concern each) was opened 2026-11-02; the second,
 one hundred pull requests #174–#273 each closing one of issues #64–#173, was opened 2026-11-07
@@ -15,7 +15,8 @@ merged 2026-12-07; the fifth, one hundred pull requests #691–#790 each closing
 #591–#690, was opened 2026-12-08 and merged 2026-12-13; the sixth, one hundred pull requests #892–#991 each
 closing one of issues #792–#891, was opened 2026-12-15 and 2026-12-19 and merged 2026-12-20; the
 seventh, ninety-three pull requests #1086–#1178 each closing one of issues #993–#1085, was opened
-2026-12-24. Entries below are grouped by batch.
+2026-12-24 and merged the same day; the eighth, sixty-five pull requests #1245–#1309 each closing one
+of issues #1180–#1244, was opened 2026-12-25. Entries below are grouped by batch.
 
 ### Fixed
 - The yfinance provider turned a reported volume of `0.0` into `None` ("not reported")
@@ -510,6 +511,71 @@ seventh, ninety-three pull requests #1086–#1178 each closing one of issues #99
   entering beyond `stop_z`, pinned (#1129); `kalman/data.py` on which consumers accept a missing
   close (#1095) and what `load_pair_csv` needs (#1105).
 - Issues #993–#1085 record every item of this round.
+
+### Fixed (2026-12-25 batch)
+- Agent path: `evaluate-cli --provider anthropic` with no API key is refused instead of saving a
+  baseline-only record (#1263); a run record that cannot be saved is reported as one line instead of
+  a traceback (#1257); a JSON reply whose recognised position keys disagree is a HOLD (#1270); the
+  response cache is not rewritten when a run added nothing to it (#1278); a scheme-less
+  `OLLAMA_HOST` such as `127.0.0.1:11434` is accepted instead of being called unreachable (#1255);
+  `evaluate()`'s "Not enough history" refusal states how many returns it needs (#1268).
+
+- Legacy web app: an opted-in `POST /runs` agent run with `AGENT_MAX_CALLS=0` is refused, since
+  every decision would be a HOLD (#1247); the web app refuses to start with `POLL_INTERVAL_SECONDS`
+  below 1 (#1254); the cadence warning states the real setting when it is 0 (#1258); an in-memory
+  `DATABASE_URL` shares one connection, so `GET /runs/{id}` is no longer a 500 (#1256); `init_db`
+  raises one clear error when the database predates a mapped column (#1273); `compare-cli` reports
+  an unusable database as one line and exit 1 (#1250).
+
+- Kalman pairs: a filter update is committed only after its posterior covariance is accepted
+  (#1251); a predict-only step no longer hands out its live state arrays as the record's prior
+  (#1277); every way a pinned snapshot fails to unpickle names the file (#1267); the walk-forward
+  report's rows line up under their header and the Sharpe CI prints with two decimals (#1275); the
+  report says so when a baseline beats the bar the verdict judges the Kalman variants by (#1261).
+
+- Scripts and CI: the re-derivation exits 2 instead of a traceback when it cannot hash a snapshot it
+  loaded (#1281); CI's locked job also runs on Python 3.11, the version the lock was resolved for
+  (#1276).
+
+### Added (2026-12-25 batch)
+- Tests, 58 new files, most from mutations that survived the whole suite. Agent: the parse-tier
+  tally (#1294), `make_provider` forwarding the configured model, host and key (#1271), the sync
+  legacy agent's request and repair turns (#1248), what the runner hands the agent (#1264), an
+  Ollama HTTP error never read as a reply (#1295), one bad cache entry making the cache unreadable
+  (#1305), a lone number wrapped in whitespace (#1302), a cache save failing with a plain `OSError`
+  (#1246). Regime and evaluation: `regime_feature` and the Phase 0 report using the caller's
+  absolute thresholds and k (#1303, #1304, #1306), a missing close skipped by the Phase 0 backtest
+  (#1279), the regime-mix gate naming the dominant regime (#1298), the train-day gate with one
+  unlabelled day (#1299), `diagnose-cli`'s IDENTICAL verdict with a negative edge (#1297),
+  `evaluate-cli`'s blank `--symbol` message (#1274), pinning sub-dollar closes (#1290). Legacy app:
+  rows isolated per run (#1265), the comparison's agent-leg fill size (#1260) and sorted cadence
+  median (#1249), `get_db` returning its connection (#1245), sessions bound without autoflush
+  (#1296), the run loop holding no connection through its sleep (#1288), an unquoted poll booking
+  nothing (#1284), a bare cancel during the first benchmark download (#1262), a guard-refused intent
+  committed (#1292), the liquidity figure reaching the guard (#1253), `STARTING_CASH` reaching a new
+  run (#1291), `Settings` reading `.env` (#1300), `compare-cli` printing its report (#1289). Kalman:
+  the variant dispatch (#1280), the short side of the state machine (#1259), `PairFilter` factories
+  keeping their adaptive-Q (#1308), a downward beta drift re-hedged (#1309), `kalman-cli replay`
+  failing on one differing element (#1301), a pin pickled in another environment (#1307). Build:
+  `make site`'s loopback bind and `make clean-media`'s globs (#1293).
+
+### Changed (2026-12-25 batch)
+- Client-visible: `evaluate-cli --provider anthropic` now needs `ANTHROPIC_API_KEY` (#1263); the web
+  app will not start with a poll interval below 1 second (#1254); the Kalman report's table is one
+  column wider and can carry a `NOTE: baseline` line (#1275, #1261); CI's `locked` check is now
+  `locked (3.11)` and `locked (3.12)` (#1276).
+
+- Removed without a behaviour change: five unreachable fallbacks in `regime.py` (#1252). Annotated:
+  `calibrate`'s grids and two validators in `kalman.core` (#1283).
+
+- Docs and docstrings now match the code: docs/16 on `evaluate()`'s default k grid (#1285); docs/13
+  on what a run record stores (#1282); README and glossary on a cache-only anthropic replay needing
+  a key (#1272); docs/20 on the walk-forward's fold sizes and remaining defaults, pinned by a test
+  (#1287); "three OLS baselines and cash", not "5 baselines" (#1266); `agent_policy`'s four hold
+  counters and measured call counts (#1286); the OpenAPI 400 of `POST /runs` on an agent run that
+  could only hold (#1269).
+
+- Issues #1180–#1244 record every item of this round.
 
 ## [0.4.1] — 2026-09-08 — deep review: 24 verified findings fixed
 
