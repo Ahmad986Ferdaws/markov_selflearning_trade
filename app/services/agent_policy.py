@@ -106,7 +106,13 @@ class OllamaProvider(LLMProvider):
 
     def __init__(self, model: str, host: str = "http://localhost:11434", temperature: float = 0.0) -> None:
         self.model = model
-        self.host = host.rstrip("/")
+        host = host.strip().rstrip("/")
+        if "://" not in host:
+            # OLLAMA_HOST as the Ollama daemon and CLI write it: host[:port], no scheme
+            if ":" not in host:
+                host += ":11434"
+            host = "http://" + host
+        self.host = host
         self.temperature = temperature
 
     def complete(self, system: str, user: str) -> str:
