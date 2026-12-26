@@ -46,7 +46,7 @@ This is the only time in the whole study the machinery decoupled from persistenc
 - **Refuted — "every directional conclusion flips when the window is halved."** Overstated. Some sub-cases invert (BTC early/late returns flip sign), but not all; it is not a universal flip.
 - **Refuted — the −0.167 proves the matrix "carries signal."** No. It's a small-sample artifact on a ~2-day class, not evidence of skill.
 - **Selection is itself regime-unstable.** early-BTC chose `k=0.35`; late/full chose `k=0.2`; early-BTC showed a ~33pp train/test overfit gap — a single 3-year window is too short to even fix the model's structure.
-- **Methodology note:** the grid actually run includes `k=0.2` (the config/CLI default), which was selected on most assets — a *narrower* band than `evaluate()`'s function-signature default of `{0.3,0.5,0.75}`. Use the `evaluate-cli` grid as the source of truth.
+- **Methodology note:** the grid actually run is `k ∈ {0.2,0.35,0.5,0.75}`, which is the `EVAL_GRID_K` default and, since #1094, also `evaluate()`'s own default; `k=0.2` was selected on most assets. When this study was first written the function default was `{0.3,0.5,0.75}` and could not select the `k=0.2` that most assets chose.
 
 ## 7. Scope of the claim, and what would overturn it
 
