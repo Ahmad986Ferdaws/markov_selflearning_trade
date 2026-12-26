@@ -49,8 +49,12 @@ The project gets renamed (away from "self-learning" — nothing learns; it's a c
 > `ledger.apply_trade` or the risk guards, so there is no 20% allocation cap and no liquidity floor
 > on it. What it enforces is a long/flat exposure in [0, 1] per policy (a policy returning anything
 > else is refused, `evaluation.py` `_walk_forward`) and fee + slippage charged on turnover. The run
-> record (`results/*.json`) stores the config, the data hash and the report, not per-step regime
-> inputs. The legacy ledger guards are described in [03-risk-guards.md](03-risk-guards.md).
+> record (`results/*.json`) is the report itself (`asdict(DailyReport)`): symbol, the chosen window
+> and k, train and test sizes, regime mix, accuracy, the policy rows, the train score, the data hash
+> and the warnings. It does not store the split fraction, the grid, the fee or the slippage the run
+> used, nor per-step regime inputs or agent decisions; those come from `.env` / the CLI and are not
+> recoverable from the record. The legacy ledger guards are described in
+> [03-risk-guards.md](03-risk-guards.md).
 
 Data flow (daily):
 
