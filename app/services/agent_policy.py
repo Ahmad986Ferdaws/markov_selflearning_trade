@@ -176,6 +176,7 @@ class ResponseCache:
         self.hits = 0
         self.misses = 0
         self._unreadable = False    # the file exists but could not be loaded
+        self._dirty = False         # a reply was stored since the load or the last save
         if self.path and self.path.exists():
             try:
                 loaded = json.loads(self.path.read_text())
@@ -201,10 +202,12 @@ class ResponseCache:
         if not isinstance(val, str):
             raise ValueError("provider response must be text")
         self._d[key] = val
+        self._dirty = True
         return val
 
     def save(self) -> None:
-        if not self.path:
+        if not self.path or not (self._dirty or self._unreadable):
+            # nothing to write: a replay that stored no reply leaves the disk alone
             return
         if self._unreadable:
             # The file on disk was never loaded: writing over it would destroy
@@ -217,6 +220,7 @@ class ResponseCache:
                                kept, self.path)
         # atomic rename, umask-respecting mode (not tempfile's 0o600)
         atomic_write_text(self.path, json.dumps(self._d, indent=2, sort_keys=True))
+        self._dirty = False
 
 
 # --------------------------------------------------------------------------- #

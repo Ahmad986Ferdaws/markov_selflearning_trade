@@ -69,4 +69,5 @@ def test_a_valid_cache_and_a_missing_file_create_no_unreadable_sibling(tmp_path)
     ResponseCache(tmp_path / "absent.json").save()
 
     assert json.loads(valid.read_text()) == {"k": "v"}
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["absent.json", "valid.json"]
+    # an empty cache for a missing file is not written at all
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["valid.json"]
