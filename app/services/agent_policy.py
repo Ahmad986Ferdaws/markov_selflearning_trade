@@ -10,7 +10,9 @@ Two practical guarantees:
 
   * **Reproducible & cheap.** Responses are cached by a hash of the exact prompt.
     The forecast is bucketed coarsely (0.05) before it reaches the model, so over
-    a whole test window the agent faces only a few dozen UNIQUE contexts — not one
+    a whole test window the agent faces only a few UNIQUE contexts (measured:
+    about 4 to 17 unique calls per run on the 28 pinned snapshots with stub
+    providers, more when the positions vary more) — not one
     call per day. The cache persists to disk: a re-run is free and byte-identical.
 
   * **Provider-agnostic.** Anthropic (hosted) or Ollama (local), selected by
@@ -327,8 +329,10 @@ class AgentStats:
     This is the project's honesty idiom applied to the agent itself: instead of
     a self-asserted accuracy number, we report a MEASURED histogram of where the
     decisions came from. `strict_json` = the model answered cleanly;
-    `salvaged_*` = we had to recover the number from messy prose; the two `*hold`
-    counters = we got nothing usable and held the prior position. A run that is
+    `salvaged_*` = we had to recover the number from messy prose. Four counters
+    are holds of the prior position: `unparseable_hold` and `errors` = a reply
+    was asked for and nothing usable came back; `budget_holds` and
+    `cache_only_holds` = no reply was asked for. A run that is
     mostly salvage/hold is one whose agent row should be read with suspicion.
     """
 
@@ -363,7 +367,9 @@ def build_agent_policy(provider: LLMProvider, cache: ResponseCache | None = None
     Two fail-closed guards on live calls:
 
       * `max_unique_calls` — hard ceiling on billed provider calls per run. The
-        bucketing normally collapses a window to <10 unique calls; if an asset's
+        bucketing normally collapses a window to a few unique calls (measured:
+        about 4 to 17 per run on the 28 pinned snapshots with stub providers,
+        more when the positions vary more); if an asset's
         distribution defeats it, we HOLD rather than fan out on the user's key.
       * `cache_only` — replay mode: serve only what is already in `cache`, never
         call the provider. Any public-facing surface must use this; combined

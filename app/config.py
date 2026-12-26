@@ -89,7 +89,9 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen2.5:7b"
     agent_temperature: float = 0.0
     # Hard ceiling on unique (billed) LLM calls per evaluation run. Bucketing
-    # normally collapses a full window to <10 unique calls; if an asset's
+    # normally collapses a full window to a few unique calls (measured: about
+    # 4 to 17 per run on the 28 pinned snapshots with stub providers, more when
+    # the positions vary more); if an asset's
     # distribution defeats the bucketing, we fail CLOSED (hold) rather than fan
     # out unbounded network calls on the user's key.
     # ge=0: a negative ceiling used to load and silently mean zero.
