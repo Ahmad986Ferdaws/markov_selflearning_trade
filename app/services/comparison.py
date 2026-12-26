@@ -345,9 +345,12 @@ def run_comparison(db: Session, run_id: int, settings: Settings) -> ComparisonRe
         median = gaps[mid] if len(gaps) % 2 else (gaps[mid - 1] + gaps[mid]) / 2
         interval = max(1, settings.poll_interval_seconds)
         if median > 0 and not 0.5 <= median / interval <= 2:
+            # name the setting itself; a value under 1 is used as 1, so say that too
+            configured = settings.poll_interval_seconds
+            stated = f"{configured}" if configured >= 1 else f"{configured} (treated as {interval})"
             report.warnings.append(
                 f"Snapshots are a median {median:.0f} s apart but POLL_INTERVAL_SECONDS is "
-                f"{interval}: the Sharpe is annualised at the configured cadence "
+                f"{stated}: the Sharpe is annualised at the configured cadence "
                 f"({periods_per_year:,.0f}/yr), not the recorded one."
             )
     if budget.holds:
