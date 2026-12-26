@@ -95,7 +95,7 @@ It is explicitly **not** a money-maker, **not** self-learning, and makes **no** 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env          # all defaults work offline; no key needed for the cached path
+cp .env.example .env          # all defaults work offline; no key needed for the pinned-snapshot path
 
 make eval                     # the headline: daily walk-forward on BTC-USD (uses the pinned snapshot)
 make robust                   # reproduce the 20-asset / +0.000 result
@@ -140,7 +140,9 @@ a few unique model calls. Its decisions are reported with a **provenance histogr
 was parsed) and a **low-confidence gate**, never a self-asserted accuracy. Live calls are guarded twice,
 failing closed both times: a **hard call-budget ceiling** (`AGENT_MAX_CALLS`, default 64 — a run can
 never fan out unbounded billed calls) and a **cache-only replay mode** (`--cache-only` — serves only
-the persisted cache, never touches a provider; the mode any public surface must use). The foundation
+the persisted cache, never touches a provider; the mode any public surface must use). With
+`--provider anthropic` the replay is refused unless `ANTHROPIC_API_KEY` is set, although the key is
+never used (no provider object is built without one); an ollama replay needs nothing. The foundation
 is built and offline-verified; the live agent row is pending a reachable model:
 
 ```bash
