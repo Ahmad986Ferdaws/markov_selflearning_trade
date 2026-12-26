@@ -228,7 +228,7 @@ class PairFilter:
 
         if y is None:
             self.x, self.P, self._t = x_prior, P_prior, t
-            return StepRecord(t, False, x_prior, P_prior, None, None, None,
+            return StepRecord(t, False, x_prior.copy(), P_prior.copy(), None, None, None,
                               None, self.x.copy(), self.P.copy(), None, None)
 
         _assert_finite("y", y)
@@ -300,7 +300,7 @@ class TrendFilter:
 
         if y is None:
             self.x, self.P, self._t = x_prior, P_prior, t
-            return StepRecord(t, False, x_prior, P_prior, None, None, None,
+            return StepRecord(t, False, x_prior.copy(), P_prior.copy(), None, None, None,
                               None, self.x.copy(), self.P.copy(), None, None)
 
         _assert_finite("y", y)
