@@ -34,7 +34,8 @@ _UNKNOWN_RUN = {404: {"model": ErrorResponse, "description": "Unknown run id"}}
 _REFUSED = {400: {
     "model": ErrorResponse,
     "description": "Refused: the dexscreener provider is deferred, or strategy "
-                   '"agent" without ALLOW_LEGACY_AGENT_API, or an opted-in agent run with no key',
+                   '"agent" without ALLOW_LEGACY_AGENT_API, or an opted-in agent run '
+                   "that could only hold (no ANTHROPIC_API_KEY, or AGENT_CACHE_ONLY)",
 }}
 _BENCHMARK_UNAVAILABLE = {503: {
     "model": ErrorResponse,
