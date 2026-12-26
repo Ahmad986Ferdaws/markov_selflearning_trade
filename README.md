@@ -162,7 +162,7 @@ Current (post-reframe):
 - [docs/17 — review + landscape](docs/17-review-and-landscape.md) — deep review, positioning
 - [docs/18 — long-history study](docs/18-long-history.md) — the null across 20 years, 0/11,348 divergences
 - [docs/19 — the anatomy of zero](docs/19-anatomy-of-zero.md) — positive controls, the dominance theorem, switch-day decomposition, duration/memory-2 tests, probabilistic skill
-- [docs/20 — Kalman pairs framework](docs/20-kalman-pairs.md) — dynamic-hedge Kalman research harness (`kalman/`): Joseph-form filter, two-leg ledger, walk-forward vs 5 baselines; verdict on SPY/QQQ: no edge after costs
+- [docs/20 — Kalman pairs framework](docs/20-kalman-pairs.md) — dynamic-hedge Kalman research harness (`kalman/`): Joseph-form filter, two-leg ledger, walk-forward, two Kalman variants against three OLS baselines and cash; verdict on SPY/QQQ: no edge after costs
 - [docs/12 — architecture review](docs/12-architecture-review.md) — headline-integrity fixes
 - [docs/STATUS.md](docs/STATUS.md) — living status / session handoff
 - [docs/21 — glossary](docs/21-glossary.md) — the terms the current docs use
