@@ -17,6 +17,10 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    interval = get_settings().poll_interval_seconds
+    if interval < 1:
+        raise RuntimeError(f"POLL_INTERVAL_SECONDS must be at least 1, got {interval}: "
+                           "a run would poll its provider with no pause")
     init_db()
     if get_settings().allow_legacy_agent_api:
         logger.warning("ALLOW_LEGACY_AGENT_API=true: POST /runs and GET /runs/{id}/comparison "
