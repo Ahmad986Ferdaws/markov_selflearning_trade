@@ -284,6 +284,10 @@ def _parse_position(raw: str, fallback: float) -> tuple[float, str]:
     except (ValueError, TypeError):
         data = None
     if isinstance(data, dict):
+        # Every recognized key that is present must be valid and, after the
+        # clamp, agree: {"position": 0.2, "weight": 0.9} names two candidates,
+        # and first-key-wins would pick one by the order of _POS_KEYS.
+        found: set[float] = set()
         for key in _POS_KEYS:
             if key in data:
                 value = data[key]
@@ -295,7 +299,9 @@ def _parse_position(raw: str, fallback: float) -> tuple[float, str]:
                     return hold
                 if not math.isfinite(pos):
                     return hold
-                return max(0.0, min(1.0, pos)), "strict_json"
+                found.add(max(0.0, min(1.0, pos)))
+        if len(found) == 1:
+            return found.pop(), "strict_json"
         return hold
     # Every labeled value in the reply must agree. "weight 0.6. Position: 0.4."
     # names two candidates, and first-match-wins would take the wrong one now
