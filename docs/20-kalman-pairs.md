@@ -86,6 +86,16 @@ SPY/QQQ daily from this repo's pinned 20-year snapshots (offline, reproducible) 
 capital · gross target $100k, cap 2× · entry z 2.0 / exit 0.5 / stop 4.0 · warm-up 60 ·
 commission 1bp + half-spread 2bp + slippage 2bp per side · borrow 25bp/yr · next-open fills.
 
+The walk-forward uses folds of train 1000 / validation 250 / test 250 bars with an expanding
+training window, rolled by the test length (hence 15 folds on the 5,029 shared SPY/QQQ bars).
+Strategy: max holding 60 bars, cooldown 5 bars after any exit, extreme-beta breaker outside
+[-5, 5]. Ledger: FREEZE hedge mode (rehedge threshold 0.10 when REHEDGE is chosen), financing
+0 bp. Baseline windows: trailing z-score 60 bars for the three OLS variants, rolling OLS 120
+bars, EW forgetting factor 0.99. Health gate: 40-bar mean z² limit 2.5, CUSUM k 0.5 / h 15.
+Adaptive Q: 20-bar lagged vol, gamma 1, multiplier clipped to [0.25, 4]. Calibration grids:
+q_beta in {1e-7, 1e-6, 1e-5, 1e-4}, r in {1e-5, 1e-4, 1e-3, 1e-2}, q_alpha = 0.1 × q_beta.
+Sharpe CI: 500 resamples, 20-bar blocks, seed 0.
+
 Entry z 2.0 / exit 0.5 are `StrategyConfig`'s defaults. The walk-forward does not trade them
 as given: it chooses (entry, exit) per fold and variant on the validation window from the
 predeclared grid (1.5, 0.5), (2.0, 0.5), (2.5, 1.0).
