@@ -501,7 +501,8 @@ def evaluate(
         raise ValueError("Close prices produced non-finite returns")
     n = len(returns)
     if n < min_train + 30:
-        raise ValueError(f"Not enough history: {n} returns")
+        raise ValueError(f"Not enough history: {n} returns (need at least "
+                         f"{min_train + 30}: min_train={min_train} plus 30)")
 
     split = int(n * train_frac)
     if split <= min_train + 1:
