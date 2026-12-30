@@ -109,8 +109,15 @@ def main(argv: list[str] | None = None) -> int:
               "re-deriving.")
         return 2
     is_frame_with_close = isinstance(hist, pd.DataFrame) and "Close" in hist.columns
-    closes = hist["Close"] if is_frame_with_close else hist.squeeze()
-    digest = snapshot_hash(closes)
+    try:
+        closes = hist["Close"] if is_frame_with_close else hist.squeeze()
+        digest = snapshot_hash(closes)
+    except Exception as error:
+        # a pandas object the hash recipe cannot read (a scalar after squeeze,
+        # closes that do not round) is wrong data on disk too, not a rule bug
+        print(f"SNAPSHOT UNREADABLE — {args.snapshot}: {type(error).__name__} while "
+              "hashing the closes; re-pin it (evaluate-cli --refresh) before re-deriving.")
+        return 2
     print(f"snapshot={args.snapshot}  rows={len(closes)}  hash={digest[:12]}")
     if digest != EXPECTED_HASH:
         print("SNAPSHOT CHANGED — the pickle on disk is not the pinned data the "
