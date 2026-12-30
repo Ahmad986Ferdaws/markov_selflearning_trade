@@ -3,8 +3,9 @@ from __future__ import annotations
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.config import get_settings
 from app.models.base import Base
@@ -18,7 +19,12 @@ def get_engine() -> Engine:
     if _engine is None:
         url = get_settings().database_url
         connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-        _engine = create_engine(url, connect_args=connect_args)
+        pool = {}
+        if url.startswith("sqlite") and make_url(url).database in (None, "", ":memory:"):
+            # an in-memory database lives in ONE connection: the default pool
+            # would hand every thread (event loop, request workers) its own empty one
+            pool["poolclass"] = StaticPool
+        _engine = create_engine(url, connect_args=connect_args, **pool)
     return _engine
 
 
