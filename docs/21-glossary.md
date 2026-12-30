@@ -81,7 +81,9 @@ separate evidence.
 
 **Cache-only mode.** The agent replay mode (`--cache-only`, `AGENT_CACHE_ONLY`) that serves
 only the persisted prompt-hash response cache and never calls a provider. Any public
-surface must use it.
+surface must use it. With `--provider anthropic`, `--cache-only` is refused unless
+`ANTHROPIC_API_KEY` is set, although the key is never used (no provider object is built
+without one); an ollama replay needs nothing.
 
 **Call budget.** `AGENT_MAX_CALLS` (default 64): the hard ceiling on unique billed LLM calls
 per run. When it is exhausted the agent holds its prior position and the report says so.
