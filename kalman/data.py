@@ -125,7 +125,8 @@ def _read_pinned_frame(f: Path) -> pd.DataFrame:
     try:
         obj = pd.read_pickle(f)
     except (pickle.UnpicklingError, EOFError, AttributeError, ImportError,
-            IndexError) as error:
+            IndexError, ValueError, TypeError, OverflowError, MemoryError,
+            KeyError) as error:
         raise ValueError(f"{f}: not a readable pinned snapshot "
                          f"({type(error).__name__}: {error})") from error
     if not isinstance(obj, pd.DataFrame):
