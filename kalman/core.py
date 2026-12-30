@@ -243,12 +243,11 @@ class PairFilter:
 
         # ---- update: Joseph form ----
         K = (P_prior @ H) / S                      # scalar S -> no inversion
-        self.x = x_prior + K * e
         IKH = np.eye(2) - np.outer(K, H)
-        self.P = _symmetrize(IKH @ P_prior @ IKH.T + np.outer(K, K) * self.R)
+        P_post = _symmetrize(IKH @ P_prior @ IKH.T + np.outer(K, K) * self.R)
 
         ll = -0.5 * (math.log(2.0 * math.pi * S) + e * e / S)
-        self._t = t
+        self.x, self.P, self._t = x_prior + K * e, P_post, t
         return StepRecord(t, True, x_prior, P_prior, e, S, z,
                           K.copy(), self.x.copy(), self.P.copy(), ll, e * e / S)
 
@@ -311,11 +310,10 @@ class TrendFilter:
             raise ValueError(f"innovation variance not positive: S={S}")
         z = e / math.sqrt(S)
         K = (P_prior @ H) / S
-        self.x = x_prior + K * e
         IKH = np.eye(2) - np.outer(K, H)
-        self.P = _symmetrize(IKH @ P_prior @ IKH.T + np.outer(K, K) * self.R)
+        P_post = _symmetrize(IKH @ P_prior @ IKH.T + np.outer(K, K) * self.R)
         ll = -0.5 * (math.log(2.0 * math.pi * S) + e * e / S)
-        self._t = t
+        self.x, self.P, self._t = x_prior + K * e, P_post, t
         return StepRecord(t, True, x_prior, P_prior, e, S, z,
                           K.copy(), self.x.copy(), self.P.copy(), ll, e * e / S)
 
