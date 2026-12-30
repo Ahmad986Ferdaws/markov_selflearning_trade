@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -178,8 +179,8 @@ def train_loglik(y: np.ndarray, x: np.ndarray, q_beta: float, q_alpha: float,
 
 
 def calibrate(y_train: np.ndarray, x_train: np.ndarray,
-              q_betas=(1e-7, 1e-6, 1e-5, 1e-4),
-              rs=(1e-5, 1e-4, 1e-3, 1e-2),
+              q_betas: Sequence[float] = (1e-7, 1e-6, 1e-5, 1e-4),
+              rs: Sequence[float] = (1e-5, 1e-4, 1e-3, 1e-2),
               q_alpha_frac: float = 0.1) -> tuple[float, float, float, pd.DataFrame]:
     """Positive log-space grid over (q_beta, r); q_alpha tied as a fraction of
     q_beta (different units — separately configurable, jointly gridding all
