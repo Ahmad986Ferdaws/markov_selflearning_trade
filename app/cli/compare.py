@@ -7,10 +7,15 @@ import sys
 from collections.abc import Sequence
 
 from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import get_settings, settings_error_text
 from app.db import get_session_factory, init_db
 from app.services.comparison import BenchmarkUnavailableError, format_report, run_comparison
+
+
+def _first_line(exc: Exception) -> str:
+    return (str(exc).splitlines() or [type(exc).__name__])[0]
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -29,8 +34,14 @@ def main(argv: Sequence[str] | None = None) -> None:
         settings = get_settings()
     except ValidationError as error:
         parser.error(f"invalid setting in the environment: {settings_error_text(error)}")
-    init_db()
-    db = get_session_factory()()
+    try:
+        init_db()
+        db = get_session_factory()()
+    except SQLAlchemyError as exc:
+        # first line only: the later lines of a DBAPI error carry the SQL and
+        # its parameters. The URL itself (it can hold a password) is never printed
+        print(f"cannot open the database (DATABASE_URL): {_first_line(exc)}", file=sys.stderr)
+        raise SystemExit(1) from exc
     try:
         try:
             report = run_comparison(db, args.run_id, settings)
@@ -38,6 +49,9 @@ def main(argv: Sequence[str] | None = None) -> None:
             # the benchmark download failed: a runtime failure (exit 1),
             # not a usage error
             print(str(exc), file=sys.stderr)
+            raise SystemExit(1) from exc
+        except SQLAlchemyError as exc:
+            print(f"cannot read the database (DATABASE_URL): {_first_line(exc)}", file=sys.stderr)
             raise SystemExit(1) from exc
         except ValueError as exc:
             # an unknown run id is a usage error (exit 2, message on stderr),
