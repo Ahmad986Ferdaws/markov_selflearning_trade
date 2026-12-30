@@ -59,11 +59,15 @@ async def create_run(
             "ALLOW_LEGACY_AGENT_API=true for local experimentation.",
             400,
         )
-    if body.strategy == "agent" and (not settings.anthropic_api_key or settings.agent_cache_only):
-        # the legacy agent HOLDs on every poll without a key, or in cache-only
-        # mode (it has no cache): refuse instead of reporting a running agent
+    if body.strategy == "agent" and (not settings.anthropic_api_key or settings.agent_cache_only
+                                     or settings.agent_max_calls == 0):
+        # the legacy agent HOLDs on every poll without a key, in cache-only
+        # mode (it has no cache), or with a call ceiling of 0 (the budget is
+        # spent before the first call): refuse instead of reporting a running agent
         reason = ("no ANTHROPIC_API_KEY is set" if not settings.anthropic_api_key
-                  else "AGENT_CACHE_ONLY is set and the legacy agent has no response cache")
+                  else "AGENT_CACHE_ONLY is set and the legacy agent has no response cache"
+                  if settings.agent_cache_only
+                  else "AGENT_MAX_CALLS is 0")
         raise ApiError(f"strategy 'agent' cannot run: {reason}, so every decision would be HOLD.", 400)
     trade_symbol = body.trade_symbol or body.watchlist[0]
     run = Run(
