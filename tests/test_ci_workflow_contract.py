@@ -105,13 +105,17 @@ def test_the_receipt_greps_strings_the_pinned_report_prints():
 
 def test_the_matrix_equals_the_python_classifiers():
     matrices = re.findall(r"^\s+python-version: \[(.*)\]$", _workflow(), re.MULTILINE)
-    assert len(matrices) == 1, f"expected one python-version matrix, found {matrices}"
-    matrix = [version.strip().strip('"') for version in matrices[0].split(",")]
+    # both jobs: the locked set and the newest releases each run on every declared version
+    assert len(matrices) == 2, f"expected a python-version matrix in both jobs, found {matrices}"
     classifiers = re.findall(
         r'^\s+"Programming Language :: Python :: (3\.\d+)",$', PYPROJECT.read_text(encoding="utf-8"), re.MULTILINE
     )
     assert classifiers, "pyproject.toml lists no 3.x classifiers"
-    assert matrix == classifiers
+    for listed in matrices:
+        matrix = [version.strip().strip('"') for version in listed.split(",")]
+        assert matrix == classifiers
+    # and no job pins one literal version beside its matrix
+    assert 'python-version: "3.' not in _workflow()
 
 
 def test_every_checkout_drops_its_credentials():
