@@ -245,8 +245,6 @@ def regime_feature(
         return RegimeFeature(state="sideways", p_next={s: uniform for s in STATE_ORDER})
     p = estimate_transition_matrix(states)
     current = states.iloc[-1]
-    if current not in STATE_TO_IDX:
-        current = "sideways"
     dist = forecast(p, current, n_steps=1)
     return RegimeFeature(
         state=current,  # type: ignore[arg-type]
@@ -364,12 +362,12 @@ def walk_forward_backtest(
         )
 
     ann_factor = np.sqrt(252)
-    annual_return = (eq.iloc[-1] ** (252 / len(ret)) - 1) if len(ret) > 0 else 0.0
+    annual_return = eq.iloc[-1] ** (252 / len(ret)) - 1
     sharpe = float(ret.mean() / ret.std() * ann_factor) if ret.std() > 0 else 0.0
     roll_max = eq.cummax().clip(lower=1.0)   # capital at inception is a peak too
     dd = (eq - roll_max) / roll_max
-    max_dd = float(dd.min()) if len(dd) else 0.0
-    mix = states.value_counts(normalize=True).to_dict() if len(states) else {}
+    max_dd = float(dd.min())
+    mix = states.value_counts(normalize=True).to_dict()
 
     all_states = labels.dropna().astype(str)   # == define_states(returns, ...)
     warnings = sparse_cell_warnings(all_states)
@@ -492,7 +490,7 @@ def run_phase0_report(
     ])
     if bt_cost.sparse_warnings:
         lines.append("Sparse cell warnings:")
-        lines.extend(f"  - {w}" for w in bt_cost.sparse_warnings[:10])
+        lines.extend(f"  - {w}" for w in bt_cost.sparse_warnings)
     if not (bt_cost.states == "bull").any():
         # Long only in bull: with no bull day scored there was never a position,
         # so both Sharpe figures are 0 and the cost NOTE below would be noise.
