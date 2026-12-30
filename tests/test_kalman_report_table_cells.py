@@ -61,7 +61,7 @@ def test_a_missing_interval_prints_na_in_the_ci_cell(lines):
 
 def test_a_real_interval_prints_both_ends_in_brackets(lines):
     (row,) = _starting(lines, "cash")
-    assert row.split() == ["cash", "2", "0.00", "[-0.25,0.5]", "0.0%", "0", "0", "n/a", "0"]
+    assert row.split() == ["cash", "2", "0.00", "[-0.25,0.50]", "0.0%", "0", "0", "n/a", "0"]
 
 
 def test_the_table_header_names_the_nine_columns_in_order(lines):

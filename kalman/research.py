@@ -613,10 +613,10 @@ def format_report(res: dict, pair_name: str) -> str:
                  f"{'total ret':>10} {'trades':>7} {'gated':>6} {'z-std':>6} {'costs':>9}")
     for v, a in res["aggregate"].items():
         ci = a.get("sharpe_ci90", (None, None))
-        ci_s = f"[{ci[0]},{ci[1]}]" if ci[0] is not None else "n/a"
+        ci_s = f"[{ci[0] + 0.0:.2f},{ci[1] + 0.0:.2f}]" if ci[0] is not None else "n/a"
         zs = a.get("mean_z_std")
         lines.append(f"{v:<16} {a['folds']:>5} {a['mean_test_sharpe']:>12.2f} {ci_s:>14} "
-                     f"{a['total_test_return']:>9.1%} {a['trades']:>7} "
+                     f"{a['total_test_return']:>10.1%} {a['trades']:>7} "
                      f"{a['gated_bars']:>6} {(f'{zs:.2f}' if zs is not None else 'n/a'):>6} "
                      f"{a['total_costs']:>9.0f}")
     for v, a in res["aggregate"].items():
