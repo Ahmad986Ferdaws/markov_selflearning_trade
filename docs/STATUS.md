@@ -81,8 +81,33 @@ python scripts/independent_rederivation.py  # the headline with zero app imports
 
 ## Last session
 
+- **2026-12-25 — sixty-five more one-concern pull requests (#1245–#1309), each closing one of issues
+  #1180–#1244; opened, not yet merged.** The backlog came from six read-only survey passes on main
+  at 60a4ef0 (legacy API, evaluation and regime, kalman, docs and site, a mutation run of about
+  2,300 single-line mutants concentrated on the last two batches, and a review of what the previous
+  batch changed): 79 verified candidates, 65 kept after removing duplicates between the passes; the
+  surveys were again told not to pad, and the docs pass called its area close to exhausted. Real
+  fixes include holes the previous batch left next to its own fixes (`evaluate-cli --provider
+  anthropic` with no key still saving a baseline-only record, an opted-in agent run with a call
+  budget of 0, the re-derivation tracing back on a snapshot it can load but not hash, `kalman-cli`
+  pins failing to unpickle without the file named), a Kalman report table whose rows sat one column
+  left of their header, a report verdict that did not mention a baseline beating the bar, a filter
+  step that could commit its mean before its covariance was accepted, a scheme-less `OLLAMA_HOST`
+  reported unreachable, and an in-memory database URL that answered 500. 58 new test files, most
+  pinning behaviour a surviving mutant showed was untested. Client-visible changes: `--provider
+  anthropic` needs a key; the web app refuses a poll interval below 1 second (the gap the previous
+  entry listed as not filed); the Kalman report table is one column wider; CI's locked job runs on
+  3.11 and 3.12. Automated review: Codex reviewed all 65 and raised nothing; Cursor Bugbot did not
+  run. CI is green on all 65. A trial merge of all 65 branches in PR-number order is conflict-free
+  and gives 3431 passing tests with no warnings; #1273 is stacked on #1256 (adjacent imports in
+  `app/db.py`). Left for a later change: once #1247 and #1269 are both in, the OpenAPI 400
+  description of `POST /runs` should also name `AGENT_MAX_CALLS=0`. Not filed, owner's call: the
+  site ticker's valueless first cell, the invented candles in the site's Sense and Act
+  illustrations, stale adfuller warning filters in about twenty test files, and a run that stops
+  itself being reported as "stopped" like a user stop. #483–#486, #166, #167 and #169 stay open; the
+  Dependabot PRs #487–#489 are untouched.
 - **2026-12-24 — ninety-three more one-concern pull requests (#1086–#1178), each closing one of
-  issues #993–#1085; opened, not yet merged.** The backlog came from six read-only survey passes on
+  issues #993–#1085; merged 2026-12-24 (main: 3183 passing tests, 0 warnings).** The backlog came from six read-only survey passes on
   main at 5a2d728 (legacy API, evaluation and regime, kalman, docs and site, a mutation run of about
   1,300 single-line mutants over the code, and a regression pass over the previous batch): 99
   verified candidates, 93 kept; the round is smaller than the earlier ones because the surveys were
