@@ -639,8 +639,14 @@ def format_report(res: dict, pair_name: str) -> str:
     ks = [res["aggregate"][v].get("mean_test_sharpe", 0)
           for v in ("kalman_fixed", "kalman_adaptive") if v in res["aggregate"]]
     cash = res["aggregate"].get("cash", {})
-    lines.append("")
     floor = max(0.5, cash.get("mean_test_sharpe", 0))
+    for v, a in res["aggregate"].items():
+        s = a.get("mean_test_sharpe", 0)
+        # strict `>`: a NaN Sharpe is above nothing, and the bar itself earns no note
+        if v not in ("kalman_fixed", "kalman_adaptive", "cash") and s > floor:
+            lines.append(f"NOTE: baseline {v} has mean test Sharpe {s:.2f}, above the "
+                         f"{floor:.2f} bar; the verdict below judges the Kalman variants only.")
+    lines.append("")
     # `any(s > floor)`, not `not all(s <= floor)`: a NaN Sharpe beats nothing
     if not any(s > floor for s in ks):
         lines.append("VERDICT: no robust edge after costs in this walk-forward. "
