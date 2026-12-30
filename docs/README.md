@@ -15,7 +15,7 @@ you want the evidence, and [STATUS.md](STATUS.md) if you want to know what is do
 | [17 — Review and landscape](17-review-and-landscape.md) | Multi-agent review, positioning against vectorbt / hmmlearn / agent papers, fixes applied. |
 | [18 — Long-history study](18-long-history.md) | Up to 20 years per asset: still +0.000 on 8/8, 0 divergences across 16,773 predictions. |
 | [19 — The anatomy of zero](19-anatomy-of-zero.md) | Why the zero is structural: positive controls, the dominance bound, switch-day decomposition, what the model *does* know. |
-| [20 — Kalman pairs framework](20-kalman-pairs.md) | The `kalman/` research harness: Joseph-form filter, two-leg ledger, walk-forward vs five baselines; no edge after costs on SPY/QQQ. |
+| [20 — Kalman pairs framework](20-kalman-pairs.md) | The `kalman/` research harness: Joseph-form filter, two-leg ledger, walk-forward, two Kalman variants against three OLS baselines and cash; no edge after costs on SPY/QQQ. |
 | [21 — Glossary](21-glossary.md) | The terms the current docs use, each pointing at the code or doc that defines it. |
 | [12 — Architecture review](12-architecture-review.md) | The review that triggered the reframe; headline-integrity fixes. |
 | [STATUS.md](STATUS.md) | Living status and session handoff. Updated at the end of each working session. |
